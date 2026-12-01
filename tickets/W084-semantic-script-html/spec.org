@@ -1,0 +1,468 @@
+#+TITLE: W084 - Export semantically rich script HTML
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- =folio convert= produces a *portable, semantic HTML fragment* from a stage-play source for inclusion by a Hugo theme or another web publisher.
+
+** Before
+
+- First Folio writes semantic script sources and print-oriented outputs, but has *no HTML writer* that preserves dramatic structure.
+
+** After
+
+- A target ending in =.html= or =--to html= emits one versioned =article.folio-script= in source reading order.
+- The fragment exposes *stable elements and classes* for metadata, cast, introductions, acts, scenes, action, directions, cues, dialogue, props, transitions and public footnotes.
+- Source text is escaped, private subtrees and reviewer annotations are absent, and a failed conversion *does not replace an existing target*.
+
+** Changes
+
+- The script event stream gains an HTML writer and a source-aware inline HTML projection.
+- CLI help and format documentation publish the fragment contract and its Hugo consumer boundary.
+
+** Unchanged
+
+- Org remains the authoritative high-fidelity authoring workflow; Markdown and Fountain supply only the semantics their existing parsers recognize.
+- HTML import, manuscripts, letters, site generation, theme CSS and Hugo deployment remain outside this change.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- Repeated note references share one numbered definition and receive *unique backlinks*.
+- Missing metadata is omitted; valid content is not invented to fill absent act or scene titles.
+- Letter and =noexport= subtrees contribute *no text, references or definitions* to the fragment.
+
+** Decisions
+
+- The output is an *HTML fragment, not a document shell*, and carries contract version =1=.
+- Recognized reviewer-note patterns are suppressed for web publication; ordinary dramatic footnotes remain.
+
+** Next step
+
+- Definition review, then operator sign-off as described in [[#delivery-handoff][Delivery Handoff]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+Writers need to publish the same semantically structured script used for print through a Hugo theme. Generic Org-to-HTML conversion does not understand First Folio's play grammar and would make the site responsible for reconstructing dramatic meaning.
+
+** Outcome
+
+First Folio owns script interpretation and emits a deterministic, embeddable HTML5 fragment whose public hooks let a site provide layout and typography without parsing the source again.
+
+** Scope
+
+*** In scope
+
+- =folio convert= from existing Org, Markdown and Fountain script inputs to file or standard output as HTML.
+- A stable versioned element/class contract for every semantic event supported by the current play model.
+- Source-aware inline emphasis, deletion, literal text, punctuation and public footnotes.
+- Existing render switches, style selection, configuration precedence, diagnostics and source exclusion rules.
+- Documentation of the CLI contract and the responsibilities of a Hugo consumer.
+
+*** Out of scope
+
+- HTML input, round-trip conversion from HTML, manuscripts and =folio letter=.
+- A full HTML document, CSS, JavaScript, responsive theme implementation, Hugo hooks, pre-build orchestration, live-reload tooling or site deployment.
+- A new screenplay slugline event; current screenplay action remains action.
+- Publishing generated fragments as standalone public site resources.
+
+*** Unchanged
+
+- Existing Org, Markdown, Fountain, PDF, DOCX and ODT output contracts.
+- Existing parser semantics and the shared YAML cascade.
+- Hugo owns the surrounding page, page-level =h1=, typography, build invalidation and public-resource policy.
+
+** Authority and starting point
+
+- Project profile :: [[file:../../.sdlc/project.yaml][=.sdlc/project.yaml=]]
+- Product authority :: [[file:../../docs/vision.md][First Folio vision]] and [[file:../../schema/script.org][Org script schema]].
+- Architecture authority :: [[file:../../docs/ARCHITECTURE.md][Project architecture]] and [[file:../../docs/formats.md][shared event-stream contract]].
+- Authorized proposal :: =/var/folders/wn/zk3zl2050rd7qkfgkfzn6rwr0000gp/T/tmp.m1W93swDQP/first-folio-script-html.md=, reviewed on 2026-12-01.
+- Current implementation fact :: =internal/play/model.go= defines the event stream; =internal/play/emitter.go= owns semantic text writers; =internal/source/inline.go= owns source-aware inline recognition; =internal/app/convert.go= owns format selection, filtering and publication.
+- Related requirement :: [[file:../../docs/work.org::#w-040][W040 - Exclude cover-letter sections from document rendering]].
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- The installed binary must require *neither Hugo nor an external converter* for HTML output.
+- The writer must consume the shared play model; it must not reparse Org or invoke a generic source-to-HTML converter.
+- Delivery must establish the W040 letter-exclusion boundary through the shared parser before HTML can pass its combined-document acceptance case. W084 may deliver that shared prerequisite without changing W040's identity or broader closure state.
+- Output must be UTF-8, deterministic for identical input and resolved configuration, and bounded by existing input and inline limits.
+
+** Decisions
+
+- W084 delivers the First Folio producer and consumer documentation. Actual Hugo theme integration is a separate deliverable.
+- Web publication suppresses a footnote only when its first paragraph matches exactly =[Name] wrote: ...= or =[Name] wrote (YYYY-MM-DD HH:MM:SSZ): ...=. Suppression removes every reference occurrence and the complete definition; malformed or ordinary notes remain public footnotes.
+- Version 1 assumes at most one =folio-script= article on an embedding page, but generated IDs still use the reserved =folio-= prefix and remain unique within the fragment.
+
+** Unresolved blockers
+
+- None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC084.1 - CLI emits the versioned fragment :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-1
+:END:
+
+- Criterion :: Given a supported script source and resolved style, conversion to an =.html= target or =--to html= produces the *same UTF-8 fragment*: one =article= with class =folio-script=, =data-folio-html="1"= and =data-style= equal to =british=, =us= or =screenplay=.
+- Proven by :: [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]] and [[#at-084-1][AT084.1 - Public CLI produces equivalent file and standard-output fragments]].
+
+** AC084.2 - Dramatic structure remains machine-distinguishable :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-2
+:END:
+
+- Criterion :: Given metadata, cast, introductions, acts, scenes, directions or screenplay action, cues, parentheticals, dialogue, props and transitions, the fragment preserves *source reading order and the element/class mappings* in [[#html-contract][HTML contract]].
+- Proven by :: [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]], [[#at-084-2][AT084.2 - Canonical examples retain event order across styles]] and [[#ut-084-1][UT084.1 - Generated script is usable in the Hugo theme]].
+
+** AC084.3 - Inline semantics and public notes are safe and complete :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-3
+:END:
+
+- Criterion :: Given supported inline syntax, Unicode, HTML metacharacters, repeated references and multi-paragraph public definitions, the fragment *escapes source data*, emits native inline HTML, numbers notes by first reference, shares repeated definitions and supplies a unique backlink to every occurrence.
+- Proven by :: [[#rt-084-2][RT084.2 - Inline HTML and note links remain safe and complete]] and [[#at-084-1][AT084.1 - Public CLI produces equivalent file and standard-output fragments]].
+
+** AC084.4 - Publication exclusions cannot leak :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-4
+:END:
+
+- Criterion :: Given =noexport= content, a level-one =:letter:= subtree, unreferenced definitions or a recognized reviewer annotation, *none of its text, markers, definitions or metadata* occurs in the fragment, while the next eligible public event remains present.
+- Proven by :: [[#rt-084-3][RT084.3 - Private and reviewer material is excluded before emission]] and [[#at-084-3][AT084.3 - Combined source exposes only publishable script content]].
+
+** AC084.5 - Render switches retain their meanings :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-5
+:END:
+
+- Criterion :: Given each existing script render switch independently set to false, HTML suppresses only that switch's documented semantic content; hidden cast rows still participate in alias-aware capitalization, and =render.frontmatter= controls both global and scene introductory prose.
+- Proven by :: [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]] and [[#at-084-2][AT084.2 - Canonical examples retain event order across styles]].
+
+** AC084.6 - Invalid notes and write failures preserve the target :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-6
+:END:
+
+- Criterion :: Given an unresolved public footnote, unsupported inline node or publication failure, conversion exits non-zero, identifies the input and cause on standard error, emits no success fragment and leaves an existing target *byte-for-byte unchanged*.
+- Proven by :: [[#rt-084-2][RT084.2 - Inline HTML and note links remain safe and complete]] and [[#at-084-4][AT084.4 - HTML failure preserves an existing target]].
+
+** AC084.7 - The fragment remains presentation-independent :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-084-7
+:END:
+
+- Criterion :: The emitted article contains *no document shell, scripts, stylesheets, inline style attributes, source paths, unknown Org keywords, configuration dumps or HTML comments* and remains intelligible in source order without CSS.
+- Proven by :: [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]] and [[#ut-084-1][UT084.1 - Generated script is usable in the Hugo theme]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT084.1 - HTML writer preserves the public semantic contract :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-084-1
+:END:
+
+- Covers :: [[#ac-084-1][AC084.1 - CLI emits the versioned fragment]], [[#ac-084-2][AC084.2 - Dramatic structure remains machine-distinguishable]], [[#ac-084-5][AC084.5 - Render switches retain their meanings]] and [[#ac-084-7][AC084.7 - The fragment remains presentation-independent]].
+- Boundary :: Shared play model, HTML writer and source-aware inline projection.
+- Setup :: A compact document containing every event kind, missing optional metadata, successive speeches, repeated scene titles and cast aliases; table-driven British, US and screenplay cases; one case per render switch.
+- Action :: Emit HTML, parse the fragment structurally and walk its elements and text in document order.
+- Expected :: The root/version/style, headings, nesting, classes, cue grouping, one-pair parenthetical rule, dialogue line breaks, omissions, alias capitalization and prohibited shell/layout content match [[#html-contract][HTML contract]].
+- Retention :: Persistent regression suite under =make test=.
+
+** RT084.2 - Inline HTML and note links remain safe and complete :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-084-2
+:END:
+
+- Covers :: [[#ac-084-3][AC084.3 - Inline semantics and public notes are safe and complete]] and [[#ac-084-6][AC084.6 - Invalid notes and write failures preserve the target]].
+- Boundary :: Shared inline nodes and HTML note collector.
+- Setup :: Org and Markdown cases with strong/emphasis combinations, deletion, literal spans, punctuation, Unicode, HTML metacharacters, two references to one multi-paragraph note, and one unresolved public reference.
+- Action :: Render and structurally parse successful fragments; invoke the writer on the unresolved case.
+- Expected :: Source data appears only as escaped text or validated attributes; =strong=, =em=, =del= and =code= preserve recognized semantics; references are numbered by first use; all IDs and links are unique and reciprocal; the unresolved case returns a contextual error.
+- Retention :: Persistent regression suite under =make test=.
+
+** RT084.3 - Private and reviewer material is excluded before emission :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-084-3
+:END:
+
+- Covers :: [[#ac-084-4][AC084.4 - Publication exclusions cannot leak]].
+- Boundary :: Org parser, publication filter and HTML writer.
+- Setup :: One combined Org fixture with nested =noexport= content, a level-one =:letter:= subtree, ordinary and unreferenced notes, both exact reviewer-attribution patterns, a near-miss attribution and public content following each excluded subtree.
+- Action :: Parse and emit the fixture, then inspect the complete parsed fragment and all attributes.
+- Expected :: Exact reviewer notes, private subtrees, letters and unreferenced definitions leave no text or markers; the near miss and referenced ordinary note remain; public content resumes at the correct structural boundary.
+- Retention :: Persistent regression suite under =make test=.
+
+** AT084.1 - Public CLI produces equivalent file and standard-output fragments :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-1
+:END:
+
+- Covers :: [[#ac-084-1][AC084.1 - CLI emits the versioned fragment]] and [[#ac-084-3][AC084.3 - Inline semantics and public notes are safe and complete]].
+- Boundary :: Newly built =folio= executable outside the checkout working directory.
+- Setup :: The worked Org example from the authorized proposal, including its Unicode cue, two dialogue lines and footnote.
+- Action :: Run =folio convert source.org target.html= and =folio convert source.org --to html= with the same isolated configuration.
+- Expected :: Both commands exit zero without diagnostics; file bytes equal standard output; the structurally parsed fragment matches the worked semantic hierarchy, visible text, line break and reciprocal note links.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** AT084.2 - Canonical examples retain event order across styles :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-2
+:END:
+
+- Covers :: [[#ac-084-2][AC084.2 - Dramatic structure remains machine-distinguishable]] and [[#ac-084-5][AC084.5 - Render switches retain their meanings]].
+- Boundary :: Built CLI with =examples/play-example.org= and =examples/cold-open.org=.
+- Setup :: British, US and screenplay style invocations plus isolated render-switch overrides.
+- Action :: Convert each fixture to HTML and walk the parsed fragment in order.
+- Expected :: Each article reports the resolved style; every supplied event remains ordered and distinguishable; screenplay action, cue, attached parenthetical and transition retain separate hooks; each switch affects only its documented content.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** AT084.3 - Combined source exposes only publishable script content :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-3
+:END:
+
+- Covers :: [[#ac-084-4][AC084.4 - Publication exclusions cannot leak]].
+- Boundary :: Built CLI processing =examples/about-time.org= and a nested-exclusion fixture.
+- Setup :: Distinctive tokens in play content, letter content, =noexport= content, reviewer notes and public content following excluded subtrees.
+- Action :: Convert both inputs and inspect all fragment text and attributes.
+- Expected :: Only publishable script tokens occur; exclusion does not swallow the next eligible speech; no hidden reference or definition produces an orphan link.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** AT084.4 - HTML failure preserves an existing target :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-4
+:END:
+
+- Covers :: [[#ac-084-6][AC084.6 - Invalid notes and write failures preserve the target]].
+- Boundary :: Public built CLI and same-directory target publication.
+- Setup :: A sentinel target, an Org input with an unresolved public reference, and a controlled publication-failure case.
+- Action :: Invoke file conversion for each failure.
+- Expected :: Each invocation exits non-zero, standard error names the input and cause, standard output contains no fragment, and the sentinel remains byte-for-byte unchanged.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** OT084.1 - Hugo consumes the fragment without reinterpretation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-084-1
+:END:
+
+- Covers :: [[#ac-084-2][AC084.2 - Dramatic structure remains machine-distinguishable]] and [[#ac-084-7][AC084.7 - The fragment remains presentation-independent]].
+- Boundary :: A bounded temporary Hugo fixture, when Hugo is available on =PATH=.
+- Procedure :: Create one leaf bundle containing page metadata and a generated fragment plus one ordinary page; include the fragment once as a page resource without Markdown or shortcode reinterpretation; build the fixture locally and inspect the public output.
+- Expected :: The page introduction precedes exactly one intact =article.folio-script=; the ordinary page remains unchanged; neither =script.org= nor standalone =script.html= is published as a public resource under the fixture configuration.
+- Bounds :: One local fixture, one build, no network, no theme repository changes and cleanup through the test temporary directory. If Hugo is unavailable, record AMBER rather than substituting a simulated site.
+- Record :: Write the dated result to =validation.org=; do not add this check to automated regression, CI, build or scheduled execution.
+
+** UT084.1 - Generated script is usable in the Hugo theme :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-084-1
+:END:
+
+- Covers :: [[#ac-084-2][AC084.2 - Dramatic structure remains machine-distinguishable]] and [[#ac-084-7][AC084.7 - The fragment remains presentation-independent]].
+- Validation method :: User validation in the intended Hugo theme and a browser with styling enabled and disabled.
+- Procedure :: Generate HTML for a representative real Org play, include it once through the theme's intended page layout, and inspect wide, narrow and unstyled presentations plus footnote navigation.
+- Expected :: Reading order and dramatic roles are clear; dialogue and parentheticals remain associated with the correct cue; note links work; no private or reviewer content appears; the published page needs no source reinterpretation or manual fragment repair.
+- Record :: Write the dated result to =validation.org=.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+** Script without an explicit act or scene
+
+- Condition :: A parser supplies valid dramatic events without both structural headers.
+- Required behaviour :: The writer preserves supplied events in order and does not invent an act, scene or title; it opens only the containers justified by existing events.
+- Covered by :: [[#ac-084-2][AC084.2 - Dramatic structure remains machine-distinguishable]] and [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]].
+
+** Repeated and recursive notes
+
+- Condition :: A public definition is referenced more than once, or a note resolves recursively.
+- Required behaviour :: Repeated references share one numbered definition with one unique backlink per occurrence. Recursive resolution fails contextually and publishes no target.
+- Covered by :: [[#ac-084-3][AC084.3 - Inline semantics and public notes are safe and complete]], [[#ac-084-6][AC084.6 - Invalid notes and write failures preserve the target]] and [[#rt-084-2][RT084.2 - Inline HTML and note links remain safe and complete]].
+
+** Hidden cast with alias use
+
+- Condition :: =render.character-table: false= and later directions contain cast aliases.
+- Required behaviour :: The cast section is absent, but existing alias-aware capitalization still runs before filtering and remains visible in public direction or action text.
+- Covered by :: [[#ac-084-5][AC084.5 - Render switches retain their meanings]] and [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Architecture context
+
+- Relevant components :: =internal/play= owns formats, the script model and writers; =internal/source= owns inline recognition; =internal/app/convert.go= resolves configuration, filters events and publishes output.
+- Ownership boundary :: First Folio owns semantic HTML generation. Hugo consumes the fragment and owns page composition, styling, rebuild triggers and public-resource controls.
+- Existing pattern :: Add one sibling writer over the shared event stream, following the Org/Markdown/Fountain emitters rather than adding a direct Org conversion path.
+
+** High-level design
+
+*** Components and responsibilities
+
+- =internal/play/format.go= recognizes =html= and =.html= as write-only script output.
+- A dedicated HTML writer in =internal/play= converts filtered events to structural elements and delegates text spans to a source-aware HTML projection in =internal/source=.
+- =internal/app/convert.go= supplies the resolved style, applies publication filtering before collection, and publishes completed bytes through a same-directory atomic replacement helper.
+- Documentation records the producer contract separately from the Hugo consumer procedure.
+
+*** Reuse, shared behaviour and variation
+
+- Shared operation :: Reuse the current script parser, cast-name capitalization, configuration cascade, event filtering, inline node parser, limits and diagnostics.
+- Variation :: Stage-play styles label narrative paragraphs =folio-direction=; screenplay style labels the same event kind =folio-action=. No parser-specific rendering branch is added.
+
+*** Boundaries and dependencies
+
+- The runtime uses Go's standard HTML escaping and byte-buffer facilities; it adds no external command, network access or runtime dependency.
+- Tests parse the deliberately well-formed HTML5 subset structurally rather than matching implementation text. Browser/Hugo inspection remains bounded OT/UT evidence.
+- The Org parser must exclude level-one =:letter:= subtrees using the same subtree-boundary rules as =noexport= before intro classification or footnote collection.
+
+*** Flow
+
+1. Resolve source format, style and configuration through the existing CLI path.
+2. Parse once into the shared play document, excluding private and letter subtrees at the source boundary.
+3. Apply cast-name capitalization and existing render switches; remove exact reviewer annotations and all their references before note numbering.
+4. Preflight every remaining text field through the shared inline parser, collect public references in reading order, reject unresolved or recursive references, and build the complete fragment in memory.
+5. Write the completed bytes to standard output or atomically replace the requested target only after all validation succeeds.
+
+*** HTML contract
+:PROPERTIES:
+:CUSTOM_ID: html-contract
+:END:
+
+| Source meaning | Required HTML |
+|----------------+---------------|
+| Fragment root | One =article.folio-script[data-folio-html="1"][data-style]=. |
+| Metadata | =header= with supplied title as =h2= and optional =p.folio-subtitle=, =p.folio-author=, =p.folio-date= and =p.folio-version=. The embedding page owns =h1=. |
+| Cast | A section containing =h3= and =dl.folio-cast=; each primary name is a =dt= followed by its description in =dd=. |
+| Global introduction | One =section.folio-intro= per introductory heading, containing =h3= and its paragraphs. |
+| Scene introduction | =p.folio-scene-intro= at its source position. |
+| Act and scene | =section.folio-act= with actual label in =h3=; nested =section.folio-scene= with actual label in =h4=. |
+| Direction or action | =p.folio-direction= for British/US stage play; =p.folio-action= for screenplay. |
+| Cue and speech | =div.folio-speech= containing =p.folio-cue= with =span.folio-speaker= and optional =span.folio-parenthetical=, followed by one or more =p.folio-dialogue=. Parenthetical text has exactly one visible pair of parentheses. |
+| Dialogue line break | Original consecutive lines within one speech use =br= without merging adjacent speeches. |
+| Prop and transition | =p.folio-prop= and =p.folio-transition=. |
+| Inline text | =em=, =strong=, =del= and =code= for recognized semantics; plain text and attributes are escaped. Existing Org underline/highlight remains presentation-neutral text because HTML output defines no visual styling contract for it. |
+| Notes | Final =section.folio-notes= with =h3= and =ol=; each =li#folio-note-N= contains all definition paragraphs; references and backlinks use unique =folio-ref-N-M= IDs and accessible return labels. |
+
+- Structural state :: A new act closes the previous act and scene; a new scene closes the previous scene. Content without a containing act or scene remains directly under the article in source order.
+- Cast heading :: Use the supplied character-table heading, defaulting to =Characters= only when the event supplies no label.
+- Notes heading :: Use literal =Notes= for contract version 1.
+- Metadata :: Preserve free-text dates and omit absent fields. Do not expose other metadata as attributes or comments.
+- Serialization :: Emit a well-formed HTML5-compatible fragment with predictable UTF-8 bytes and a trailing newline. Whitespace between elements is not part of the contract; DOM order and text are.
+
+*** Interfaces and configuration
+
+- Interface :: =folio convert source.org target.html= writes a file; =folio convert source.org --to html= writes the same fragment to standard output.
+- Style :: Existing =--style= and configuration resolution determine =data-style=. Unknown styles continue to fail through existing validation.
+- Switches :: =render.stage-directions=, =render.frontmatter=, =render.footnotes=, =render.character-table= and =render.transitions= retain their documented meanings. When =render.footnotes: false=, all known public references and definitions are absent.
+- Compatibility :: Existing source and output formats remain unchanged. =html= is write-only and is rejected as an input format with a specific diagnostic.
+
+*** Data and state
+
+- The writer holds one bounded fragment buffer, a definition map, first-reference order and per-note occurrence counts for the duration of the command.
+- No generated IDs, HTML or publication metadata persist outside the requested output.
+
+*** Failure behaviour
+
+- Inline, reference and serialization errors include the input path and semantic context where available.
+- HTML is built and validated before publication. File output uses a uniquely staged same-directory file, closes and synchronizes it as required by the existing publication policy, then renames it over the target; every earlier failure leaves the target unchanged.
+- Standard-output mode writes only after the complete fragment succeeds, preventing partial success output from semantic failures.
+
+*** Simplicity and proportionality
+
+- One writer and one inline projection reuse existing semantic ownership. The design avoids a Hugo dependency, a second play model, generic Org conversion, embedded styling and speculative HTML import.
+
+** Design decisions and verification
+
+*** Keep semantic interpretation in First Folio
+
+- Decision :: Hugo receives finished semantic HTML and does not parse Org, Markdown, Fountain or First Folio events.
+- Rationale :: One source grammar and one event model prevent theme-specific interpretations from drifting from print output.
+- Verification :: [[#at-084-3][AT084.3 - Combined source exposes only publishable script content]] and [[#ot-084-1][OT084.1 - Hugo consumes the fragment without reinterpretation]].
+
+*** Suppress only exact reviewer annotations
+
+- Decision :: Apply the two existing attributed-note patterns exactly; do not infer annotations from author names, brackets or near-miss prose.
+- Rationale :: Exact recognition protects private editorial material without hiding ordinary dramatic notes accidentally.
+- Verification :: [[#rt-084-3][RT084.3 - Private and reviewer material is excluded before emission]].
+
+*** Version the public hooks
+
+- Decision :: =data-folio-html="1"= versions the complete element/class contract; incompatible future changes require a new value while additive hooks may retain version 1.
+- Verification :: [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]] and documentation review at delivery-code audit.
+
+*** Publish atomically
+
+- Decision :: File conversion never streams directly into the destination.
+- Rationale :: Reference resolution and structural rendering can fail after parsing; a staged replacement preserves a previously published edition.
+- Verification :: [[#at-084-4][AT084.4 - HTML failure preserves an existing target]].
+
+** Routine details left to implementation
+
+- Choose internal writer and collector type names consistent with =internal/play= conventions.
+- Select non-semantic indentation that keeps fixtures readable without making whitespace contractual.
+- Reuse or extract the existing exact reviewer-pattern recognizer without coupling HTML generation to DOCX package code.
+
+** Architecture impact
+
+*** Security impact
+
+- Threat boundary :: Adds browser-consumed output from untrusted local source text, but no network or executable boundary.
+- Data and secrets :: Only explicitly public script content is emitted. Private subtrees, reviewer annotations, source paths, unknown metadata and configuration values are excluded before output collection.
+- Access :: No authorization change and no broader filesystem read. Hugo receives only the requested fragment; site configuration remains responsible for not publishing source or standalone build artefacts.
+- Conclusion :: Context-correct escaping, recognized-element generation, exact publication filtering and atomic output are mandatory. Raw HTML from source is never passed through.
+
+*** Other relevant qualities
+
+- Accessibility :: Semantic headings, definition lists, ordered notes, source reading order and labelled return links provide a usable unstyled baseline; the theme retains responsibility for visual contrast, responsive typography and focus presentation.
+- Portability :: No Hugo-specific markup is emitted, so the fragment can be embedded by another static-site or server renderer.
+- Maintainability :: Contract versioning and stable classes separate producer evolution from theme styling.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Required reading :: The authorized proposal named under [[#context][Context]], [[file:../../schema/script.org][Org script schema]], [[file:../../docs/formats.md][event-stream contract]], =internal/play/model.go=, =internal/play/emitter.go=, =internal/source/inline.go= and =internal/app/convert.go=.
+- Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=. Delivery must preserve the W040 identity while satisfying the shared letter-exclusion prerequisite used by W084.
+- First implementation step :: Write [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]], [[#rt-084-2][RT084.2 - Inline HTML and note links remain safe and complete]] and [[#rt-084-3][RT084.3 - Private and reviewer material is excluded before emission]], observe meaningful behavioural RED, then obtain the test-code review before implementation.
+- Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
+- Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/formats.md=, =docs/folio-convert-help.md= and add a focused HTML format reference containing the versioned producer contract and separate Hugo consumer responsibilities.
+
+* Hands-off mode decision log
+:PROPERTIES:
+:CUSTOM_ID: hands-off-mode-decision-log
+:VISIBILITY: folded
+:END:
+
