@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W084 - Export semantically rich script HTML :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-084
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-01
+:END:
+- Specification :: Pending definition under =tickets/W084-semantic-script-html/spec.org=.
+
 ** TODO D083 - Honour scene-header page breaks without separating Act headers :defect:
 :PROPERTIES:
 :CUSTOM_ID: d-083
