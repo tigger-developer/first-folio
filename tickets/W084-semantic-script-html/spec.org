@@ -106,7 +106,7 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 
 - The installed binary must require *neither Hugo nor an external converter* for HTML output.
 - The writer must consume the shared play model; it must not reparse Org or invoke a generic source-to-HTML converter.
-- Delivery must establish the W040 letter-exclusion boundary through the shared parser before HTML can pass its combined-document acceptance case. W084 may deliver that shared prerequisite without changing W040's identity or broader closure state.
+- Delivery requires W040's letter-exclusion boundary to be implemented through the shared parser with current passing evidence. W084 *does not absorb or close W040*.
 - Output must be UTF-8, deterministic for identical input and resolved configuration, and bounded by existing input and inline limits.
 
 ** Decisions
@@ -204,7 +204,7 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 
 - Covers :: [[#ac-084-3][AC084.3 - Inline semantics and public notes are safe and complete]] and [[#ac-084-6][AC084.6 - Invalid notes and write failures preserve the target]].
 - Boundary :: Shared inline nodes and HTML note collector.
-- Setup :: Org and Markdown cases with strong/emphasis combinations, deletion, literal spans, punctuation, Unicode, HTML metacharacters, two references to one multi-paragraph note, and one unresolved public reference.
+- Setup :: Org and Markdown cases with strong/emphasis combinations, Org editorial highlighting, non-Org underline, deletion, literal spans, punctuation, Unicode, HTML metacharacters, two references to one multi-paragraph note, and one unresolved public reference.
 - Action :: Render and structurally parse successful fragments; invoke the writer on the unresolved case.
 - Expected :: Source data appears only as escaped text or validated attributes; =strong=, =em=, =del= and =code= preserve recognized semantics; references are numbered by first use; all IDs and links are unique and reciprocal; the unresolved case returns a contextual error.
 - Retention :: Persistent regression suite under =make test=.
@@ -371,7 +371,7 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 | Cue and speech | =div.folio-speech= containing =p.folio-cue= with =span.folio-speaker= and optional =span.folio-parenthetical=, followed by one or more =p.folio-dialogue=. Parenthetical text has exactly one visible pair of parentheses. |
 | Dialogue line break | Original consecutive lines within one speech use =br= without merging adjacent speeches. |
 | Prop and transition | =p.folio-prop= and =p.folio-transition=. |
-| Inline text | =em=, =strong=, =del= and =code= for recognized semantics; plain text and attributes are escaped. Existing Org underline/highlight remains presentation-neutral text because HTML output defines no visual styling contract for it. |
+| Inline text | =em=, =strong=, =del= and =code= for recognized semantics; Org underline uses =mark.folio-highlight= to retain its editorial-highlight meaning, while supported non-Org underline uses =u=. Plain text and attributes are escaped. |
 | Notes | Final =section.folio-notes= with =h3= and =ol=; each =li#folio-note-N= contains all definition paragraphs; references and backlinks use unique =folio-ref-N-M= IDs and accessible return labels. |
 
 - Structural state :: A new act closes the previous act and scene; a new scene closes the previous scene. Content without a containing act or scene remains directly under the article in source order.
@@ -454,7 +454,7 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 :END:
 
 - Required reading :: The authorized proposal named under [[#context][Context]], [[file:../../schema/script.org][Org script schema]], [[file:../../docs/formats.md][event-stream contract]], =internal/play/model.go=, =internal/play/emitter.go=, =internal/source/inline.go= and =internal/app/convert.go=.
-- Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=. Delivery must preserve the W040 identity while satisfying the shared letter-exclusion prerequisite used by W084.
+- Entry conditions :: Explicit delivery authority after operator approval, a current definition PASS in =audits.yaml=, and W040 implementation with current passing evidence for shared letter-subtree exclusion.
 - First implementation step :: Write [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]], [[#rt-084-2][RT084.2 - Inline HTML and note links remain safe and complete]] and [[#rt-084-3][RT084.3 - Private and reviewer material is excluded before emission]], observe meaningful behavioural RED, then obtain the test-code review before implementation.
 - Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
 - Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
@@ -465,4 +465,3 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 :CUSTOM_ID: hands-off-mode-decision-log
 :VISIBILITY: folded
 :END:
-
