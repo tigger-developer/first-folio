@@ -2,4 +2,42 @@ schema: sdlc-audit-record/v1
 ticket: W084
 history: []
 resets: []
-reviews: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-01T22:52:16Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "999b9557d948703eb3acd794760608315eaee961"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator-authorized semantic script HTML outcome and supplied First Folio CLI proposal reviewed on 2026-12-01"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md as deployed on 2026-12-01"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md, docs/formats.md, schema/script.org and docs/work.org"
+      - "Project-selected API, Go, Rust, shell, web and Hugo standards as deployed on 2026-12-01"
+    evidence:
+      - "The specification bounds W084 to a write-only First Folio script fragment and consumer documentation; HTML input, manuscripts, letters, Hugo theme implementation, styling, build orchestration and deployment remain explicitly outside scope."
+      - "Seven acceptance criteria define the versioned root, semantic dramatic structure, safe inline and footnote behaviour, publication exclusions, render-switch parity, atomic failure behaviour and presentation independence. Each criterion traces to behavioural tests at the writer or public CLI boundary."
+      - "The public HTML contract assigns stable elements and classes to metadata, cast, introductions, acts, scenes, action and directions, cues, parentheticals, dialogue, props, transitions, highlights, underline and notes. It defines structural closure, absent metadata, line breaks, escaping, deterministic serialization and contract versioning."
+      - "The design reuses the shared play event stream and inline parser, excludes private and letter subtrees before classification and note collection, numbers only public referenced notes, suppresses exactly the two established reviewer-attribution patterns and stages complete output before file or standard-output publication."
+      - "W040 remains a separate required prerequisite with passing evidence; W084 neither absorbs nor closes that ticket. The Hugo consumer boundary is verified by a bounded one-off fixture and a user test without adding Hugo to runtime or persistent regression dependencies."
+      - "Three retained regressions, four built-CLI acceptance tests, one bounded one-off Hugo check and one meaningful user test cover the specified product and publication boundaries. The test definitions parse output structurally and do not substitute source-text inspection for behaviour."
+      - "The self-review found and corrected loss of underline/highlight semantics and an improper proposal to absorb W040 before reassessing the complete package. sanitize reported no proposed text changes, git diff --check was clean after correction, and no annotation record or unresolved authoring placeholder remains."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W084 tests or production implementation have been written or executed."
+      - "The installed validator has no definition-only mode and validation.org is correctly deferred until delivery admission, so its execution-readiness checks were not used as definition evidence."
+      - "W040 implementation and current passing evidence remain prerequisites before W084 delivery can begin."
