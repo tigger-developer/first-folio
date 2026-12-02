@@ -1,0 +1,55 @@
+#+TITLE: W040 - Validation Evidence
+#+SCHEMA: 2
+#+STARTUP: content
+#+OPTIONS: toc:2 num:nil
+#+TODO: AMBER RED | GREEN
+
+* Automated tests
+
+** AT040.1 - Script output matrix contains no embedded letters :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-040-1-result
+:END:
+
+- Criterion :: [[file:spec.org::#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]] and [[file:spec.org::#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+
+** AT040.2 - Manuscript output matrix contains no embedded letters :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-040-2-result
+:END:
+
+- Criterion :: [[file:spec.org::#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]].
+
+* Automated regression
+
+** RT040.1 - Shared letter boundary filters complete subtrees :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-040-1-result
+:END:
+
+- Criterion :: [[file:spec.org::#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]], [[file:spec.org::#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[file:spec.org::#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+
+** RT040.2 - Manuscript routes filter each Org input independently :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-040-2-result
+:END:
+
+- Criterion :: [[file:spec.org::#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]], [[file:spec.org::#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[file:spec.org::#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+
+** RT040.3 - Dedicated letter generation retains its contract :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-040-3-result
+:END:
+
+- Criterion :: [[file:spec.org::#ac-040-3][AC040.3 - Letter generation remains compatible]].
+
+* User tests
+
+** AMBER UT040.1 - Combined source separates documents and letters correctly :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-040-1-result
+:REASON: Requires operator inspection of representative generated documents after automated delivery evidence passes.
+:END:
+
+- Criterion :: [[file:spec.org::#ac-040-3][AC040.3 - Letter generation remains compatible]].
+- Method :: User validation.
