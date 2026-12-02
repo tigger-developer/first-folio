@@ -27,6 +27,7 @@
 ** Changes
 
 - The script event stream gains an HTML writer and a source-aware inline HTML projection.
+- The public invocation is =folio convert SOURCE TARGET.html= for file output or =folio convert SOURCE --to html= for standard output.
 - CLI help and format documentation publish the fragment contract and its Hugo consumer boundary.
 
 ** Unchanged
@@ -381,8 +382,36 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 - Serialization :: Emit a well-formed HTML5-compatible fragment with predictable UTF-8 bytes and a trailing newline. Whitespace between elements is not part of the contract; DOM order and text are.
 
 *** Interfaces and configuration
+:PROPERTIES:
+:CUSTOM_ID: invocation-contract
+:END:
 
-- Interface :: =folio convert source.org target.html= writes a file; =folio convert source.org --to html= writes the same fragment to standard output.
+**** Invocation contract
+
+#+begin_src sh
+# Write or atomically replace a fragment file; infer HTML from .html.
+folio convert content/plays/last-light/script.org \
+  content/plays/last-light/script.html
+
+# Write the same fragment to stdout for a pipe or redirected build step.
+folio convert content/plays/last-light/script.org --to html
+
+# Select an existing script style explicitly in either form.
+folio convert content/plays/last-light/script.org \
+  content/plays/last-light/script.html --style screenplay
+#+end_src
+
+- Command :: HTML is a new output of the existing =folio convert= subcommand; no =html= or =hugo= subcommand is added.
+- Source :: =SOURCE= is one existing readable script file with an =.org=, =.md=/=.markdown=, =.fountain= or =.ftn= extension. Standard-input source is not introduced by W084.
+- File output :: With positional =TARGET.html=, the target extension selects HTML and =--to= is not required. The completed fragment is written at that path using the atomic publication contract.
+- Standard output :: With no positional target, =--to html= selects HTML and writes the completed fragment to standard output. The existing =folio.default-format: html= route may make =--to html= implicit; explicit =--to html= remains the documented Hugo build form.
+- Style :: =--style british=, =--style us= or =--style screenplay= may be supplied in either form. Without it, the existing configuration cascade selects the style and therefore the =data-style= value.
+- Streams and status :: Fragment bytes go only to the selected file or standard output. Warnings and errors go to standard error. Success returns zero; conversion or publication failure returns non-zero.
+- Option precedence :: =--to= remains the existing standard-output selector. W084 does not redefine the pre-existing behaviour of invocations that combine a positional target with =--to=; Hugo consumers use one of the two documented forms above.
+- Working directory :: Relative source and target paths resolve through the existing CLI filesystem rules. Configuration discovery still begins at the source directory, not the output directory or Hugo project root.
+
+**** Format and rendering controls
+
 - Style :: Existing =--style= and configuration resolution determine =data-style=. Unknown styles continue to fail through existing validation.
 - Switches :: =render.stage-directions=, =render.frontmatter=, =render.footnotes=, =render.character-table= and =render.transitions= retain their documented meanings. When =render.footnotes: false=, all known public references and definitions are absent.
 - Compatibility :: Existing source and output formats remain unchanged. =html= is write-only and is rejected as an input format with a specific diagnostic.
@@ -458,7 +487,7 @@ First Folio owns script interpretation and emits a deterministic, embeddable HTM
 - First implementation step :: Write [[#rt-084-1][RT084.1 - HTML writer preserves the public semantic contract]], [[#rt-084-2][RT084.2 - Inline HTML and note links remain safe and complete]] and [[#rt-084-3][RT084.3 - Private and reviewer material is excluded before emission]], observe meaningful behavioural RED, then obtain the test-code review before implementation.
 - Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
 - Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
-- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/formats.md=, =docs/folio-convert-help.md= and add a focused HTML format reference containing the versioned producer contract and separate Hugo consumer responsibilities.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/formats.md=, =docs/folio-convert-help.md= and add a focused HTML format reference containing the exact [[#invocation-contract][invocation contract]], versioned producer contract and separate Hugo consumer responsibilities.
 
 * Hands-off mode decision log
 :PROPERTIES:
