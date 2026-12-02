@@ -9,8 +9,8 @@
 ** GREEN AT040.1 - Script output matrix contains no embedded letters :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-040-1-result
-:TIMESTAMP: 2026-12-02T18:07:23Z
-:REVISION: 5827096e78c1c68233b8414c4756cc438899b356
+:TIMESTAMP: 2026-12-02T18:16:42Z
+:REVISION: 5f8e07cb09689d23a12e68c25d2ba0189edc7743
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT040_' -count=1 -timeout=30m
 :EVIDENCE: The built CLI completed org, md, fountain, typ, pdf, docx and odt conversion; every artefact preserved ordered public content and contained no private letter or orphan-footnote marker.
 :END:
@@ -20,8 +20,8 @@
 ** GREEN AT040.2 - Manuscript output matrix contains no embedded letters :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-040-2-result
-:TIMESTAMP: 2026-12-02T18:07:23Z
-:REVISION: 5827096e78c1c68233b8414c4756cc438899b356
+:TIMESTAMP: 2026-12-02T18:16:42Z
+:REVISION: 5f8e07cb09689d23a12e68c25d2ba0189edc7743
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT040_' -count=1 -timeout=30m
 :EVIDENCE: The built CLI completed typ, pdf, docx and odt manuscript conversion; every artefact preserved ordered public content across both physical inputs and contained no private letter or orphan-footnote marker.
 :END:
@@ -33,8 +33,8 @@
 ** GREEN RT040.1 - Shared letter boundary filters complete subtrees :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-040-1-result
-:TIMESTAMP: 2026-12-02T18:07:23Z
-:REVISION: 5827096e78c1c68233b8414c4756cc438899b356
+:TIMESTAMP: 2026-12-02T18:16:42Z
+:REVISION: 5f8e07cb09689d23a12e68c25d2ba0189edc7743
 :COMMAND: go test ./internal/source ./internal/play ./internal/manuscript ./internal/app -run '^TestRT040_' -count=1 -timeout=20m -v
 :EVIDENCE: Shared boundary and script parser assertions passed for complete subtree exclusion, metadata, tables, recipients, multi-paragraph footnotes, exact near misses, CRLF line preservation, outside metadata and noexport composition.
 :END:
@@ -44,8 +44,8 @@
 ** GREEN RT040.2 - Manuscript routes filter each Org input independently :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-040-2-result
-:TIMESTAMP: 2026-12-02T18:07:23Z
-:REVISION: 5827096e78c1c68233b8414c4756cc438899b356
+:TIMESTAMP: 2026-12-02T18:16:42Z
+:REVISION: 5f8e07cb09689d23a12e68c25d2ba0189edc7743
 :COMMAND: go test ./internal/source ./internal/play ./internal/manuscript ./internal/app -run '^TestRT040_' -count=1 -timeout=20m -v
 :EVIDENCE: Typst and DOCX manuscript route assertions passed for file-local end-of-file and interleaved exclusions, public openings, continuation, outside metadata and unchanged noexport behaviour.
 :END:
@@ -55,8 +55,8 @@
 ** GREEN RT040.3 - Dedicated letter generation retains its contract :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-040-3-result
-:TIMESTAMP: 2026-12-02T18:07:23Z
-:REVISION: 5827096e78c1c68233b8414c4756cc438899b356
+:TIMESTAMP: 2026-12-02T18:16:42Z
+:REVISION: 5f8e07cb09689d23a12e68c25d2ba0189edc7743
 :COMMAND: go test ./internal/source ./internal/play ./internal/manuscript ./internal/app -run '^TestRT040_' -count=1 -timeout=20m -v
 :EVIDENCE: The public in-process folio letter path preserved recipient count and selection, substitutions, metadata fallback and PDF, DOCX and ODT generation while excluding unrelated play content.
 :END:
@@ -65,7 +65,7 @@
 
 * Delivery checks
 
-- Full regression :: =make test= passed at revision =5827096e78c1c68233b8414c4756cc438899b356=; =internal/app= completed in 412.366 seconds and =internal/manuscript= in 101.408 seconds.
+- Full regression :: =make test= passed at revision =5f8e07cb09689d23a12e68c25d2ba0189edc7743=; =internal/app= completed in 413.269 seconds and =internal/manuscript= in 102.947 seconds.
 - Static analysis :: =make lint= passed at the same revision.
 - Vulnerability scan :: =make vulncheck= passed with =No vulnerabilities found.= at the same revision.
 - Documentation :: Updated README, vision, architecture, format and schema authorities passed =sanitize= and =git diff --check=.

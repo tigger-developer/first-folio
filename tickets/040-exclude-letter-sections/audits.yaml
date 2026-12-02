@@ -91,3 +91,50 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "The target production behaviour remains deliberately unimplemented at this gate."
+  - id: delivery-code-c1-r1
+    timestamp: "2026-12-02T18:16:42Z"
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "5f8e07cb09689d23a12e68c25d2ba0189edc7743"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W040 specification and solution design"
+      - "GREEN RT040.1, RT040.2, RT040.3, AT040.1 and AT040.2 at the exact candidate revision"
+      - "CODING.md, SECURITY.md, DOCUMENTATION.md, SELF-AUDIT.md and REVIEW.md as deployed on 2026-12-02"
+      - "Project-selected API, Go, Rust and shell standards as deployed on 2026-12-02"
+    evidence:
+      - "The shared filter recognizes only a column-zero level-one Org heading with exact letter in a complete terminal tag group, blanks every excluded physical line, preserves LF or CRLF terminators and resumes at the next level-one heading or physical end of file."
+      - "Script parsing filters before keyword, table, footnote or event classification. Both manuscript routes filter each physical Org input before joining, and their direct semantic parser seams defensively apply the idempotent filter. The letter command continues to receive the original source."
+      - "The built CLI acceptance matrix passed for every current script target (Org, Markdown, Fountain, Typst, PDF, DOCX and ODT) and every manuscript target (Typst, PDF, DOCX and ODT). The public letter preservation matrix passed for PDF, DOCX and ODT."
+      - "The exact-candidate full regression passed: internal/app in 413.269 seconds, internal/manuscript in 102.947 seconds and all remaining packages GREEN. make lint passed and make vulncheck reported no vulnerabilities."
+      - "README, vision, architecture, format and schema authorities describe the same structural, file-local and command boundaries; changed documents pass sanitize and git diff --check."
+      - "The installed validator reports valid schema and delivery-code readiness with five acceptance criteria, two GREEN ATs, three GREEN RTs and one intentionally AMBER operator UT."
+    findings:
+      - id: DCF-040-1
+        severity: blocking
+        status: remediated
+        location: "internal/source/org_subtrees.go and internal/source/w040_org_subtrees_test.go"
+        evidence: "The first production candidate returned immediately after seeing letter, allowing malformed terminal group :letter:: to bypass validation of its empty trailing tag."
+        correction: "Validate every tag before returning the accumulated exact-letter match, add the malformed group as a retained near miss, and rerun targeted, acceptance, full-regression, lint and vulnerability checks at revision 5f8e07cb09689d23a12e68c25d2ba0189edc7743."
+    prior_finding_dispositions:
+      - finding: TCF-040-1
+        disposition: verified-remediated
+      - finding: TCF-040-2
+        disposition: verified-remediated
+      - finding: TCF-040-3
+        disposition: verified-remediated
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "UT040.1 remains AMBER for operator inspection; PASS does not authorize merge, installation, deployment or closure."
