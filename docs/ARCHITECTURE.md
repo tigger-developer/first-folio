@@ -28,7 +28,7 @@ Typst and Pandoc remain explicit external tools where their documented features 
 | `internal/app/` | Public CLI dispatch, conversion orchestration, script rendering, and process-level integration tests |
 | `internal/config/` | Shared embedded-preset and YAML configuration loading |
 | `internal/play/` | Typed stage-play model plus Org, Markdown, and Fountain parsers/emitters |
-| `internal/source/` | Shared Org/Markdown source recognition, literal/inline parsing and bounded structured prose |
+| `internal/source/` | Shared Org/Markdown source recognition, document-mode letter exclusion, literal/inline parsing and bounded structured prose |
 | `internal/letter/` | Cover-letter model, Org parser, Typst renderer, and compiler |
 | `internal/manuscript/` | Manuscript input, parser, canonicalization, rendering, and compilation |
 | `internal/office/` | Shared native DOCX and configured ODT writers, bounded manuscript interchange, layout, packages and fonts |
@@ -63,6 +63,13 @@ Stage-play parsers produce typed events for metadata, acts, scenes, direct scene
 Manuscripts use metadata plus prose blocks such as parts, chapters, sections, paragraphs, lists, tables, code, blockquotes, links, scene breaks, and footnotes. Source-document images are not yet part of the manuscript contract; generated ISBN barcode SVGs are a separate copyright-page facility. The PDF/Typst route retains Org canonicalization through Markdown. Office output parses both source forms natively through `internal/source`, retaining the same documented manuscript semantics.
 
 Letters have a smaller recipient-oriented model because their sender, recipient, substitution, and signoff semantics do not map cleanly onto either stage plays or manuscripts.
+
+Document-mode Org parsing blanks every schema-conforming level-one `:letter:`
+subtree before metadata, footnote or content classification. The shared source
+filter preserves line terminators. Script conversion filters its single source;
+manuscript orchestration filters each physical input before joining so an
+end-of-file letter cannot consume the next file. Letter parsing deliberately
+receives the original source.
 
 ## Configuration
 

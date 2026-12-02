@@ -48,6 +48,12 @@ folio letter letters.org --format docx
 folio letter letters.org --format odt
 ```
 
+A combined Org source may keep recipient letters beneath a level-one heading
+whose terminal tag group contains `letter`, such as `* Cover letters
+:draft:letter:`. `folio convert` excludes that complete subtree from every
+output, while `folio letter` continues to consume it. Org manuscript rendering
+applies the same exclusion to each physical input before joining chapter files.
+
 Org prose uses `--` for an en dash, `---` for an em dash, `...` for an
 ellipsis and `\-` for a discretionary soft hyphen. Text inside `=verbatim=` or
 `~code~` spans stays literal. Named Org footnotes may contain paragraphs

@@ -1,7 +1,7 @@
 ---
 title: Org-mode Manuscript Format
-version: "0.9"
-last-updated: 2026-11-09
+version: "0.10"
+last-updated: 2026-12-02
 ---
 
 # Org-mode Manuscript Format
@@ -46,8 +46,15 @@ Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, 
 | `[fn:name]` and `[fn:name] Text` | Footnote reference and definition |
 | Quotes, links, lists, and tables | Standard org-mode document elements |
 | Heading tagged `:noexport:` | Private section excluded with children |
+| Level-one heading with terminal `:letter:` tag | Embedded correspondence excluded with children |
 
 Fountain is not accepted by manuscript mode. Source-document images are not supported.
+
+Letter exclusion is file-local. For a multi-file manuscript, First Folio
+filters each Org input before joining it to the next, so a letter subtree at
+physical end of file cannot suppress the following chapter. The boundary
+applies to Typst, PDF, DOCX and ODT; `folio letter` remains the command that
+consumes the excluded correspondence.
 
 Named footnote definitions may contain paragraphs separated by one blank line.
 The next definition, an Org headline, two consecutive blank lines or end of
@@ -98,6 +105,7 @@ This planning note is excluded.
 
 ## Revision History
 
+- 0.10, 2026-12-02: Exclude level-one embedded letter subtrees independently in every Org manuscript input.
 - 0.9, 2026-11-09: Render Org underline as pale yellow highlighting in PDF manuscripts while retaining office underline behaviour.
 - 0.8, 2026-11-01: Define protected literal spans, ellipsis and soft-hyphen substitutions, and structured multi-paragraph footnotes.
 - 0.7, 2026-09-27: Linked stretch and hyphenation controls and reconciled current block-clearance defaults.

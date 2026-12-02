@@ -79,6 +79,11 @@ Fountain is the format with the most fidelity concerns. See [format-fountain.md 
 
 Text emitters preserve only the metadata keys they explicitly render. Org and Markdown output include the destination schema plus title, subtitle, author, date, and version; Fountain includes title, subtitle, author, version, and date. Other parsed metadata remains available to PDF rendering but is not guaranteed to survive a text-format round trip. Schema declarations are generated only for Org and Markdown output, not Fountain, Typst, or PDF.
 
+For Org input, every `folio convert` writer receives the source after complete
+level-one `:letter:` subtrees have been excluded. This boundary applies equally
+to Org, Markdown, Fountain, Typst, PDF, DOCX and ODT output; it does not alter
+Markdown or Fountain input.
+
 ### Rendering toggles
 
 Individual event types can be suppressed via [configuration](config.md). Keys beneath `render:` control whether certain elements appear in output:
@@ -96,6 +101,10 @@ Suppression is applied between the parser and emitter - the parser always emits 
 ## Manuscript Path
 
 `folio manuscript` is a prose rendering path rather than a stage-play conversion path. It accepts Markdown and org-mode manuscript contracts, rejects Fountain, and renders directly to Typst or PDF through the Go manuscript engine. It does not use the stage-play event stream because prose manuscripts have different structural elements: parts, chapters, sections, paragraphs, scene breaks, code, and manuscript metadata.
+
+Org manuscript inputs use the same letter-subtree boundary as Org scripts.
+Each resolved file is filtered independently before concatenation for Typst,
+PDF, DOCX or ODT rendering.
 
 ## Revision History
 
