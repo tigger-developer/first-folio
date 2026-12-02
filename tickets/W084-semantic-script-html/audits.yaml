@@ -41,3 +41,38 @@ reviews:
       - "No W084 tests or production implementation have been written or executed."
       - "The installed validator has no definition-only mode and validation.org is correctly deferred until delivery admission, so its execution-readiness checks were not used as definition evidence."
       - "W040 implementation and current passing evidence remain prerequisites before W084 delivery can begin."
+  - id: definition-c1-r2
+    timestamp: "2026-12-02T01:00:43Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "86a7a4697ab7732a5adfda70ae38663f9f31ae19"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator finding on 2026-12-02 that the solution design did not make invocation sufficiently visible"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, DOCUMENTATION.md, ORGMODE.md, SELF-AUDIT.md and REVIEW.md as deployed on 2026-12-02"
+      - "Existing W084 outcome, acceptance criteria, test definitions and public CLI architecture"
+    evidence:
+      - "The Synopsis now states the two public forms directly: folio convert SOURCE TARGET.html for file output and folio convert SOURCE --to html for standard output."
+      - "The solution design contains a stable invocation-contract subsection with copyable file, standard-output and explicit-style examples using an intended Hugo leaf-bundle layout."
+      - "The contract identifies the existing convert subcommand, accepted source extensions, .html inference, --to html semantics, optional folio.default-format selection, style selection, exit status, stream ownership, relative-path handling and source-relative configuration discovery."
+      - "The clarification explicitly adds no Hugo subcommand, no standard-input source and no redefinition of the existing positional-target plus --to precedence. These boundaries prevent the invocation documentation from expanding W084 into unrelated CLI redesign."
+      - "AT084.1 already exercises both documented forms and byte equality through a newly built executable. The documentation handoff now links the invocation contract explicitly."
+      - "sanitize proposed no changes and git diff --check was clean. Reassessment found no contradiction with the seven acceptance criteria, remaining tests, HTML contract, security boundary or W040 prerequisite."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W084 tests or production implementation have been written or executed."
+      - "W040 implementation and current passing evidence remain prerequisites before W084 delivery can begin."
