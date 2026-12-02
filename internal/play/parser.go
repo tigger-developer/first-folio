@@ -34,6 +34,7 @@ func Parse(format Format, source string, path string) (Document, []string, error
 }
 
 func parseOrg(source string) (Document, error) {
+	source = nativesource.ExcludeOrgLetterSubtrees(source)
 	doc := Document{Metadata: map[string]string{}}
 	lines := splitLines(source)
 	inNoExport := false

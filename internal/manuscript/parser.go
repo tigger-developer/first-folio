@@ -316,6 +316,7 @@ func longestRun(text string, marker byte) int {
 }
 
 func parseOrg(text string) (Document, error) {
+	text = source.ExcludeOrgLetterSubtrees(text)
 	meta := parseOrgMetadataBlock(text)
 	text = removeOrgPrivateSections(text)
 	text = replaceOrgSectionBreaksWithSentinel(text)
