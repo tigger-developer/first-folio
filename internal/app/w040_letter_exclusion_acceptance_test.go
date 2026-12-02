@@ -26,12 +26,14 @@ func TestAT040_1ScriptOutputMatrixContainsNoEmbeddedLetters(t *testing.T) {
 				t.Fatalf("convert to %s: %v: %s", format, err, diagnostic)
 			}
 			text := w040AcceptanceText(t, target, format)
-			for _, marker := range []string{"PUBLIC-SCRIPT-BEFORE", "PUBLIC-SCRIPT-AFTER"} {
+			public := []string{"PUBLIC-SCRIPT-BEFORE", "PUBLIC-SCRIPT-AFTER"}
+			for _, marker := range public {
 				if !strings.Contains(text, marker) {
 					t.Errorf("%s missing public marker %q", format, marker)
 				}
 			}
-			for _, marker := range []string{"PRIVATE-LETTER-HEADING", "PRIVATE-LETTER-BODY", "PRIVATE-RECIPIENT", "PRIVATE-LETTER-NOTE", "PRIVATE-LETTER-KEYWORD"} {
+			w040AssertMarkerOrder(t, text, format, public)
+			for _, marker := range []string{"PRIVATE-LETTER-HEADING", "PRIVATE-LETTER-BODY", "PRIVATE-RECIPIENT", "PRIVATE-LETTER-NOTE", "PRIVATE-LETTER-KEYWORD", "[fn:private]"} {
 				if strings.Contains(text, marker) {
 					t.Errorf("%s leaked private marker %q", format, marker)
 				}
@@ -56,17 +58,34 @@ func TestAT040_2ManuscriptOutputMatrixContainsNoEmbeddedLetters(t *testing.T) {
 				t.Fatalf("manuscript to %s: %v: %s", format, err, diagnostic)
 			}
 			text := w040AcceptanceText(t, target, format)
-			for _, marker := range []string{"PUBLIC-MANUSCRIPT-FIRST", "PUBLIC-MANUSCRIPT-OPENING", "PUBLIC-MANUSCRIPT-SECOND"} {
+			public := []string{"PUBLIC-MANUSCRIPT-FIRST", "PUBLIC-MANUSCRIPT-OPENING", "PUBLIC-MANUSCRIPT-SECOND"}
+			for _, marker := range public {
 				if !strings.Contains(text, marker) {
 					t.Errorf("%s missing public marker %q", format, marker)
 				}
 			}
-			for _, marker := range []string{"PRIVATE-MANUSCRIPT-LETTER", "PRIVATE-MANUSCRIPT-RECIPIENT", "PRIVATE-MANUSCRIPT-NOTE", "PRIVATE-MANUSCRIPT-KEYWORD"} {
+			w040AssertMarkerOrder(t, text, format, public)
+			for _, marker := range []string{"PRIVATE-MANUSCRIPT-LETTER", "PRIVATE-MANUSCRIPT-RECIPIENT", "PRIVATE-MANUSCRIPT-NOTE", "PRIVATE-MANUSCRIPT-KEYWORD", "[fn:private]"} {
 				if strings.Contains(text, marker) {
 					t.Errorf("%s leaked private marker %q", format, marker)
 				}
 			}
 		})
+	}
+}
+
+func w040AssertMarkerOrder(t *testing.T, text, format string, markers []string) {
+	t.Helper()
+	previous := -1
+	for _, marker := range markers {
+		index := strings.Index(text, marker)
+		if index < 0 {
+			continue
+		}
+		if index <= previous {
+			t.Errorf("%s public marker %q is out of order", format, marker)
+		}
+		previous = index
 	}
 }
 
