@@ -1,0 +1,388 @@
+#+TITLE: W040 - Exclude embedded letters from document output
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- Org sources can contain embedded cover letters without those letters appearing in *any script or manuscript output*.
+
+** Before
+
+- A level-one =:letter:= subtree is interpreted as ordinary script or manuscript content, exposing its headings, body and recipient information in generated documents.
+
+** After
+
+- =folio convert= excludes level-one =:letter:= subtrees from every current output format.
+- =folio manuscript= excludes them independently from every Org input before producing Typst, PDF, DOCX or ODT.
+- =folio letter= continues to consume the same sections and document metadata.
+
+** Changes
+
+- A shared source filter recognizes schema-conforming letter subtrees before script or manuscript semantic parsing.
+- Multi-file manuscripts apply the boundary to each source file independently.
+
+** Unchanged
+
+- Markdown and Fountain inputs, ordinary Org headings, lower-level =:letter:= tags, document-level metadata and =:noexport:= behaviour remain unchanged.
+- Letter parsing, recipient selection, substitutions and PDF, DOCX and ODT generation remain unchanged.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- Public content resumes at the next level-one heading; a letter section at end of file ends at end of that source file.
+- Text merely containing =:letter:= and headings without the terminal =letter= tag are not excluded.
+
+** Decisions
+
+- The boundary follows the existing Org letter schema: only a *level-one heading carrying the exact =letter= tag* starts a letter subtree.
+- Excluded lines are blanked rather than collapsed so source line positions remain stable.
+
+** Next step
+
+- Definition review, then operator sign-off as described in [[#delivery-handoff][Delivery Handoff]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+First Folio deliberately permits one Org source to hold both a play and its recipient-specific submission letters. The letter command understands that boundary, but script and manuscript parsing currently treat the letter subtree as publishable document content. This can disclose private correspondence and recipient details and also corrupt document structure.
+
+** Outcome
+
+All script and manuscript outputs interpret embedded letter sections as private, mode-specific source material while the dedicated letter command retains its established behaviour.
+
+** Scope
+
+*** In scope
+
+- Level-one Org headings whose terminal tag list contains the exact =letter= tag.
+- Every current =folio convert= target: Org, Markdown, Fountain, Typst/PDF, DOCX and ODT.
+- Every current Org =folio manuscript= target: Typst, PDF, DOCX and ODT, including multiple input files.
+- Continuation after an excluded subtree and interaction with existing =noexport= filtering, metadata, footnotes and source diagnostics.
+- Preservation of =folio letter= behaviour for PDF, DOCX and ODT.
+
+*** Out of scope
+
+- Markdown or Fountain letter syntax, letter import, manuscript Markdown filtering or new command options.
+- Changing the Org letter grammar, placeholder rules, recipient selection or output naming.
+- Excluding an ordinary dramatic or prose heading merely because its visible title includes the word "letter".
+- Closing or otherwise changing W084; W040 supplies its approved prerequisite only.
+
+*** Unchanged
+
+- Global Org keywords outside an excluded subtree remain available to the applicable command.
+- Existing output layout, configuration cascade, inline syntax and atomic publication boundaries remain intact.
+- A level-two or deeper heading tagged =letter= retains its existing document-mode meaning because it cannot start a schema-conforming embedded letter section.
+
+** Authority and starting point
+
+- Project profile :: [[file:../../.sdlc/project.yaml][=.sdlc/project.yaml=]]
+- Requirement authority :: [[file:../../docs/work.org::#w-040][W040 ledger requirement]].
+- Script schema :: [[file:../../schema/script.org::*Excluded sections and letters][Excluded sections and letters]].
+- Letter schema :: [[file:../../schema/letter.org::*Command boundary][Letter command boundary]].
+- Manuscript format :: [[file:../../docs/format-manuscript-org.md][Org manuscript contract]].
+- Architecture authority :: [[file:../../docs/ARCHITECTURE.md][Project architecture]].
+- Current implementation fact :: =internal/play/parser.go= filters =noexport= while parsing but does not recognize =letter=; =internal/manuscript/parser.go= and =internal/manuscript/office.go= remove private Org sections through separate preprocessing; =internal/letter/letter.go= owns letter extraction.
+- Dependent work :: [[file:../W084-semantic-script-html/spec.org][W084 - Export semantically rich script HTML]] requires this boundary before delivery.
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- W039 is closed, satisfying W040's historical sequencing constraint.
+- Filtering must occur before metadata, heading, footnote, table, intro or prose classification so excluded material cannot affect later output indirectly.
+- For multi-file Org manuscripts, each file is filtered before joining; an unterminated final letter subtree in one file must not consume the next file.
+- No external tool, network access or new runtime dependency is justified.
+
+** Decisions
+
+- The operator confirmed on 2026-12-02 that W040 covers both commands and all their outputs.
+- The shared filter implements the source ownership boundary; renderers do not each acquire separate suppression logic.
+- Tag recognition is structural: the =letter= tag must occur in the terminal Org tag group of a level-one heading. Multiple terminal tags are allowed.
+
+** Unresolved blockers
+
+- None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC040.1 - Script conversion excludes letter subtrees :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-040-1
+:END:
+
+- Criterion :: Given an Org script containing one or more level-one =:letter:= subtrees, every current =folio convert= output contains *none of their headings, body text, recipient data, footnote definitions, references or subtree keywords*, while preserving eligible script content before and after each subtree.
+- Proven by :: [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]] and [[#at-040-1][AT040.1 - Script output matrix contains no embedded letters]].
+
+** AC040.2 - Org manuscripts exclude letters in every output :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-040-2
+:END:
+
+- Criterion :: Given one or more Org manuscript inputs containing level-one =:letter:= subtrees, Typst, PDF, DOCX and ODT outputs contain *only eligible manuscript material*, and a letter subtree ending one input cannot suppress content in the next input.
+- Proven by :: [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]] and [[#at-040-2][AT040.2 - Manuscript output matrix contains no embedded letters]].
+
+** AC040.3 - Letter generation remains compatible :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-040-3
+:END:
+
+- Criterion :: Given the same combined Org source, =folio letter= continues to discover every schema-conforming letter section and generates the same selected recipients, substituted body content and PDF, DOCX or ODT outputs as before W040.
+- Proven by :: [[#rt-040-3][RT040.3 - Dedicated letter generation retains its contract]] and [[#ut-040-1][UT040.1 - Combined source separates documents and letters correctly]].
+
+** AC040.4 - Exclusion boundaries are exact :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-040-4
+:END:
+
+- Criterion :: Only a level-one heading with exact terminal tag =letter= starts exclusion. A title containing =:letter:= outside a terminal tag group, a differently named tag, or a lower-level tagged heading remains ordinary content; public content resumes at the next level-one heading or the next source file.
+- Proven by :: [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]] and [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]].
+
+** AC040.5 - Existing private-section and source behaviour is preserved :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-040-5
+:END:
+
+- Criterion :: Letter exclusion composes with existing =noexport= filtering, retains global metadata outside excluded subtrees, preserves line positions for subsequent diagnostics and makes no change to Markdown or Fountain input behaviour.
+- Proven by :: [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]], [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]] and [[#at-040-1][AT040.1 - Script output matrix contains no embedded letters]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT040.1 - Shared letter boundary filters complete subtrees :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-040-1
+:END:
+
+- Covers :: [[#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]], [[#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+- Boundary :: Shared Org source filtering and the script parser.
+- Setup :: Table-driven sources place letters at the beginning, middle and end; use multiple terminal tags; include nested headings, tables, keywords, ordinary and multi-paragraph footnotes; combine letter and =noexport= sections; include title text, differently named tags and lower-level =letter= tags as near misses.
+- Action :: Filter and parse each source, then inspect every metadata field and event in order.
+- Expected :: Complete schema-conforming letter subtrees are absent; all near misses remain; eligible content resumes at the exact boundary; global metadata and existing private-section behaviour remain; the filtered source retains its original line count.
+- Retention :: Persistent regression suite under =make test=.
+
+** RT040.2 - Manuscript routes filter each Org input independently :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-040-2
+:END:
+
+- Covers :: [[#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]], [[#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+- Boundary :: Org manuscript input loading, Typst parsing and native office parsing.
+- Setup :: Two Org manuscript inputs: the first ends inside a letter subtree; the second begins with eligible prose before its next level-one heading. A second case contains interleaved letter, =noexport= and ordinary headings plus distinctive metadata and footnotes.
+- Action :: Load each input through the Typst/PDF preparation route and the office preparation route, then inspect their semantic documents before rendering.
+- Expected :: Both routes exclude the same letter material per source file, preserve eligible content from both files, retain global metadata outside letters and continue applying =noexport= unchanged.
+- Retention :: Persistent regression suite under =make test=.
+
+** RT040.3 - Dedicated letter generation retains its contract :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-040-3
+:END:
+
+- Covers :: [[#ac-040-3][AC040.3 - Letter generation remains compatible]].
+- Boundary :: Existing Org letter parser and in-process public =folio letter= command.
+- Setup :: =examples/about-time.org= plus a focused fixture with two letter sections, multiple recipients, document metadata and placeholders.
+- Action :: Parse and generate selected recipients in the established formats using current letter tests.
+- Expected :: Recipient count, selection, substituted body, metadata fallback and generated content match the preserved pre-W040 contract; play content does not become letter body.
+- Retention :: Persistent regression suite under =make test=.
+
+** AT040.1 - Script output matrix contains no embedded letters :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-040-1
+:END:
+
+- Covers :: [[#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]] and [[#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+- Boundary :: Newly built =folio= executable and every current script writer.
+- Setup :: A combined Org script has distinctive public tokens before and after two letter sections and unique private tokens in letter headings, body, recipient fields, keywords and footnotes.
+- Action :: Convert it to Org, Markdown, Fountain, Typst, PDF, DOCX and ODT using isolated configuration; inspect text outputs directly, extract PDF text and inspect the editable document contents structurally.
+- Expected :: Every output retains both public tokens in order and contains no private token or orphan footnote marker. Each output remains valid for its established format.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** AT040.2 - Manuscript output matrix contains no embedded letters :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-040-2
+:END:
+
+- Covers :: [[#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]].
+- Boundary :: Newly built =folio= executable and every current manuscript writer.
+- Setup :: Two Org inputs use distinctive eligible chapter tokens; the first ends with a complete letter subtree containing unique private tokens and the second begins with eligible prose.
+- Action :: Render the pair to Typst, PDF, DOCX and ODT; inspect Typst directly, extract PDF text and inspect editable document contents structurally.
+- Expected :: Every output retains eligible tokens from both source files in order, contains no private token and remains valid for its established format.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** UT040.1 - Combined source separates documents and letters correctly :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-040-1
+:END:
+
+- Covers :: [[#ac-040-3][AC040.3 - Letter generation remains compatible]].
+- Validation method :: User validation of representative generated documents.
+- Procedure :: From one real combined Org source, generate a script PDF, an editable script document and at least one recipient letter; if the same source is intentionally usable as a manuscript, generate one manuscript output as well.
+- Expected :: Script and manuscript documents contain no correspondence or recipient details; the selected letter contains its expected subject, body, substitutions and recipient information; public content following letters is present.
+- Record :: Write the dated result to =validation.org=.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+** Letter subtree at a file boundary
+
+- Condition :: A level-one letter section reaches end of one manuscript input and another input follows.
+- Required behaviour :: Exclusion ends at the physical source-file boundary; the next input is filtered independently and all its eligible content is retained.
+- Covered by :: [[#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]] and [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]].
+
+** Tag-like visible title text
+
+- Condition :: A heading contains the characters =:letter:= but does not carry =letter= in its terminal Org tag group, or the tag occurs below level one.
+- Required behaviour :: The heading and subtree remain ordinary document content.
+- Covered by :: [[#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]].
+
+** Metadata and notes inside a letter
+
+- Condition :: An excluded subtree contains keyword lines, footnote definitions or references that duplicate public names.
+- Required behaviour :: They are removed before collection and cannot override document metadata, resolve public references or produce emitted definitions. Public definitions outside the subtree retain their existing behaviour.
+- Covered by :: [[#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]], [[#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]] and [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Architecture context
+
+- Relevant components :: =internal/source= recognizes source syntax; =internal/play/parser.go= builds script events; =internal/manuscript= has separate Typst/PDF and office source preparation; =internal/letter= owns letter extraction.
+- Ownership boundary :: The shared source layer identifies private letter ranges for document modes. Script and manuscript parsers consume filtered text; the letter command continues consuming the original source.
+- Existing pattern :: Generalize the existing pre-render private-subtree boundary rather than adding suppression to every output writer.
+
+** High-level design
+
+*** Components and responsibilities
+
+- =internal/source= gains a bounded Org subtree filter that recognizes level-one terminal tags and returns text with excluded lines replaced by empty lines.
+- The script Org parser applies that filter before recognizing keywords, headings, tables, notes or intro structure.
+- Org manuscript input loading filters each physical input before joining. Both the Typst/PDF parser and native office parser therefore receive the same eligible source.
+- The letter command retains the original unfiltered source and its existing parser.
+
+*** Reuse, shared behaviour and variation
+
+- Shared operation :: One structural filter owns tag recognition, subtree termination, line preservation and file-local exclusion.
+- Variation :: Script mode filters one source before event parsing. Manuscript mode filters every resolved Org input before concatenation. Letter mode deliberately bypasses the document filter.
+
+*** Boundaries and dependencies
+
+- Match only an Org heading beginning at column zero with one star and a terminal colon-delimited tag group containing exact tag =letter=.
+- End exclusion at the next level-one heading or end of that physical source. Nested headings and all non-heading lines remain excluded.
+- Preserve the number and order of line terminators by substituting empty lines. Do not retain excluded text in diagnostics, events, metadata, notes or generated comments.
+- Existing =noexport= handling remains responsible for any-level private authoring sections; tests establish composition without requiring a second parser dialect.
+
+*** Flow
+
+1. Read each authorized source file through its existing bounded input path.
+2. For document modes using Org, scan headings structurally and blank every line within a schema-conforming letter subtree.
+3. Pass the filtered source to the existing script or manuscript semantic parser and then to the unchanged renderers.
+4. For =folio letter=, pass the original source to the existing letter parser and renderers.
+
+*** Essential mechanisms
+
+- Heading tag parsing separates visible heading text from an optional terminal tag group. It does not use a raw substring test that could hide ordinary prose.
+- Filtering is linear in source bytes, carries only current exclusion state and enforces the existing scanner/input limits.
+- Multi-file manuscript orchestration filters before joining so state can never cross a file boundary.
+
+*** Interfaces and configuration
+
+- Interface :: No new CLI flag or configuration key. Existing =folio convert=, =folio manuscript= and =folio letter= invocations retain their syntax.
+- Source contract :: =* Cover letters :letter:= starts an excluded document-mode subtree. Additional terminal tags may accompany =letter=.
+- Compatibility :: Markdown and Fountain sources do not invoke this Org-only filter. Existing outputs and style/configuration selection remain unchanged.
+
+*** Data and state
+
+- Filtering creates one transient eligible-source string per input. It adds no persistent state, cache, migration or generated sidecar.
+- Excluded letter content is not copied into semantic models or output plans.
+
+*** Failure behaviour
+
+- Filtering has no content-validation failure mode: malformed or non-terminal tag-like text is ordinary source and remains visible.
+- Existing source-read, parse, render and atomic-publication failures remain authoritative. W040 introduces no partial output path.
+
+*** Simplicity and proportionality
+
+- A shared linear filter prevents duplicated renderer rules and secures every current and future event/prose consumer at one source boundary. It adds no dependency, format conversion or configuration surface.
+
+** Design decisions and verification
+
+*** Filter before semantic parsing
+
+- Decision :: Exclude letters before any document-mode metadata or content collection.
+- Rationale :: Renderer-only filtering could leave private metadata, definitions or structural effects in output even when visible paragraphs were removed.
+- Verification :: [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]] and [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]].
+
+*** Keep manuscript exclusion file-local
+
+- Decision :: Filter each resolved Org manuscript input independently before concatenation.
+- Rationale :: A letter section ending one file has an implicit end-of-file boundary and must not consume the opening content of the next chapter file.
+- Verification :: [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]] and [[#at-040-2][AT040.2 - Manuscript output matrix contains no embedded letters]].
+
+*** Leave letter generation on original source
+
+- Decision :: The dedicated letter parser does not receive document-mode filtered text.
+- Verification :: [[#rt-040-3][RT040.3 - Dedicated letter generation retains its contract]] and [[#ut-040-1][UT040.1 - Combined source separates documents and letters correctly]].
+
+** Routine details left to implementation
+
+- Choose shared helper and policy names consistent with =internal/source= conventions.
+- Reuse existing test helpers for built binaries, PDF text extraction and office-package inspection.
+- Preserve current error wrapping and source-path diagnostics when integrating per-file manuscript reads.
+
+** Architecture impact
+
+*** Security impact
+
+- Threat boundary :: Narrows the local-source-to-published-document boundary by classifying embedded correspondence as private to document modes.
+- Data and secrets :: Recipient names, addresses, letter body, placeholders, private notes and subtree keywords are removed before semantic models and outputs are built.
+- Access :: No new file, process, network or authorization access. The letter command retains only its already authorized source access.
+- Conclusion :: Structural tag matching, pre-parse filtering and all-output matrix tests are required to prevent accidental correspondence disclosure.
+
+*** Other relevant qualities
+
+- Reliability :: Line preservation and file-local state prevent diagnostic drift and cross-file content loss.
+- Performance :: One linear scan per Org input is bounded by the existing input size and is negligible beside parsing and rendering.
+- Maintainability :: One shared boundary automatically protects W084 HTML and later document writers without format-specific suppression.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Required reading :: [[file:../../schema/script.org::*Excluded sections and letters][script exclusion contract]], [[file:../../schema/letter.org::*Command boundary][letter boundary]], =internal/play/parser.go=, =internal/manuscript/input.go=, =internal/manuscript/source_config.go=, =internal/manuscript/parser.go=, =internal/manuscript/office.go= and =internal/letter/letter.go=.
+- Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=.
+- First implementation step :: Write [[#rt-040-1][RT040.1 - Shared letter boundary filters complete subtrees]], [[#rt-040-2][RT040.2 - Manuscript routes filter each Org input independently]] and [[#rt-040-3][RT040.3 - Dedicated letter generation retains its contract]], observe meaningful behavioural RED or justified preservation GREEN, then obtain test-code review before implementation.
+- Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
+- Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/formats.md=, =docs/format-org.md=, =docs/format-manuscript-org.md=, =schema/script.org= and =schema/letter.org= to remove the outstanding-defect wording and state the all-output boundary.
+
+* Hands-off mode decision log
+:PROPERTIES:
+:CUSTOM_ID: hands-off-mode-decision-log
+:VISIBILITY: folded
+:END:
