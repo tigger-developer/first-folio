@@ -48,13 +48,14 @@ func orgHeadingHasTerminalLetterTag(line string) bool {
 	if len(tags) < 3 || tags[0] != ':' || tags[len(tags)-1] != ':' {
 		return false
 	}
+	hasLetter := false
 	for _, tag := range strings.Split(tags[1:len(tags)-1], ":") {
 		if tag == "" {
 			return false
 		}
 		if tag == "letter" {
-			return true
+			hasLetter = true
 		}
 	}
-	return false
+	return hasLetter
 }
