@@ -6,42 +6,62 @@
 
 * Automated tests
 
-** AT040.1 - Script output matrix contains no embedded letters :testdef:
+** RED AT040.1 - Script output matrix contains no embedded letters :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-040-1-result
+:TIMESTAMP: 2026-12-02T17:49:41Z
+:REVISION: f33fc932f21efbc8cc8938b0e8813befa7754ba9
 :END:
 
 - Criterion :: [[file:spec.org::#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]] and [[file:spec.org::#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+- Command :: =go test -tags folio_acceptance ./internal/app -run '^TestAT040_' -count=1 -timeout=30m=
+- Evidence :: All seven conversions completed, then =org=, =md=, =fountain=, =typ=, =pdf=, =docx= and =odt= exposed private letter markers.
 
-** AT040.2 - Manuscript output matrix contains no embedded letters :testdef:
+** RED AT040.2 - Manuscript output matrix contains no embedded letters :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-040-2-result
+:TIMESTAMP: 2026-12-02T17:49:41Z
+:REVISION: f33fc932f21efbc8cc8938b0e8813befa7754ba9
 :END:
 
 - Criterion :: [[file:spec.org::#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]].
+- Command :: =go test -tags folio_acceptance ./internal/app -run '^TestAT040_' -count=1 -timeout=30m=
+- Evidence :: All four manuscript conversions completed, then =typ=, =pdf=, =docx= and =odt= exposed private letter markers.
 
 * Automated regression
 
-** RT040.1 - Shared letter boundary filters complete subtrees :testdef:
+** RED RT040.1 - Shared letter boundary filters complete subtrees :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-040-1-result
+:TIMESTAMP: 2026-12-02T17:49:41Z
+:REVISION: f33fc932f21efbc8cc8938b0e8813befa7754ba9
 :END:
 
 - Criterion :: [[file:spec.org::#ac-040-1][AC040.1 - Script conversion excludes letter subtrees]], [[file:spec.org::#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[file:spec.org::#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+- Command :: =go test ./internal/source ./internal/play ./internal/manuscript ./internal/app -run '^TestRT040_' -count=1 -timeout=20m -v=
+- Evidence :: The shared boundary cases and script parser retained excluded heading, metadata, recipient, body and footnote markers. Exact near-miss and source-position assertions executed.
 
-** RT040.2 - Manuscript routes filter each Org input independently :testdef:
+** RED RT040.2 - Manuscript routes filter each Org input independently :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-040-2-result
+:TIMESTAMP: 2026-12-02T17:49:41Z
+:REVISION: f33fc932f21efbc8cc8938b0e8813befa7754ba9
 :END:
 
 - Criterion :: [[file:spec.org::#ac-040-2][AC040.2 - Org manuscripts exclude letters in every output]], [[file:spec.org::#ac-040-4][AC040.4 - Exclusion boundaries are exact]] and [[file:spec.org::#ac-040-5][AC040.5 - Existing private-section and source behaviour is preserved]].
+- Command :: =go test ./internal/source ./internal/play ./internal/manuscript ./internal/app -run '^TestRT040_' -count=1 -timeout=20m -v=
+- Evidence :: Both Typst and DOCX manuscript routes retained private end-of-file letter content while preserving the public opening of the second physical input.
 
-** RT040.3 - Dedicated letter generation retains its contract :testdef:
+** GREEN RT040.3 - Dedicated letter generation retains its contract :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-040-3-result
+:TIMESTAMP: 2026-12-02T17:49:41Z
+:REVISION: f33fc932f21efbc8cc8938b0e8813befa7754ba9
 :END:
 
 - Criterion :: [[file:spec.org::#ac-040-3][AC040.3 - Letter generation remains compatible]].
+- Command :: =go test ./internal/source ./internal/play ./internal/manuscript ./internal/app -run '^TestRT040_' -count=1 -timeout=20m -v=
+- Evidence :: The public in-process =folio letter= path selected the requested recipient, applied substitutions, generated DOCX and excluded unrelated play content.
 
 * User tests
 
