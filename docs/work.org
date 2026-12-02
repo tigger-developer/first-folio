@@ -494,7 +494,7 @@ classification; it is provenance, not current state.
 - *History:* Replaces the abandoned W036 definition without adopting its
   specification or audit state.
 
-** TODO W040 - Exclude cover-letter sections from document rendering :defect:
+** REVIEW W040 - Exclude cover-letter sections from document rendering :defect:
 :PROPERTIES:
 :CUSTOM_ID: w-040
 :SOURCE: operator
@@ -508,7 +508,8 @@ classification; it is provenance, not current state.
   sections*, while =folio letter= continues to consume them.
 - *Sequencing:* Define and deliver this defect *after W039 closes*. It is
   outside W039 and does not alter the current no-regression decision.
-- *Specification:* Not yet defined.
+- Specification :: [[file:../tickets/040-exclude-letter-sections/spec.org][W040 - Exclude embedded letters from document output]].
+- Audit :: [[file:../tickets/040-exclude-letter-sections/audits.yaml][Canonical self-audit record]]. Definition self-audit passed; operator sign-off remains pending.
 
 ** ACTIVE W041 - Document schemas and schema frontmatter :feature:
 :PROPERTIES:

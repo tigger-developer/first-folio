@@ -2,4 +2,41 @@ schema: sdlc-audit-record/v1
 ticket: W040
 history: []
 resets: []
-reviews: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-02T17:42:19Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "89ec1a189cc47872ac071eea5acf449e9e9c423b"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Existing W040 ledger requirement and operator confirmation on 2026-12-02 to exclude embedded letters from all script and manuscript outputs"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md as deployed on 2026-12-02"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md, schema/script.org, schema/letter.org, docs/format-org.md, docs/format-manuscript-org.md and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards as deployed on 2026-12-02"
+    evidence:
+      - "The specification preserves W040's existing identity and defines the operator-confirmed scope across every current folio convert output and every Org manuscript output, while leaving folio letter responsible for consuming the same sections."
+      - "Five acceptance criteria separately cover script exclusion, manuscript exclusion, letter compatibility, exact structural boundaries and preservation of existing private-section and source behaviour. Every criterion traces to a behavioural test at the parser, semantic model or public built-CLI boundary."
+      - "The design recognizes only level-one headings with an exact terminal letter tag, excludes through the next level-one heading or physical end of file, blanks excluded lines to preserve positions and filters before metadata, footnote, heading, intro or prose classification."
+      - "Multi-file Org manuscripts are filtered per physical source before joining, preventing an end-of-file letter subtree from consuming the next input. Both Typst/PDF and native office preparation receive the same eligible source, while the letter parser retains the original source."
+      - "Three retained regressions, two built-CLI all-output matrix tests and one user test cover near misses, multiple tags, noexport composition, metadata and footnote leakage, continuation boundaries, script and manuscript format validity and preserved letter generation."
+      - "The security design removes recipient names, addresses, letter bodies, placeholders, private notes and subtree keywords before document semantic models exist, adds no process, network, configuration or persistent state and relies on existing publication paths."
+      - "The definition was checked for placeholders, identifier/tag traceability, scope consistency, source-model ownership, failure behaviour, documentation impact and a context-independent handoff. sanitize was applied, git diff --check was clean and no annotation record is present."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W040 tests or production implementation have been written or executed."
+      - "The installed validator has no definition-only mode and validation.org is correctly deferred until delivery admission, so execution-readiness checks are not definition evidence."
