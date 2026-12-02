@@ -17,11 +17,16 @@ func TestRT040_1SharedLetterBoundaryFiltersCompleteSubtrees(t *testing.T) {
 		{
 			name: "beginning middle and multiple tags",
 			source: strings.Join([]string{
+				"#+AUTHOR: PUBLIC-AUTHOR",
 				"* Initial letters :draft:letter:",
 				"#+PRIVATE: hidden-keyword",
 				"** Subject :subject:",
 				"PRIVATE-BEGINNING",
-				"[fn:private] PRIVATE-NOTE",
+				"| PRIVATE-TABLE | PRIVATE-CELL |",
+				"[fn:private] PRIVATE-NOTE-FIRST",
+				"  PRIVATE-NOTE-SECOND",
+				"",
+				"  PRIVATE-NOTE-THIRD",
 				"* ACT ONE",
 				"** Scene",
 				"PUBLIC-BEFORE",
@@ -31,8 +36,8 @@ func TestRT040_1SharedLetterBoundaryFiltersCompleteSubtrees(t *testing.T) {
 				"* ACT TWO",
 				"PUBLIC-AFTER",
 			}, "\n"),
-			keep: []string{"* ACT ONE", "PUBLIC-BEFORE", "* ACT TWO", "PUBLIC-AFTER"},
-			drop: []string{"Initial letters", "hidden-keyword", "PRIVATE-BEGINNING", "PRIVATE-NOTE", "More letters", "PRIVATE-MIDDLE", "Recipient"},
+			keep: []string{"PUBLIC-AUTHOR", "* ACT ONE", "PUBLIC-BEFORE", "* ACT TWO", "PUBLIC-AFTER"},
+			drop: []string{"Initial letters", "hidden-keyword", "PRIVATE-BEGINNING", "PRIVATE-TABLE", "PRIVATE-CELL", "PRIVATE-NOTE-FIRST", "PRIVATE-NOTE-SECOND", "PRIVATE-NOTE-THIRD", "More letters", "PRIVATE-MIDDLE", "Recipient"},
 		},
 		{
 			name: "terminal end of file",
@@ -44,6 +49,12 @@ func TestRT040_1SharedLetterBoundaryFiltersCompleteSubtrees(t *testing.T) {
 			}, "\n"),
 			keep: []string{"PUBLIC PART", "PUBLIC-END-BOUNDARY"},
 			drop: []string{"* Letters", "PRIVATE-AT-END"},
+		},
+		{
+			name:   "line terminators remain byte stable",
+			source: "PUBLIC-CRLF\r\n* Letters :letter:\r\nPRIVATE-CRLF\r\n* ACT TWO\r\nPUBLIC-AFTER-CRLF\r\n",
+			keep:   []string{"PUBLIC-CRLF\r\n\r\n\r\n* ACT TWO\r\nPUBLIC-AFTER-CRLF\r\n"},
+			drop:   []string{"Letters", "PRIVATE-CRLF"},
 		},
 		{
 			name: "near misses remain",

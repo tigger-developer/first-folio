@@ -14,8 +14,12 @@ func TestRT040_1OrgPlayParserExcludesLetterSubtreesBeforeClassification(t *testi
 #+AUTHOR: PRIVATE-AUTHOR
 ** PRIVATE-SUBJECT :subject:
 PRIVATE-BODY[fn:private]
+| PRIVATE-TABLE | PRIVATE-CELL |
 *** PRIVATE-RECIPIENT :to:
-[fn:private] PRIVATE-NOTE
+[fn:private] PRIVATE-NOTE-FIRST
+  PRIVATE-NOTE-SECOND
+
+  PRIVATE-NOTE-THIRD
 * Synopsis
 PUBLIC-INTRO
 * ACT ONE
@@ -46,7 +50,7 @@ PUBLIC-AFTER
 			t.Errorf("public marker %q missing:\n%s", marker, got)
 		}
 	}
-	for _, marker := range []string{"PRIVATE-AUTHOR", "PRIVATE-SUBJECT", "PRIVATE-BODY", "PRIVATE-RECIPIENT", "PRIVATE-NOTE", "PRIVATE-SECOND"} {
+	for _, marker := range []string{"PRIVATE-AUTHOR", "PRIVATE-SUBJECT", "PRIVATE-BODY", "PRIVATE-TABLE", "PRIVATE-CELL", "PRIVATE-RECIPIENT", "PRIVATE-NOTE-FIRST", "PRIVATE-NOTE-SECOND", "PRIVATE-NOTE-THIRD", "PRIVATE-SECOND"} {
 		if strings.Contains(got, marker) {
 			t.Errorf("private marker %q leaked:\n%s", marker, got)
 		}
