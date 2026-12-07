@@ -315,7 +315,7 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 - Extend =convertOptions= with an optional character-copy directory parsed only from =--character-pdfs=; do not pass it into the generic YAML CLI map.
 - Add a small =internal/play= actor-index operation that derives primary identities, aliases and per-cue participants from the parsed event stream without mutating source text.
-- Add actor-highlight metadata to script rendering as a render-time selection, leaving the canonical =play.Document= unchanged and reusable for the ordinary target and every actor variant.
+- Add actor-highlight metadata to script rendering as a render-time selection. Extend the internal Typst =dialogue= and =stage-direction= calls with a boolean highlight argument while leaving the canonical =play.Document= unchanged and reusable for the ordinary target and every actor variant.
 - Add a batch planner in =internal/app= that validates the PDF-only interface, derives every destination, detects collisions and coordinates staging and publication.
 
 *** Reuse, shared behaviour and variation
@@ -342,8 +342,9 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Identity index :: Cast rows establish primary characters and aliases before visibility filtering. Cues resolve by longest case-insensitive whole-name match against that index. A simple unresolved cue establishes its trimmed cue name as a primary identity.
 - Compound cues :: The parser has already separated any trailing parenthetical. Commas, the case-insensitive word =and= and =&= divide cue participants only when every trimmed component resolves to a known identity or forms a valid individual cue identity. The longest known primary or alias match wins, so separators do not split inside declared character names.
 - Collective cues :: A trimmed cue equal to =ALL= or =EVERYONE= selects every identity. These reserved tokens are excluded from identity and filename creation.
-- Speech unit :: An =EventCharacter= and its immediately following =EventDialogue= events form one speech unit. If the selected actor participates, the renderer highlights the complete cue, its =Direction= parenthetical when present and every dialogue paragraph.
+- Speech unit :: An =EventCharacter= and its immediately following =EventDialogue= events form one speech unit. If the selected actor participates, the renderer passes =actor-highlight: true= and the Typst dialogue macro applies the shared highlight separately to the rendered cue text, parenthetical text and every dialogue paragraph inside their existing layout containers.
 - Direction unit :: A standalone =EventStageDirection= selects an actor when its text contains that identity's primary name or alias as a complete Unicode token. A complete =ALL= or =EVERYONE= token selects every actor. Once selected, the *whole direction* is highlighted.
+- Layout preservation :: Highlight wrappers enclose rendered text content, not the outer full-width =block=, =grid=, =pad= or =align= containers. This retains the existing spacing, line wrapping and pagination mechanics and avoids painting unused line or page width.
 - Filename slug :: Lowercase the primary display name; retain Unicode letters and numbers; collapse every other run to one hyphen; trim hyphens. Reject an empty result and detect exact plus Unicode case-folded path collisions before creating the directory.
 
 *** Interfaces and configuration
