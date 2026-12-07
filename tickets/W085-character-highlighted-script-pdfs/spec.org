@@ -1,0 +1,433 @@
+#+TITLE: W085 - Generate character-highlighted script PDFs
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- A single play conversion can produce the *ordinary complete PDF* and *one complete actor-highlighted PDF per actor* for auditions or rehearsals.
+
+** Before
+
+- =folio convert= produces one PDF and actors must locate their own material manually.
+
+** After
+
+- =--character-pdfs DIRECTORY= creates the directory when absent and writes *one full-script copy per individual character*.
+- Each copy highlights that character's *cue, parenthetical, dialogue and deterministically attributable directions* with the existing pale-yellow PDF highlight.
+- =ALL= and =EVERYONE= speech or directions are highlighted in *every actor copy* but never create collective-character files.
+
+** Changes
+
+- The PDF file-target form of =folio convert= gains the optional =--character-pdfs DIRECTORY= batch-output interface.
+- Character filenames retain the target script stem and add a readable character suffix.
+
+** Unchanged
+
+- The requested target receives *no actor-specific highlighting*; existing source-authored highlighting remains, and conversions without the option plus every non-PDF output remain unchanged.
+- An unnamed direction is *not inferred* to apply to every character.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- Compound cues such as =ALICE and BOB=, =ALICE & BOB= and =ALICE, BOB and NIGEL= highlight the speech in every named individual copy and create no combined-character copy; an optional trailing parenthetical does not change membership.
+- Names and aliases use case-insensitive Unicode word boundaries, so substrings such as =AL= in =SMALL= do not match.
+- Output-name collisions, invalid directories and unsupported output forms fail before actor-copy publication.
+
+** Decisions
+
+- Character identity comes from the cast table where present, supplemented by undeclared individual speaking cues; hidden cast tables still supply identities and aliases.
+- Highlight selection is made from parsed play events, not by searching rendered PDF text.
+
+** Next step
+
+- Definition review, then operator sign-off as described in [[#delivery-handoff][Delivery Handoff]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+Actors need a complete audition or rehearsal script in which their own material is immediately visible. First Folio currently emits only a common PDF, so separate actor copies require manual editing and can become incomplete or inconsistent with the source script.
+
+** Outcome
+
+One command produces the normal complete script PDF and a deterministic set of complete actor copies whose relevant speech and directions use First Folio's existing =#FFF59D= PDF highlight colour.
+
+** Scope
+
+*** In scope
+
+- Play-script input accepted by =folio convert=: Org, Markdown and Fountain.
+- PDF file output through the existing Typst script renderer.
+- Individual, compound and collective dialogue cues; cue-attached parentheticals; named and collective standalone stage directions.
+- Cast-table primary names and aliases, including when the cast table is not rendered.
+- Directory creation, safe filenames, target preflight, failure reporting and product documentation.
+
+*** Out of scope
+
+- Manuscript, letter, DOCX, ODT, HTML, Markdown, Org, Fountain or standalone Typst actor-copy output.
+- Inferring who participates in an unnamed direction, interpreting pronouns, or applying dramatic-language analysis.
+- Configurable highlight colours, selective character requests, role merging, script redaction or line-only extracts.
+- Treating collective labels other than =ALL= and =EVERYONE= as universal without an individual character or alias declaration.
+
+*** Unchanged
+
+- Existing configuration cascade, render switches, title matter, pagination rules, fonts, notes, cover processing and ordinary PDF publication remain authoritative for every generated copy.
+- Source-authored Org underline highlighting retains its current meaning and colour.
+
+** Authority and starting point
+
+- Project profile :: [[file:../../.sdlc/project.yaml][=.sdlc/project.yaml=]]
+- Product authority :: [[file:../../docs/vision.md][=docs/vision.md=]] and [[file:../../README.md][=README.md=]]
+- Architecture authority :: [[file:../../docs/ARCHITECTURE.md][=docs/ARCHITECTURE.md=]], especially the typed play-event pipeline and shared PDF highlight primitive.
+- Historical requirement :: [[file:../D082-org-pdf-highlighting/spec.org][D082 - Render Org underline as PDF highlighting]] establishes =#FFF59D= as the shared PDF highlight colour.
+- Current implementation fact :: [[file:../../internal/play/model.go][=internal/play/model.go=]] separates cues, attached directions, dialogue and standalone stage directions; [[file:../../internal/app/script_render.go][=internal/app/script_render.go=]] owns Typst script rendering.
+- Current name contract :: [[file:../../internal/play/character_names.go][=internal/play/character_names.go=]] parses cast primaries and aliases and applies Unicode-aware boundary matching.
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- The feature must use the existing local Typst toolchain and add no service, network or metered dependency.
+- Actor identities and aliases must be indexed after source parsing but before cast-table visibility filtering; actor selection then uses the filtered event stream so every copy reflects the same visible complete script as the ordinary target.
+- A delivery candidate requires the normal project test toolchain, =pdftotext= and the existing PDF raster helper already used by the highlight regressions.
+
+** Decisions
+
+- =ALL= and =EVERYONE= are reserved collective cue tokens for this feature. They apply speech and directions to every actor copy and never form character identities.
+- A compound cue names each participating individual. Commas, the word =and= and =&= are supported separators, so =ALICE and BOB=, =ALICE & BOB= and =ALICE, BOB and NIGEL= highlight the cue, optional parenthetical and dialogue in every named copy without creating a combined-character copy.
+- Every cast-table primary character receives a copy, including a non-speaking character who appears only in named directions. An individual cue absent from the cast table also establishes a character copy.
+- Relative output-directory paths are resolved by the command's existing working-directory convention, not relative to the source file.
+
+** Unresolved blockers
+
+- None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC085.1 - Produce complete actor copies with the ordinary PDF :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-1
+:END:
+
+- Criterion :: Given a supported play source, a PDF file target and =--character-pdfs DIRECTORY=, conversion publishes the ordinary target with *no actor-specific highlighting* and *one complete-script PDF for every individual character*.
+- Proven by :: [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]] and [[#ut-085-1][UT085.1 - Actor copies are usable for rehearsal]].
+
+** AC085.2 - Highlight individual and compound speech deterministically :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-2
+:END:
+
+- Criterion :: In each actor copy, the system highlights the whole matching *character cue, attached parenthetical and dialogue*, including that actor's portion of a compound cue, while leaving other individual speech unhighlighted.
+- Proven by :: [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]] and [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]].
+
+** AC085.3 - Highlight attributable standalone directions only :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-3
+:END:
+
+- Criterion :: A standalone stage direction is highlighted in an actor copy when it contains that character's primary name or alias at a Unicode word boundary; an unnamed direction is *not highlighted by inference*.
+- Proven by :: [[#rt-085-2][RT085.2 - Direction matching respects names, aliases and boundaries]] and [[#ut-085-1][UT085.1 - Actor copies are usable for rehearsal]].
+
+** AC085.4 - Apply collective material to every actor without collective files :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-4
+:END:
+
+- Criterion :: Exact =ALL= or =EVERYONE= dialogue cues and directions containing either token are highlighted in *every individual actor copy*, and neither token creates its own PDF.
+- Proven by :: [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]] and [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]].
+
+** AC085.5 - Publish predictable, unambiguous filenames :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-5
+:END:
+
+- Criterion :: The named directory is created when absent and each actor file is named =TARGET-STEM-CHARACTER-SLUG.pdf=; invalid directories or colliding actor paths produce a clear non-zero error before actor copies are published.
+- Proven by :: [[#rt-085-3][RT085.3 - Batch planning validates directory and filenames]] and [[#at-085-2][AT085.2 - Unsupported and failed batches preserve existing output]].
+
+** AC085.6 - Preserve existing conversion compatibility :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-6
+:END:
+
+- Criterion :: Conversion without =--character-pdfs= is unchanged, and using the option with standard output, standalone Typst or a non-PDF target fails clearly without creating an actor-copy directory.
+- Proven by :: [[#rt-085-4][RT085.4 - Existing and unsupported conversion forms remain bounded]] and [[#at-085-2][AT085.2 - Unsupported and failed batches preserve existing output]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT085.1 - Semantic actor selection covers individual and compound cues :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-1
+:END:
+
+- Covers :: [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]] and [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]]
+- Boundary :: Persistent Go regression at the parsed-document actor-selection and Typst-rendering boundary.
+- Setup :: A document contains cast characters =ALICE=, =BOB= and =NIGEL=; individual cues with parentheticals, =ALICE and BOB=, =ALICE & BOB=, =ALICE, BOB and NIGEL= with and without a trailing parenthetical, =ALL=, =EVERYONE= and another character's speech.
+- Action :: Build the actor render plans and render the Alice and Bob Typst sources.
+- Expected :: Each plan contains a complete event stream; individual speech is highlighted only for its participant, compound speech is highlighted for both, collective speech is highlighted for both, no collective or compound plan exists, and all highlighted regions use =#FFF59D=.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT085.2 - Direction matching respects names, aliases and boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-2
+:END:
+
+- Covers :: [[#ac-085-3][AC085.3 - Highlight attributable standalone directions only]] and [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]]
+- Boundary :: Persistent Go regression at semantic direction assignment and Typst rendering.
+- Setup :: A cast table declares =ALICE (ALLY)= and =BOB=. Directions contain =Alice=, =Ally=, =ALL=, =EVERYONE=, =SMALL=, an unnamed action and both names.
+- Action :: Render each actor variant.
+- Expected :: Whole matching or collective directions are highlighted in the applicable copies; the two-name direction is highlighted in both; =SMALL= does not match =ALL=; the unnamed direction and unrelated named directions remain unhighlighted.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT085.3 - Batch planning validates directory and filenames :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-3
+:END:
+
+- Covers :: [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]]
+- Boundary :: Persistent Go regression at the output planner and filesystem preflight boundary.
+- Setup :: Table-driven cases cover a missing directory, an existing directory, a path occupied by a file or symbolic link, Unicode and punctuation in character names, an empty slug and case-folded slug collisions.
+- Action :: Plan the batch without invoking Typst.
+- Expected :: Valid cases produce deterministic =TARGET-STEM-CHARACTER-SLUG.pdf= paths and create the requested directory only after complete validation; invalid or colliding cases return a path-specific error and publish nothing.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT085.4 - Existing and unsupported conversion forms remain bounded :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-4
+:END:
+
+- Covers :: [[#ac-085-6][AC085.6 - Preserve existing conversion compatibility]]
+- Boundary :: Persistent Go regression through =app.Run=.
+- Setup :: Representative Org, Markdown and Fountain play sources plus PDF, DOCX, ODT, Typst and standard-output invocations.
+- Action :: Convert without the new option, then invoke the option against each supported and unsupported target form.
+- Expected :: Existing commands retain their current output; the option is accepted only with an explicit PDF file target, and every rejected form returns a descriptive non-zero error without creating its requested directory.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** AT085.1 - Public conversion produces a usable actor-copy set :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-085-1
+:END:
+
+- Covers :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]], [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]], [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]] and [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]]
+- Boundary :: Newly built =folio= executable, real Typst compiler, published PDFs, =pdftotext= and existing PDF raster inspection.
+- Setup :: A temporary representative Org script contains two cast characters with aliases, individual and compound cues, =ALL= and =EVERYONE= cues, named, collective and unnamed directions, and text on the final page.
+- Action :: Run =folio convert play.org play.pdf --character-pdfs character-pdfs= once and inspect the target plus directory contents, extracted text and yellow raster regions.
+- Expected :: The target and exactly two character-suffixed copies exist; all three contain the complete script through the final marker; only actor copies contain the specified yellow regions; collective and compound content is highlighted in the applicable copies; no =ALL=, =EVERYONE= or combined-character file exists.
+- Retention :: Ticket-specific automated evidence; not part of the persistent regression suite.
+
+** AT085.2 - Unsupported and failed batches preserve existing output :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-085-2
+:END:
+
+- Covers :: [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]] and [[#ac-085-6][AC085.6 - Preserve existing conversion compatibility]]
+- Boundary :: Newly built =folio= executable and temporary filesystem.
+- Setup :: Sentinel target and actor files exist; separate cases use a slug collision, an invalid directory and a deliberately invalid Typst configuration.
+- Action :: Invoke the actor-copy option for each case.
+- Expected :: Each invocation returns non-zero with the responsible path or rendering cause; planning failures publish no actor copies, rendering failures leave all sentinel files byte-identical, and no staging files remain.
+- Retention :: Ticket-specific automated evidence; not part of the persistent regression suite.
+
+** UT085.1 - Actor copies are usable for rehearsal :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-085-1
+:END:
+
+- Covers :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]], [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]] and [[#ac-085-3][AC085.3 - Highlight attributable standalone directions only]]
+- Validation method :: User validation with a representative full play script.
+- Procedure :: Open the ordinary PDF and at least two generated actor PDFs in a PDF reader; inspect an individual speech, a compound speech, collective speech, a named direction, an unnamed direction and the final page.
+- Expected :: Each actor PDF is a readable complete script; the pale-yellow highlighting makes that actor's attributable material easy to scan without obscuring text; other speech and unnamed directions remain ordinary; the common target has no actor-specific highlighting.
+- Record :: Write the dated result to =validation.org=.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+** Character identity and aliases
+
+- Condition :: A cast-table alias is used as a simple cue or within a compound cue.
+- Required behaviour :: The alias resolves to its primary character and does not create a duplicate actor copy.
+- Covered by :: [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]] and [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]].
+
+** Characters without cast rows or speech
+
+- Condition :: A cue names an undeclared individual, or a declared cast character has no speech but appears in a direction.
+- Required behaviour :: The undeclared cue establishes an individual identity, and every declared primary character receives a copy even without speech.
+- Covered by :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]] and [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]].
+
+** Collective-token boundaries
+
+- Condition :: Direction text contains =ALL= or =EVERYONE= as a token, or contains a larger word such as =SMALL=.
+- Required behaviour :: Only complete case-insensitive Unicode tokens trigger collective highlighting.
+- Covered by :: [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]] and [[#rt-085-2][RT085.2 - Direction matching respects names, aliases and boundaries]].
+
+** No individual characters
+
+- Condition :: The option is requested for a script containing only collective cues and no cast-table primary characters.
+- Required behaviour :: Conversion fails before output publication with a clear =no individual characters found= error rather than producing an empty or collective-only directory.
+- Covered by :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]] and [[#rt-085-4][RT085.4 - Existing and unsupported conversion forms remain bounded]].
+
+** Existing output and late failure
+
+- Condition :: Valid regular target files already exist, or one actor variant fails during rendering.
+- Required behaviour :: Regular files may be replaced under the existing convert convention, but all variants are rendered to private staging files before any target replacement; a render failure therefore preserves every previous published file.
+- Covered by :: [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]] and [[#at-085-2][AT085.2 - Unsupported and failed batches preserve existing output]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Architecture context
+
+- Relevant components :: =internal/app/convert.go= owns the public option and conversion flow; =internal/play= owns parsed dramatic events and cast-name semantics; =internal/app/script_render.go= owns script Typst generation; the existing publication helpers own target validation and replacement.
+- Ownership boundary :: First Folio owns parsing, deterministic attribution, rendering and local publication. Typst compiles prepared local sources but does not decide character membership.
+- Existing pattern :: Preserve the typed event pipeline, hidden-cast alias processing, shared =#FFF59D= primitive, complete preflight and private-file publication patterns.
+
+** High-level design
+
+*** Components and responsibilities
+
+- Extend =convertOptions= with an optional character-copy directory parsed only from =--character-pdfs=; do not pass it into the generic YAML CLI map.
+- Add a small =internal/play= actor-index operation that derives primary identities, aliases and per-cue participants from the parsed event stream without mutating source text.
+- Add actor-highlight metadata to script rendering as a render-time selection, leaving the canonical =play.Document= unchanged and reusable for the ordinary target and every actor variant.
+- Add a batch planner in =internal/app= that validates the PDF-only interface, derives every destination, detects collisions and coordinates staging and publication.
+
+*** Reuse, shared behaviour and variation
+
+- Shared operation :: Parse and configure the script once, prepare the cover once where safe, and render every variant through the existing script template and inline renderer.
+- Variation :: One optional actor identity controls whether each speech or direction block receives the existing PDF highlight wrapper; a nil identity produces the ordinary target.
+
+*** Boundaries and dependencies
+
+- Attribution consumes semantic events before Typst generation. It must not inspect generated Typst or PDFs and must not add character ownership to source parsers.
+- No external package is required. Unicode letters, marks and numbers use the same boundary principles as the existing cast-name matcher.
+- Cover-image temporary assets must remain available until every variant has compiled; Superscale, when already configured, runs once rather than once per actor.
+
+*** Flow
+
+1. Parse options, load configuration and parse the play; build the identity and alias index before applying the existing render filters exactly once.
+2. When =--character-pdfs= is absent, retain the current single-output flow unchanged.
+3. When present, require an explicit =.pdf= file target, build the actor index, derive and preflight all character paths, then create the absent directory.
+4. Render the ordinary variant and every actor variant to private staging files. For an actor variant, wrap qualifying whole blocks with the shared pale-yellow highlight.
+5. After every compile succeeds, replace the ordinary target and actor files in deterministic primary-name order. Remove private staging files on every return path.
+
+*** Essential mechanisms
+
+- Identity index :: Cast rows establish primary characters and aliases before visibility filtering. Cues resolve by longest case-insensitive whole-name match against that index. A simple unresolved cue establishes its trimmed cue name as a primary identity.
+- Compound cues :: The parser has already separated any trailing parenthetical. Commas, the case-insensitive word =and= and =&= divide cue participants only when every trimmed component resolves to a known identity or forms a valid individual cue identity. The longest known primary or alias match wins, so separators do not split inside declared character names.
+- Collective cues :: A trimmed cue equal to =ALL= or =EVERYONE= selects every identity. These reserved tokens are excluded from identity and filename creation.
+- Speech unit :: An =EventCharacter= and its immediately following =EventDialogue= events form one speech unit. If the selected actor participates, the renderer highlights the complete cue, its =Direction= parenthetical when present and every dialogue paragraph.
+- Direction unit :: A standalone =EventStageDirection= selects an actor when its text contains that identity's primary name or alias as a complete Unicode token. A complete =ALL= or =EVERYONE= token selects every actor. Once selected, the *whole direction* is highlighted.
+- Filename slug :: Lowercase the primary display name; retain Unicode letters and numbers; collapse every other run to one hyphen; trim hyphens. Reject an empty result and detect exact plus Unicode case-folded path collisions before creating the directory.
+
+*** Interfaces and configuration
+
+- File interface :: =folio convert SOURCE TARGET.pdf --character-pdfs DIRECTORY=
+- Output interface :: The ordinary file remains =TARGET.pdf=. Actor files are =DIRECTORY/TARGET-STEM-CHARACTER-SLUG.pdf=.
+- Compatibility :: The option requires an explicit PDF file target. It is rejected with =--to pdf= standard output, terminal output, =.typ= targets and every non-PDF extension. No configuration key or default behaviour is added.
+
+*** Data and state
+
+- The canonical parsed document and configuration are read-only inputs to actor indexing and rendering.
+- Actor plans contain display primary name, filename slug, aliases and event-selection data only for the duration of one command.
+- Published outputs contain no additional metadata about cast aliases or matching decisions.
+
+*** Failure behaviour
+
+- Validate the option form, character set, directory path, every filename, collisions and existing target types before rendering.
+- A missing directory is created with ordinary user-directory permissions subject to umask; an existing real directory is accepted; a file or symbolic link at that path is rejected.
+- Compile all variants privately before replacing any existing output. Planning, Typst or cover preparation failure leaves prior outputs untouched and reports the responsible phase.
+- If replacement itself fails after an earlier staged file was published, report the files already published and the file that failed; do not claim batch rollback that the filesystem cannot guarantee.
+
+*** Simplicity and proportionality
+
+- The design adds one semantic actor index and one renderer selection parameter. It reuses the established event model, highlight primitive, Typst compiler and publication conventions rather than creating actor-specific parsers, document copies or PDF post-processing.
+
+** Design decisions and verification
+
+*** Keep every actor copy complete
+
+- Decision :: Highlighting changes presentation only; no event is removed from an actor variant.
+- Rationale :: Audition and rehearsal recipients need surrounding dialogue, directions, pagination and ending material, not sides or extracts.
+- Verification :: [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]] and [[#ut-085-1][UT085.1 - Actor copies are usable for rehearsal]].
+
+*** Attribute only deterministic names and collectives
+
+- Decision :: Only semantic cue membership, declared primaries or aliases, and the explicit =ALL=/=EVERYONE= tokens select material. Absence of a name never implies universality.
+- Verification :: [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]] and [[#rt-085-2][RT085.2 - Direction matching respects names, aliases and boundaries]].
+
+*** Use render-time block highlighting
+
+- Decision :: Apply the shared colour to whole cue, parenthetical, dialogue and selected-direction blocks while retaining inline markup inside them.
+- Rationale :: Source mutation could corrupt inline semantics or affect later variants; PDF post-processing would discard the semantic event boundary.
+- Verification :: [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]] and [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]].
+
+*** Stage the entire batch before publication
+
+- Decision :: Complete every render and compile before replacing the ordinary target or any actor file.
+- Rationale :: A late malformed source fragment or Typst failure must not leave a newly mixed partial rehearsal set.
+- Verification :: [[#at-085-2][AT085.2 - Unsupported and failed batches preserve existing output]].
+
+** Routine details left to implementation
+
+- Choose internal type and helper names consistent with =internal/play= and =internal/app= conventions.
+- Choose stable ordering details after primary-name ordering where two display names compare equally, while retaining collision rejection.
+- Reuse or extract the shared highlight constant rather than duplicating the colour literal.
+
+** Architecture impact
+
+*** Security impact
+
+- Threat boundary :: The command continues to process untrusted local text and write operator-selected local paths; no network, executable-content or authorization boundary is added.
+- Data and secrets :: Every actor PDF intentionally contains the *complete script*, not a role-limited disclosure. Documentation and help must state this clearly so the option is not mistaken for redaction.
+- Access :: Directory and file checks reject symbolic-link output roots and non-regular targets; actor filenames are derived only from sanitized character identities and cannot introduce path separators or traversal.
+- Conclusion :: Preflight all destinations, keep temporary files private, escape content through the existing Typst contexts and publish only after successful compilation.
+
+*** Other relevant qualities
+
+- Reliability :: One parsed document and one actor index prevent copies from diverging; staged compilation prevents render-time partial sets.
+- Performance :: The script is parsed once and cover preparation is shared, but Typst compiles one complete PDF per actor. This linear cost is explicit and acceptable for a user-requested batch.
+- Accessibility :: The highlight must retain legible black text and the existing pale-yellow contrast; the full text remains available to extraction and assistive tools.
+- Maintainability :: Semantic selection is isolated from PDF styling and can be unit-tested without raster inspection, while the public acceptance test proves the actual PDF boundary.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Required reading :: [[file:../../internal/play/model.go][=internal/play/model.go=]], [[file:../../internal/play/character_names.go][=internal/play/character_names.go=]], [[file:../../internal/app/convert.go][=internal/app/convert.go=]], [[file:../../internal/app/script_render.go][=internal/app/script_render.go=]], [[file:../../internal/office/publication.go][=internal/office/publication.go=]], [[file:../../internal/typst/escape.go][=internal/typst/escape.go=]] and the D082 PDF highlight tests.
+- Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=.
+- First implementation step :: Write [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]], [[#rt-085-2][RT085.2 - Direction matching respects names, aliases and boundaries]], [[#rt-085-3][RT085.3 - Batch planning validates directory and filenames]] and [[#rt-085-4][RT085.4 - Existing and unsupported conversion forms remain bounded]], observe meaningful behavioural RED, then obtain the required test-code self-review before implementation.
+- Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
+- Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md= and =docs/folio-convert-help.md= with the invocation, complete-script disclosure, filename contract, matching rules, collective and compound behaviour, PDF-only boundary and expected linear rendering cost.
+
+* Hands-off mode decision log
+:PROPERTIES:
+:CUSTOM_ID: hands-off-mode-decision-log
+:VISIBILITY: folded
+:END:
+
+- Not used. Definition remained attended.

@@ -85,7 +85,8 @@ classification; it is provenance, not current state.
 :SOURCE: operator
 :CREATED: 2026-12-07
 :END:
-- Specification :: Reserved for =tickets/W085-character-highlighted-script-pdfs/spec.org=.
+- Specification :: [[file:../tickets/W085-character-highlighted-script-pdfs/spec.org][W085 - Generate character-highlighted script PDFs]].
+- Scope :: Add =--character-pdfs DIRECTORY= to play-script PDF conversion, producing the ordinary complete PDF plus one complete pale-yellow-highlighted copy per individual character. Deterministic individual, compound, alias, =ALL= and =EVERYONE= attribution is included; unnamed directions are never inferred as universal.
 
 ** BLOCKED W084 - Export semantically rich script HTML :feature:
 :PROPERTIES:
