@@ -1,0 +1,44 @@
+schema: sdlc-audit-record/v1
+ticket: W085
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-07T23:49:38Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "c4e479841b40136d7f17a34e931b581d3c3eb61a"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: FAIL
+    criteria:
+      - "Operator-authorized full-script actor PDF outcome and collective plus compound-cue clarifications on 2026-12-07"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "The specification defines the PDF-only CLI, complete-script actor copies, deterministic individual, alias, compound, ALL and EVERYONE attribution, full-script disclosure, safe filenames, staged publication and existing-conversion compatibility."
+      - "Six acceptance criteria trace to four persistent regressions, two built-CLI acceptance tests and one meaningful rehearsal user test."
+      - "The candidate names a three-person compound cue but RT085.1 renders only Alice and Bob, so Nigel's membership is not observed."
+      - "AC085.1 requires a copy for every declared primary character, including a non-speaking character, but AT085.1 contains only two speaking characters and does not observe that boundary."
+    findings:
+      - id: F1
+        severity: blocking
+        location: "spec.org: RT085.1 and AT085.1"
+        requirement: "TESTING.md credible traced verification for AC085.1 and AC085.2"
+        evidence: "The tests omit an observable assertion for the third participant in a three-person compound cue and for a declared non-speaking character copy."
+        required_correction: "Require every three-person participant to be rendered and checked; include a declared non-speaking character in the public actor-copy set and verify its complete copy and named-direction highlight."
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W085 tests or implementation exist or were executed at the definition gate."

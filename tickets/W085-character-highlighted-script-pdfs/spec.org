@@ -183,9 +183,9 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 - Covers :: [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]] and [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]]
 - Boundary :: Persistent Go regression at the parsed-document actor-selection and Typst-rendering boundary.
-- Setup :: A document contains cast characters =ALICE=, =BOB= and =NIGEL=; individual cues with parentheticals, =ALICE and BOB=, =ALICE & BOB=, =ALICE, BOB and NIGEL= with and without a trailing parenthetical, =ALL=, =EVERYONE= and another character's speech.
-- Action :: Build the actor render plans and render the Alice and Bob Typst sources.
-- Expected :: Each plan contains a complete event stream; individual speech is highlighted only for its participant, compound speech is highlighted for both, collective speech is highlighted for both, no collective or compound plan exists, and all highlighted regions use =#FFF59D=.
+- Setup :: A document contains cast characters =ALICE=, =BOB=, =NIGEL= and non-speaking =DORA=; individual cues with parentheticals, =ALICE and BOB=, =ALICE & BOB=, =ALICE, BOB and NIGEL= with and without a trailing parenthetical, =ALL=, =EVERYONE=, an undeclared =EVE= cue, a direction naming Dora and another character's speech.
+- Action :: Build every actor render plan and render the Alice, Bob, Nigel, Dora and Eve Typst sources.
+- Expected :: Every plan contains the complete event stream; individual speech is highlighted only for its participant; each compound speech is highlighted for every named participant; collective speech is highlighted in all five copies; Dora and Eve each receive one individual plan; no collective or compound plan exists; and all actor-highlighted regions use =#FFF59D=.
 - Retention :: Persistent regression suite under the supported Go test command.
 
 ** RT085.2 - Direction matching respects names, aliases and boundaries :testdef:
@@ -231,9 +231,9 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 - Covers :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]], [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]], [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]] and [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]]
 - Boundary :: Newly built =folio= executable, real Typst compiler, published PDFs, =pdftotext= and existing PDF raster inspection.
-- Setup :: A temporary representative Org script contains two cast characters with aliases, individual and compound cues, =ALL= and =EVERYONE= cues, named, collective and unnamed directions, and text on the final page.
+- Setup :: A temporary representative Org script contains two speaking cast characters with aliases, one declared non-speaking character, individual and compound cues, =ALL= and =EVERYONE= cues, named, collective and unnamed directions, and text on the final page.
 - Action :: Run =folio convert play.org play.pdf --character-pdfs character-pdfs= once and inspect the target plus directory contents, extracted text and yellow raster regions.
-- Expected :: The target and exactly two character-suffixed copies exist; all three contain the complete script through the final marker; only actor copies contain the specified yellow regions; collective and compound content is highlighted in the applicable copies; no =ALL=, =EVERYONE= or combined-character file exists.
+- Expected :: The target and exactly three character-suffixed copies exist; all four contain the complete script through the final marker; the non-speaking character's copy highlights its named direction; only actor copies contain the specified yellow regions; collective and compound content is highlighted in the applicable copies; no =ALL=, =EVERYONE= or combined-character file exists.
 - Retention :: Ticket-specific automated evidence; not part of the persistent regression suite.
 
 ** AT085.2 - Unsupported and failed batches preserve existing output :testdef:
@@ -258,6 +258,10 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Procedure :: Open the ordinary PDF and at least two generated actor PDFs in a PDF reader; inspect an individual speech, a compound speech, collective speech, a named direction, an unnamed direction and the final page.
 - Expected :: Each actor PDF is a readable complete script; the pale-yellow highlighting makes that actor's attributable material easy to scan without obscuring text; other speech and unnamed directions remain ordinary; the common target has no actor-specific highlighting.
 - Record :: Write the dated result to =validation.org=.
+
+** Test classification rationale
+
+- RTs retain deterministic semantic, planning and compatibility coverage in the normal suite; ATs exercise the built executable with the real local PDF toolchain; UT085.1 assesses rehearsal readability and usefulness. No OT is justified because the change has no live service, deployment, migration or unowned external contract requiring a bounded one-off probe.
 
 * Edge Cases
 :PROPERTIES:
