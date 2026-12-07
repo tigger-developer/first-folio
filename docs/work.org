@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W085 - Generate character-highlighted script PDFs :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-085
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-07
+:END:
+- Specification :: Reserved for =tickets/W085-character-highlighted-script-pdfs/spec.org=.
+
 ** BLOCKED W084 - Export semantically rich script HTML :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-084
