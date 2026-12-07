@@ -42,3 +42,46 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "No W085 tests or implementation exist or were executed at the definition gate."
+  - id: definition-c1-r2
+    timestamp: "2026-12-07T23:51:16Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "8d18ea6b63e418366fb2d45a08002357655af68e"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator-authorized full-script actor PDF outcome and collective plus compound-cue clarifications on 2026-12-07"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "Six falsifiable acceptance criteria define complete actor copies, individual and compound speech, named directions, ALL and EVERYONE collectives, predictable publication and compatibility boundaries."
+      - "Four persistent regressions cover semantic selection, Unicode name and alias boundaries, output planning and public CLI compatibility; two built-executable acceptance tests cover actual PDFs and failure preservation; one rehearsal user test assesses readability and usefulness."
+      - "RT085.1 now renders all participants in ALICE, BOB and NIGEL, verifies a declared non-speaking Dora copy and an undeclared speaking Eve copy, and excludes collective plus combined-character plans."
+      - "AT085.1 now requires the ordinary target plus three actor PDFs, complete final-page text in all outputs, a named-direction highlight for the non-speaking character and no collective or combined file."
+      - "The design indexes cast identities before visibility filtering, selects only semantic cues and whole-name directions, supports comma, and and ampersand compound separators, and refuses unnamed-direction inference."
+      - "Render-time boolean selection applies the shared FFF59D primitive to cue, parenthetical, dialogue and direction text inside existing Typst layout containers, preserving layout mechanics and inline markup."
+      - "The batch interface is PDF-file-only, creates the named directory after validation, sanitizes Unicode-aware character suffixes, rejects collisions and compiles every variant privately before publication."
+      - "Security analysis discloses that each actor PDF contains the complete script, rejects unsafe output roots and path traversal, and adds no network, service or metered dependency."
+      - "The specification was processed with sanitize without proposed changes; git diff checks were clean; no annotation record, authoring placeholder or unresolved blocker remains."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: F1
+        disposition: resolved
+        reason: "RT085.1 and AT085.1 now observe every three-person compound participant and a declared non-speaking character copy; RT085.1 also covers an undeclared speaking identity."
+        evidence: "spec.org at 8d18ea6b63e418366fb2d45a08002357655af68e"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W085 tests or implementation exist or were executed at the definition gate."
+      - "Actual highlight readability and rehearsal usefulness remain for UT085.1 during delivery."
