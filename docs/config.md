@@ -149,7 +149,7 @@ speaker name, while `new-line` puts it on a separate line before dialogue.
 With same-line dialogue, the British grid keeps the instruction at the dialogue
 column. US scripts inherit `same-line`; screenplay explicitly uses `new-line`.
 
-The effective CLI layout overrides are `--font`, `--font-size`, `--margin`, and `--page`; `--style` selects the preset layer. Other layout changes belong in `script.yaml`. See `folio convert --help` for the public CLI surface.
+The effective CLI layout overrides are `--font`, `--font-size`, `--margin`, and `--page`; `--style` selects the preset layer. `--character-pdfs DIRECTORY` is a PDF batch-output option rather than a configuration layer. Other layout changes belong in `script.yaml`. See `folio convert --help` for the public CLI surface.
 
 #### Script title and subtitle placement
 

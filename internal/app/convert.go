@@ -21,6 +21,7 @@ type convertOptions struct {
 	cli               map[string]any
 	source            string
 	target            string
+	characterPDFs     string
 }
 
 func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
@@ -90,6 +91,11 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if opts.characterPDFs != "" {
+		if toStdout || opts.target == "" || targetFormat != play.FormatPDF || strings.HasSuffix(strings.ToLower(opts.target), ".typ") {
+			return fmt.Errorf("--character-pdfs requires an explicit PDF file target")
+		}
+	}
 	if cover, enabled, err := cfg.CoverImage(); err != nil {
 		return err
 	} else if enabled {
@@ -121,6 +127,7 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 	for _, warning := range parseWarnings {
 		fmt.Fprintln(stderr, warning)
 	}
+	castSource := play.Document{Metadata: doc.Metadata, Events: append([]play.Event(nil), doc.Events...)}
 	applyScriptConfig(&doc, cfg, targetFormat)
 	if targetFormat == play.FormatHTML {
 		result, emitErr := play.EmitHTML(doc, sourceFormat, cfg.String("folio.style", "british"))
@@ -136,6 +143,9 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 		return exportDOCX(doc, cfg, sourceFormat, opts, toStdout, stdout, stderr)
 	}
 	if targetFormat == play.FormatPDF {
+		if opts.characterPDFs != "" {
+			return renderCharacterPDFBatch(doc, castSource, cfg, sourceFormat, opts.source, opts.target, opts.characterPDFs, stderr)
+		}
 		return renderPlayDocumentForSource(doc, cfg, sourceFormat, opts.source, opts.target, toStdout, opts.force, stdout, stderr)
 	}
 	result, err := play.Emit(doc, targetFormat)
@@ -193,6 +203,15 @@ func parseConvertOptions(args []string) (convertOptions, error) {
 			opts.force = true
 		case "--preserve-footnotes":
 			opts.preserveFootnotes = true
+		case "--character-pdfs":
+			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "--") {
+				return opts, fmt.Errorf("missing value for --character-pdfs")
+			}
+			i++
+			opts.characterPDFs = args[i]
+			if opts.characterPDFs == "" {
+				return opts, fmt.Errorf("missing value for --character-pdfs")
+			}
 		case "--direction-italic":
 			opts.cli["direction-italic"] = true
 		case "--no-direction-italic":
@@ -210,6 +229,11 @@ func parseConvertOptions(args []string) (convertOptions, error) {
 				i += consumed
 				if key == "to" {
 					opts.to = value
+				} else if key == "character-pdfs" {
+					if value == "" {
+						return opts, fmt.Errorf("missing value for --character-pdfs")
+					}
+					opts.characterPDFs = value
 				} else {
 					opts.cli[key] = value
 				}

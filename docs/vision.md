@@ -39,7 +39,7 @@ Writers work across multiple tools and workflows. A play may be drafted in Emacs
 | Org-mode play | Yes | Yes | Structured Org with heading-level dramatic semantics; embedded letter subtrees are document-excluded |
 | Markdown play | Yes | Yes | Convention-based Markdown play contract |
 | Fountain play | Yes | Yes | Documented supported Fountain subset |
-| Typst/PDF play | No | Yes | British, US stage-play, or US screenplay layout |
+| Typst/PDF play | No | Yes | British, US stage-play, or US screenplay layout; optional complete actor-highlighted copies |
 | Semantic HTML play fragment | No | Yes | Versioned, presentation-independent structure for Hugo |
 | DOCX play | No | Yes | Editable script export with [documented layout limits](format-docx.md) |
 | ODT play | No | Yes | Configured Pandoc export with [documented layout limits](format-odt.md) |
