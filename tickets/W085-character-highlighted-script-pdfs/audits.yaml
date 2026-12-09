@@ -128,3 +128,48 @@ reviews:
       - "Same-context author self-review; this is not independent assurance."
       - "No W085 tests or implementation exist or were executed at the definition gate."
       - "Actual highlight readability, actor title presentation and rehearsal usefulness remain for UT085.1 during delivery."
+  - id: test-code-c1-r1
+    timestamp: "2026-12-09T16:20:13Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "a146ee7b9078e2c613495e675cbe315dc2c3e3cb"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W085 acceptance and regression definitions"
+      - "TESTING.md, REVIEW.md test-code criteria and project Go standards"
+    evidence:
+      - "RT085.1 covers declared speaking and non-speaking actors, an undeclared speaker, individual cues with parentheticals, word and ampersand compounds, every participant in a three-person compound, ALL and EVERYONE, exclusion of collective or compound plans, complete Typst variants and the shared FFF59D whole-block highlight."
+      - "RT085.2 covers primary and alias names, Unicode-aware whole-word selection, ALL, EVERYONE, SMALL, unnamed and two-name directions, plus whole-block Typst highlighting for applicable directions."
+      - "RT085.3 covers absent and existing directories, Unicode and punctuation slugging, empty and case-folded collisions, file and symbolic-link roots, unsafe per-actor directory and symbolic-link targets, deterministic names and create-after-validation behaviour."
+      - "RT085.4 exercises Org, Markdown and Fountain preservation without the option and rejects stdout, standalone Typst, DOCX and ODT before directory creation while allowing the explicit PDF form across option validation."
+      - "RT085.5 covers every original title/subtitle combination, separate and compact title modes, unchanged ordinary metadata and the distinct title and character running tokens."
+      - "AT085.1 uses a newly built executable, real Typst, pdftotext and PDF raster inspection to verify the ordinary plus exact three-copy set, full final content, actor title projection, running matter and visible yellow regions."
+      - "AT085.2 invokes the built executable for collision, rendering and occupied-root failures, asserts path diagnostics, byte-identical ordinary and actor sentinels, empty success output and no staging residue."
+      - "The test package uses the existing CLI build, PDF raster and configuration facilities; minimal scaffolds expose only approved semantic planning and actor-render boundaries and implement no target behaviour."
+      - "Observed RED is behavioural: four RT groups reached explicit planning or rendering scaffolds, both ATs reached the public option scaffold, and RT085.4 is a justified preservation GREEN."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: TC085-R1-1
+        disposition: remediated
+        reason: "The final test candidate renders all five specified actor variants and asserts Nigel, Dora and Eve selection-specific highlights rather than rendering only Alice and Bob."
+        evidence: "a146ee7b9078e2c613495e675cbe315dc2c3e3cb"
+      - finding_id: TC085-R1-2
+        disposition: remediated
+        reason: "Occupied-root acceptance coverage now crosses the newly built public CLI instead of calling the planner directly."
+        evidence: "0f93f404f6ebb25fb922f8742e136e4a2180778a"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "PASS approves the written test package for implementation only; it is not delivery approval."
+      - "UT085.1 remains human-only."
