@@ -85,3 +85,46 @@ reviews:
       - "Same-context author self-review; this is not independent assurance."
       - "No W085 tests or implementation exist or were executed at the definition gate."
       - "Actual highlight readability and rehearsal usefulness remain for UT085.1 during delivery."
+  - id: definition-c1-r3
+    timestamp: "2026-12-09T14:09:44Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "b354353c45998b6db4251e85a2e1612f4a1a6b3a"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator-authorized PDF-only full-script actor copies, collective and compound-cue rules, actor title projection and running-matter character token through 2026-12-09"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "Seven acceptance criteria define complete PDF actor copies, deterministic individual and compound speech, named directions, ALL and EVERYONE collectives, predictable publication, existing-conversion compatibility and actor identity presentation without running-title substitution."
+      - "Five persistent regressions cover semantic selection, Unicode name and alias boundaries, output planning, public CLI compatibility, title and subtitle projection, compact-page-one behaviour, and separation of title from character running tokens."
+      - "Two built-executable acceptance tests exercise the real local PDF toolchain, complete output sets, raster highlights, title presentation, running matter and failure preservation; UT085.1 assesses actual rehearsal readability and usefulness."
+      - "Actor copies display the primary character name as title and compose the subtitle from original title metadata with exactly one separator only when both values exist. Enabled title-page mode uses a separate cover; disabled mode uses the existing compact page-one block."
+      - "Canonical document metadata remains unchanged. The existing title token retains the original script title, while the new character token resolves to the primary character only in actor copies and to empty in ordinary script rendering."
+      - "The specification remains explicitly PDF-only. DOCX, ODT, text, HTML, manuscript and letter actor-copy outputs remain outside W085."
+      - "Individual and alias cues, plus compound cues separated by commas, the word and, or ampersands, have deterministic membership; ALL and EVERYONE apply to every actor without creating collective files; unnamed directions are never inferred."
+      - "All variants compile to private staging files before publication; filename sanitization, collision checks, complete-script disclosure, symbolic-link rejection and local-only processing address reliability and security boundaries."
+      - "The current specification was processed with sanitize without proposed changes; Git diff checks were clean; tagged AC and test headings, traceability, edge cases, documentation handoff and security impact are present; no annotation record, authoring placeholder or unresolved blocker remains."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: F1
+        disposition: resolved
+        reason: "The actor-set and compound-cue coverage added before round 2 remains present and is not weakened by the title-presentation amendment."
+        evidence: "spec.org at b354353c45998b6db4251e85a2e1612f4a1a6b3a"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W085 tests or implementation exist or were executed at the definition gate."
+      - "Actual highlight readability, actor title presentation and rehearsal usefulness remain for UT085.1 during delivery."
