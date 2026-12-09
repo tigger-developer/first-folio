@@ -94,6 +94,20 @@ func TestRT084InlineHTMLAndNotesRemainSafeAndComplete(t *testing.T) {
 	if strings.Count(output.Text, `id="folio-note-1"`) != 1 || !strings.Contains(output.Text, "Second paragraph.") {
 		t.Errorf("shared multi-paragraph definition incorrect:\n%s", output.Text)
 	}
+	markdown := Document{Events: []Event{{Kind: EventDialogue, Text: `**strong** *emphasis* ~~deleted~~ ` + "`literal`" + ` _underlined_`}}}
+	markdownOutput, err := EmitHTML(markdown, FormatMarkdown, "us")
+	if err != nil {
+		t.Fatal(err)
+	}
+	w084ParseFragment(t, markdownOutput.Text)
+	for _, fragment := range []string{"<strong>", "<em>", "<del>", "<code>", "<u>underlined</u>"} {
+		if !strings.Contains(markdownOutput.Text, fragment) {
+			t.Errorf("Markdown output missing %q in:\n%s", fragment, markdownOutput.Text)
+		}
+	}
+	if strings.Contains(markdownOutput.Text, `<mark class="folio-highlight">`) {
+		t.Errorf("Markdown underline became Org highlighting:\n%s", markdownOutput.Text)
+	}
 
 	unresolved := Document{Events: []Event{{Kind: EventDialogue, Text: "Missing [fn:absent]."}}}
 	if _, err := EmitHTML(unresolved, FormatOrg, "british"); err == nil || !strings.Contains(err.Error(), "absent") {
