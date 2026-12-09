@@ -170,6 +170,10 @@ func publishTextResult(result play.Output, target string, toStdout bool, stdout,
 		_ = staging.Close()
 		return fmt.Errorf("syncing staging file for %s: %w", target, err)
 	}
+	if err = staging.Chmod(0o644); err != nil {
+		_ = staging.Close()
+		return fmt.Errorf("setting staging permissions for %s: %w", target, err)
+	}
 	if err = staging.Close(); err != nil {
 		return fmt.Errorf("closing staging file for %s: %w", target, err)
 	}
