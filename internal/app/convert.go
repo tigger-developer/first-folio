@@ -21,6 +21,7 @@ type convertOptions struct {
 	cli               map[string]any
 	source            string
 	target            string
+	characterPDFs     string
 }
 
 func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
@@ -90,6 +91,12 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if opts.characterPDFs != "" {
+		if toStdout || opts.target == "" || targetFormat != play.FormatPDF || strings.HasSuffix(strings.ToLower(opts.target), ".typ") {
+			return fmt.Errorf("--character-pdfs requires an explicit PDF file target")
+		}
+		return fmt.Errorf("--character-pdfs is not implemented")
+	}
 	if cover, enabled, err := cfg.CoverImage(); err != nil {
 		return err
 	} else if enabled {
@@ -158,6 +165,12 @@ func parseConvertOptions(args []string) (convertOptions, error) {
 			opts.force = true
 		case "--preserve-footnotes":
 			opts.preserveFootnotes = true
+		case "--character-pdfs":
+			if i+1 >= len(args) || strings.HasPrefix(args[i+1], "--") {
+				return opts, fmt.Errorf("missing value for --character-pdfs")
+			}
+			i++
+			opts.characterPDFs = args[i]
 		case "--direction-italic":
 			opts.cli["direction-italic"] = true
 		case "--no-direction-italic":

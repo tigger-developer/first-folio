@@ -1,0 +1,196 @@
+// ABOUTME: Specifies W085 rendering, output planning and compatibility boundaries.
+// ABOUTME: Keeps actor metadata separate from ordinary script metadata.
+package app
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/tigger-developer/first-folio/internal/config"
+	"github.com/tigger-developer/first-folio/internal/play"
+)
+
+func TestRT085_1ActorTypstUsesSharedHighlight(t *testing.T) {
+	doc := play.Document{Events: []play.Event{
+		{Kind: play.EventCharacter, Name: "ALICE", Direction: "quietly"},
+		{Kind: play.EventDialogue, Text: "ALICE-LINE"},
+		{Kind: play.EventCharacter, Name: "BOB"},
+		{Kind: play.EventDialogue, Text: "BOB-LINE"},
+	}}
+	plans, err := play.BuildActorPlans(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := w085Config(t, nil)
+	for _, plan := range plans {
+		typst, renderErr := renderPlayTypstForActor(doc, cfg, play.FormatOrg, actorProjection{Primary: plan.Primary, Plan: &plan})
+		if renderErr != nil {
+			t.Fatal(renderErr)
+		}
+		if !strings.Contains(typst, `rgb("#FFF59D")`) || !strings.Contains(typst, "ALICE-LINE") || !strings.Contains(typst, "BOB-LINE") {
+			t.Errorf("incomplete or unhighlighted %s source", plan.Primary)
+		}
+	}
+}
+
+func TestRT085_2SelectedDirectionsUseWholeBlockHighlight(t *testing.T) {
+	doc := play.Document{Events: []play.Event{
+		{Kind: play.EventCharacterTableRow, Name: "ALICE (ALLY)"},
+		{Kind: play.EventCharacterTableRow, Name: "BOB"},
+		{Kind: play.EventStageDirection, Text: "Ally enters DIRECTION-ALLY."},
+		{Kind: play.EventStageDirection, Text: "A SMALL sound DIRECTION-SMALL."},
+		{Kind: play.EventStageDirection, Text: "EVERYONE turns DIRECTION-EVERYONE."},
+	}}
+	plans, err := play.BuildActorPlans(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, plan := range plans {
+		typst, renderErr := renderPlayTypstForActor(doc, w085Config(t, nil), play.FormatOrg, actorProjection{Primary: plan.Primary, Plan: &plan})
+		if renderErr != nil {
+			t.Fatal(renderErr)
+		}
+		if !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#stage-direction[`) || !strings.Contains(typst, "DIRECTION-EVERYONE") {
+			t.Errorf("%s lacks whole-block collective highlight", plan.Primary)
+		}
+		if plan.Primary == "ALICE" && !strings.Contains(typst, "DIRECTION-ALLY") {
+			t.Error("Alice alias direction missing")
+		}
+		if strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#stage-direction[A SMALL sound DIRECTION-SMALL.`) {
+			t.Error("SMALL falsely matched ALL")
+		}
+	}
+}
+
+func TestRT085_3BatchPlanningValidatesDirectoryAndFilenames(t *testing.T) {
+	actors := []play.ActorPlan{{Primary: "ÁINE O'NEILL"}, {Primary: "BOB"}}
+	for _, existing := range []bool{false, true} {
+		dir := filepath.Join(t.TempDir(), "actor copies")
+		if existing {
+			if err := os.Mkdir(dir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		outputs, err := planActorOutputs(dir, filepath.Join(t.TempDir(), "play.pdf"), actors, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(outputs) != 2 || filepath.Base(outputs[0].Path) != "play-aine-oneill.pdf" || filepath.Base(outputs[1].Path) != "play-bob.pdf" {
+			t.Fatalf("outputs=%v", outputs)
+		}
+		if info, statErr := os.Stat(dir); statErr != nil || !info.IsDir() {
+			t.Fatalf("directory not created: %v", statErr)
+		}
+	}
+	for _, tc := range []struct {
+		name   string
+		actors []play.ActorPlan
+		setup  func(string) error
+	}{
+		{"file root", actors, func(path string) error { return os.WriteFile(path, []byte("x"), 0o600) }},
+		{"empty slug", []play.ActorPlan{{Primary: "!!!"}}, nil},
+		{"collision", []play.ActorPlan{{Primary: "Alice"}, {Primary: "ALICE"}}, nil},
+		{"symlink root", actors, func(path string) error { return os.Symlink(t.TempDir(), path) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := filepath.Join(t.TempDir(), "copies")
+			if tc.setup != nil {
+				if err := tc.setup(dir); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := planActorOutputs(dir, filepath.Join(t.TempDir(), "play.pdf"), tc.actors, true); err == nil {
+				t.Fatal("invalid plan accepted")
+			}
+			if tc.setup == nil {
+				if _, err := os.Stat(dir); !os.IsNotExist(err) {
+					t.Errorf("invalid plan created root: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestRT085_4UnsupportedFormsRemainBounded(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "play.org")
+	if err := os.WriteFile(source, []byte("* ACT\n** Scene\n**** ALICE\nLine.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"convert", source, "--to", "pdf", "--character-pdfs", filepath.Join(dir, "stdout")},
+		{"convert", source, filepath.Join(dir, "play.typ"), "--character-pdfs", filepath.Join(dir, "typst")},
+		{"convert", source, filepath.Join(dir, "play.docx"), "--character-pdfs", filepath.Join(dir, "docx")},
+		{"convert", source, filepath.Join(dir, "play.odt"), "--character-pdfs", filepath.Join(dir, "odt")},
+	} {
+		var stdout, stderr bytes.Buffer
+		status := Run(args, strings.NewReader(""), &stdout, &stderr)
+		if status == 0 || !strings.Contains(stderr.String(), "--character-pdfs") {
+			t.Errorf("args=%v status=%d stderr=%q", args, status, stderr.String())
+		}
+		if _, err := os.Stat(args[len(args)-1]); !os.IsNotExist(err) {
+			t.Errorf("unsupported form created directory: %v", err)
+		}
+	}
+	for _, tc := range []struct{ extension, source string }{
+		{"org", "* ACT\n** Scene\n**** ALICE\nORG-MARKER\n"},
+		{"md", "# ACT\n## Scene\n**ALICE:**\nMARKDOWN-MARKER\n"},
+		{"fountain", "Title: Test\n\nINT. ROOM - DAY\n\nALICE\nFOUNTAIN-MARKER\n"},
+	} {
+		path := filepath.Join(dir, "plain."+tc.extension)
+		target := filepath.Join(dir, "plain-"+tc.extension+".typ")
+		if err := os.WriteFile(path, []byte(tc.source), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		if status := Run([]string{"convert", path, target}, strings.NewReader(""), &stdout, &stderr); status != 0 {
+			t.Errorf("unchanged %s conversion failed: %s", tc.extension, stderr.String())
+		}
+	}
+	var stdout, stderr bytes.Buffer
+	status := Run([]string{"convert", source, filepath.Join(dir, "supported.pdf"), "--character-pdfs", filepath.Join(dir, "supported")}, strings.NewReader(""), &stdout, &stderr)
+	if status == 0 || strings.Contains(stderr.String(), "requires an explicit PDF") {
+		t.Errorf("supported PDF form rejected at option boundary: status=%d stderr=%q", status, stderr.String())
+	}
+}
+
+func TestRT085_5ActorDisplayAndRunningMetadata(t *testing.T) {
+	for _, tc := range []struct{ title, subtitle, wantSubtitle string }{
+		{"Original", "Subtitle", "Original: Subtitle"},
+		{"Original", "", "Original"},
+		{"", "Subtitle", "Subtitle"},
+		{"", "", ""},
+	} {
+		for _, titlePage := range []bool{true, false} {
+			doc := play.Document{Metadata: map[string]string{"title": tc.title, "subtitle": tc.subtitle}, Events: []play.Event{{Kind: play.EventCharacter, Name: "ALICE"}, {Kind: play.EventDialogue, Text: "Line"}}}
+			cfg := w085Config(t, map[string]any{"folio": map[string]any{"title-page": map[string]any{"enabled": titlePage}, "page-header": map[string]any{"enabled": true, "format": "[title] | [character]"}}})
+			typst, err := renderPlayTypstForActor(doc, cfg, play.FormatOrg, actorProjection{Primary: "ALICE", Plan: &play.ActorPlan{Primary: "ALICE", Selected: map[int]bool{0: true, 1: true}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(typst, "ALICE") || !strings.Contains(typst, tc.wantSubtitle) || !strings.Contains(typst, tc.title+" | ALICE") {
+				t.Errorf("projection title=%q subtitle=%q titlePage=%v\n%s", tc.title, tc.subtitle, titlePage, typst)
+			}
+			ordinary, err := renderPlayTypst(doc, cfg, play.FormatOrg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(ordinary, tc.title+" | ALICE") || strings.Contains(ordinary, "Original: Subtitle") {
+				t.Errorf("ordinary projection acquired actor metadata:\n%s", ordinary)
+			}
+		}
+	}
+}
+
+func w085Config(t *testing.T, source map[string]any) config.Config {
+	t.Helper()
+	dir := t.TempDir()
+	cfg, err := config.Load(config.Options{Mode: config.ModeScript, Home: dir, LocalDir: dir, Source: source})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
