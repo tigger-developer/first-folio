@@ -15,10 +15,21 @@ import (
 
 func TestRT085_1ActorTypstUsesSharedHighlight(t *testing.T) {
 	doc := play.Document{Events: []play.Event{
+		{Kind: play.EventCharacterTableRow, Name: "ALICE"},
+		{Kind: play.EventCharacterTableRow, Name: "BOB"},
+		{Kind: play.EventCharacterTableRow, Name: "NIGEL"},
+		{Kind: play.EventCharacterTableRow, Name: "DORA"},
 		{Kind: play.EventCharacter, Name: "ALICE", Direction: "quietly"},
 		{Kind: play.EventDialogue, Text: "ALICE-LINE"},
 		{Kind: play.EventCharacter, Name: "BOB"},
 		{Kind: play.EventDialogue, Text: "BOB-LINE"},
+		{Kind: play.EventCharacter, Name: "ALICE, BOB and NIGEL", Direction: "together"},
+		{Kind: play.EventDialogue, Text: "THREE-LINE"},
+		{Kind: play.EventCharacter, Name: "ALL"},
+		{Kind: play.EventDialogue, Text: "ALL-LINE"},
+		{Kind: play.EventCharacter, Name: "EVE"},
+		{Kind: play.EventDialogue, Text: "EVE-LINE"},
+		{Kind: play.EventStageDirection, Text: "DORA crosses DORA-DIRECTION."},
 	}}
 	plans, err := play.BuildActorPlans(doc)
 	if err != nil {
@@ -30,8 +41,22 @@ func TestRT085_1ActorTypstUsesSharedHighlight(t *testing.T) {
 		if renderErr != nil {
 			t.Fatal(renderErr)
 		}
-		if !strings.Contains(typst, `rgb("#FFF59D")`) || !strings.Contains(typst, "ALICE-LINE") || !strings.Contains(typst, "BOB-LINE") {
+		for _, marker := range []string{"ALICE-LINE", "BOB-LINE", "THREE-LINE", "ALL-LINE", "EVE-LINE", "DORA-DIRECTION"} {
+			if !strings.Contains(typst, marker) {
+				t.Errorf("%s copy lost %s", plan.Primary, marker)
+			}
+		}
+		if !strings.Contains(typst, `rgb("#FFF59D")`) || !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#dialogue("ALL")`) {
 			t.Errorf("incomplete or unhighlighted %s source", plan.Primary)
+		}
+		if plan.Primary == "NIGEL" && !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#dialogue("ALICE, BOB and NIGEL"`) {
+			t.Error("Nigel three-person speech is not highlighted")
+		}
+		if plan.Primary == "DORA" && !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#stage-direction[DORA crosses DORA-DIRECTION.`) {
+			t.Error("Dora named direction is not highlighted")
+		}
+		if plan.Primary == "EVE" && !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#dialogue("EVE")`) {
+			t.Error("undeclared Eve speech is not highlighted")
 		}
 	}
 }
@@ -56,7 +81,7 @@ func TestRT085_2SelectedDirectionsUseWholeBlockHighlight(t *testing.T) {
 		if !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#stage-direction[`) || !strings.Contains(typst, "DIRECTION-EVERYONE") {
 			t.Errorf("%s lacks whole-block collective highlight", plan.Primary)
 		}
-		if plan.Primary == "ALICE" && !strings.Contains(typst, "DIRECTION-ALLY") {
+		if plan.Primary == "ALICE" && !strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#stage-direction[Ally enters DIRECTION-ALLY.`) {
 			t.Error("Alice alias direction missing")
 		}
 		if strings.Contains(typst, `#highlight(fill: rgb("#FFF59D"))[#stage-direction[A SMALL sound DIRECTION-SMALL.`) {
