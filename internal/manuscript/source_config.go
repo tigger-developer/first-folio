@@ -10,7 +10,7 @@ import (
 
 func readConfiguredInputs(inputs InputSet) (string, map[string]any, error) {
 	if inputs.Format != "markdown" {
-		text, err := ReadJoined(inputs.Paths)
+		text, err := readJoinedOrg(inputs.Paths)
 		return text, nil, err
 	}
 	return readConfiguredMarkdown(inputs, os.ReadFile)

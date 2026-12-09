@@ -1,7 +1,7 @@
 ---
 title: Org-mode Play Format
-version: "0.14"
-last-updated: "2026-11-09"
+version: "0.15"
+last-updated: "2026-12-02"
 ---
 
 # Org-mode Play Format
@@ -177,6 +177,23 @@ Any heading tagged `:noexport:` is excluded from output, along with all its chil
 These are private notes and will not appear in any output.
 ```
 
+### Embedded Letter Sections
+
+A combined script may contain recipient letters beneath a level-one heading
+whose terminal Org tag group contains the exact `letter` tag:
+
+```org
+* Cover letters :draft:letter:
+** Submission of Example :subject:
+Private correspondence.
+```
+
+`folio convert` excludes that heading and its complete subtree from Org,
+Markdown, Fountain, Typst, PDF, DOCX and ODT output. Eligible play content
+resumes at the next level-one heading. A lower-level `:letter:` tag, a tag named
+`:letters:` or `:letter:` appearing within visible title text does not start
+exclusion. `folio letter` continues to read the original subtree.
+
 ## Complete Example
 
 ```org
@@ -210,6 +227,7 @@ Just boiled.
 
 ## Revision History
 
+- 0.15 (2026-12-02): Exclude schema-conforming embedded letter subtrees from every script conversion output.
 - 0.14 (2026-11-09): Render Org underline as pale yellow highlighting in PDF scripts and letters while retaining office and non-Org underline behaviour.
 - 0.13 (2026-11-03): Preserve separator and word-internal slashes outside valid Org emphasis boundaries.
 - 0.12 (2026-11-01): Define Org special strings, protected literal spans and structured multi-paragraph footnotes.

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/tigger-developer/first-folio/internal/office"
-	"github.com/tigger-developer/first-folio/internal/source"
+	nativesource "github.com/tigger-developer/first-folio/internal/source"
 )
 
 func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
@@ -33,7 +33,7 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 			if i > 0 {
 				b.WriteString("\n\n")
 			}
-			b.Write(raw)
+			b.WriteString(nativesource.ExcludeOrgLetterSubtrees(string(raw)))
 			b.WriteString("\n")
 		}
 		text = b.String()
@@ -101,6 +101,9 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 }
 
 func parseOffice(format, text string) (office.Document, Metadata, error) {
+	if format == "org" {
+		text = nativesource.ExcludeOrgLetterSubtrees(text)
+	}
 	var meta Metadata
 	var err error
 	if format == "org" {
@@ -117,7 +120,7 @@ func parseOffice(format, text string) (office.Document, Metadata, error) {
 		}
 		text = promoteStandaloneMarkdownCodeSpans(removeMarkdownPrivateSections(text))
 	}
-	blocks, err := source.Prose(format, text)
+	blocks, err := nativesource.Prose(format, text)
 	if err != nil {
 		return office.Document{}, meta, err
 	}
