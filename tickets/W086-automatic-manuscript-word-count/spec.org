@@ -1,0 +1,446 @@
+#+TITLE: W086 - Calculate and format manuscript word counts
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- A manuscript can request an *automatic prose word count* and render it consistently in PDF, DOCX and ODT title matter.
+
+** Before
+
+- =wordcount= is free display text only; First Folio cannot derive it from manuscript content.
+
+** After
+
+- A resolved =wordcount: auto= counts *ordinary prose paragraphs and block quotations only*.
+- A word is one Unicode-whitespace-delimited token containing *at least one Unicode letter or number*; punctuation-only tokens do not count.
+- =folio.manuscript.wordcount-format= uses an example to control grouping, exact or thousand-rounded output, compact =k= notation, and surrounding language.
+
+** Changes
+
+- The existing metadata field accepts the reserved value =auto= after the normal manuscript cascade.
+- The new format field defaults to =105,001 words= and affects only automatic counts.
+
+** Unchanged
+
+- Every other =wordcount= value remains literal display text.
+- Org and Markdown serialization retain source metadata rather than replacing =auto= with a computed value.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- Headings, titles, TOC, running matter, copyright content, lists, tables, captions, code blocks, notes and generated matter contribute zero words.
+- Punctuation attached to an alphanumeric token remains part of one word; a whitespace-delimited punctuation-only token contributes zero.
+- Malformed or ambiguous example formats fail clearly before output publication.
+
+** Decisions
+
+- Counting follows the explicit operator-defined algorithm in this specification; =cwc= is a reference behaviour, not a runtime dependency.
+- PDF, DOCX and ODT share one semantic counter and formatter rather than counting rendered artefacts independently.
+
+** Next step
+
+- Definition review, then operator sign-off as described in [[#delivery-handoff][Delivery Handoff]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+Manuscript title pages commonly show a word count, but First Folio currently requires manually maintained display text. A reliable automatic count must omit document furniture and formatting-generated text, use an explicit word definition, and retain publisher-specific formatting.
+
+** Outcome
+
+When the resolved manuscript metadata value is =auto=, First Folio derives one prose-only count before rendering and formats that value from a validated example consistently across PDF, DOCX and ODT.
+
+** Scope
+
+*** In scope
+
+- Markdown and Org manuscript sources accepted by =folio manuscript=.
+- PDF, DOCX and ODT manuscript rendering.
+- Metadata, local YAML and CLI values participating in the existing =wordcount= cascade.
+- Semantic prose selection, Unicode token counting, example parsing, rounding and localized display output.
+- Configuration, schema, format and command documentation.
+
+*** Out of scope
+
+- Script, letter and HTML conversion.
+- Changing the source or serialized Org/Markdown metadata to the computed result.
+- Counting headings, lists, tables, captions, code blocks, footnotes, endnotes, image alternative text, copyright content or generated document furniture.
+- Percentage estimates, arbitrary rounding intervals, decimal compact notation, locale databases or language translation.
+- Invoking or bundling the external =cwc= utility.
+
+*** Unchanged
+
+- Existing literal word-count values, their cascade precedence and title-page inclusion controls remain authoritative.
+- Existing title-page word-count typography, alignment and placement remain unchanged.
+- Private or no-export source sections remain excluded before semantic manuscript processing.
+- Standalone =.typ= manuscript output shares the PDF render-source path and therefore contains the same resolved automatic display text, without adding a separate output contract.
+
+** Authority and starting point
+
+- Project profile :: [[file:../../.sdlc/project.yaml][=.sdlc/project.yaml=]]
+- Product authority :: [[file:../../README.md][=README.md=]] and [[file:../../docs/vision.md][=docs/vision.md=]]
+- Architecture authority :: [[file:../../docs/ARCHITECTURE.md][=docs/ARCHITECTURE.md=]]
+- Current configuration contract :: [[file:../../docs/config.md][=docs/config.md=]] records =wordcount= as literal display text and the manuscript cascade.
+- Current metadata model :: [[file:../../internal/manuscript/types.go][=internal/manuscript/types.go=]] stores the resolved display value; [[file:../../internal/manuscript/run.go][=internal/manuscript/run.go=]] applies CLI and configuration overrides.
+- Semantic source model :: [[file:../../internal/source/prose.go][=internal/source/prose.go=]] recognizes prose blocks, quotations, headings, code, lists, tables, images and notes for editable manuscript output.
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- The count must be identical for the same resolved source content across PDF, DOCX and ODT.
+- The implementation must use the existing bounded native source model and Go Unicode facilities; no new package, service, network call or subprocess is justified.
+- Automatic counting occurs only after the existing source combination, private-section removal and metadata cascade have resolved the manuscript input.
+
+** Decisions
+
+- Configuration uses =wordcount: auto= and =folio.manuscript.wordcount-format: "105,001 words"=.
+- The trimmed =wordcount= value matches =auto= case-insensitively. Any other value, including an empty value, retains existing literal behaviour.
+- The default automatic format is =105,001 words=: exact integer output, comma grouping and the suffix = words=.
+- Inline emphasis, links and inline code inside an included prose paragraph contribute their visible text. Link destinations, note bodies and image alternative text do not.
+- Standard lists and tables remain excluded even when their cells or items contain paragraph nodes; only top-level prose paragraphs and paragraphs recursively contained by a block quotation count.
+
+** Unresolved blockers
+
+- None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC086.1 - Calculate one semantic prose count :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-086-1
+:END:
+
+- Criterion :: Given resolved =wordcount: auto=, the PDF, DOCX and ODT manuscript outputs display the *same count derived only from ordinary prose paragraphs and block quotations*.
+- Proven by :: [[#rt-086-2][RT086.2 - Semantic selection includes prose and excludes document furniture]], [[#at-086-1][AT086.1 - Rendered formats share one automatic count]] and [[#ut-086-1][UT086.1 - Automatic count is credible in rendered manuscripts]].
+
+** AC086.2 - Count whitespace tokens containing alphanumerics :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-086-2
+:END:
+
+- Criterion :: The counter splits included prose on Unicode whitespace and counts each resulting token exactly once only when it contains at least one Unicode letter or number.
+- Proven by :: [[#rt-086-1][RT086.1 - Word boundaries follow the explicit Unicode token rule]].
+
+** AC086.3 - Exclude non-prose and generated content :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-086-3
+:END:
+
+- Criterion :: Metadata titles, part, chapter and section headings, TOC entries, page headers and footers, copyright material, code blocks, lists, tables, captions, notes, images and generated labels contribute *zero words*.
+- Proven by :: [[#rt-086-2][RT086.2 - Semantic selection includes prose and excludes document furniture]] and [[#at-086-1][AT086.1 - Rendered formats share one automatic count]].
+
+** AC086.4 - Derive formatting from a validated example :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-086-4
+:END:
+
+- Criterion :: A valid =folio.manuscript.wordcount-format= example preserves its prefix, suffix and grouping style and selects exact, nearest-thousand or compact-=k= rendering according to the numeric example contract.
+- Proven by :: [[#rt-086-3][RT086.3 - Example formats produce exact and rounded localized output]] and [[#ut-086-1][UT086.1 - Automatic count is credible in rendered manuscripts]].
+
+** AC086.5 - Reject ambiguous automatic formats safely :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-086-5
+:END:
+
+- Criterion :: When =wordcount: auto= uses a format with no numeric example, multiple numeric examples, unsupported grouping, decimal compact notation or an unsupported rounding shape, conversion fails with the =folio.manuscript.wordcount-format= path before replacing an existing target.
+- Proven by :: [[#rt-086-3][RT086.3 - Example formats produce exact and rounded localized output]] and [[#at-086-2][AT086.2 - Invalid automatic formatting preserves published output]].
+
+** AC086.6 - Preserve the metadata cascade and literal compatibility :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-086-6
+:END:
+
+- Criterion :: The existing cascade determines whether the final value is =auto=; every resolved non-auto value renders unchanged and ignores =wordcount-format=, while Org and Markdown serialization do not replace source metadata with a computed count.
+- Proven by :: [[#rt-086-4][RT086.4 - Auto activation and literal compatibility follow the cascade]] and [[#at-086-1][AT086.1 - Rendered formats share one automatic count]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT086.1 - Word boundaries follow the explicit Unicode token rule :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-1
+:END:
+
+- Covers :: [[#ac-086-2][AC086.2 - Count whitespace tokens containing alphanumerics]]
+- Boundary :: Persistent Go regression against the shared word-token counter.
+- Setup :: Table-driven strings contain ASCII and Unicode whitespace, letters with combining marks, non-Latin letters, decimal digits, punctuation-attached text, apostrophes, hyphens, em dashes, =---=, =--=, =...=, symbols and empty input.
+- Action :: Count each string.
+- Expected :: =word=, =123=, =mother-in-law=, =abc—def= and =“quoted”= each count once; whitespace-delimited =—=, =---=, =--=, =...= and symbol-only tokens count zero; Unicode whitespace separates tokens; every token containing at least one Unicode letter or number counts once regardless of surrounding punctuation.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-2
+:END:
+
+- Covers :: [[#ac-086-1][AC086.1 - Calculate one semantic prose count]] and [[#ac-086-3][AC086.3 - Exclude non-prose and generated content]]
+- Boundary :: Persistent Go regression through the shared native Markdown and Org prose model.
+- Setup :: Equivalent sources contain metadata, part, chapter and section headings, ordinary paragraphs, inline emphasis, a link, inline code, a block quotation, a list, table, fenced or Org source block, image with caption and alternative text, footnote, no-export section and prose after the final heading. Configuration enables TOC, copyright, running headers and footers.
+- Action :: Parse each source and calculate the automatic count before rendering.
+- Expected :: Markdown and Org return the same fixture count; only visible text from ordinary top-level paragraphs and quotation paragraphs contributes; all named excluded structures contribute zero, including generated TOC, copyright and running content.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT086.3 - Example formats produce exact and rounded localized output :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-3
+:END:
+
+- Covers :: [[#ac-086-4][AC086.4 - Derive formatting from a validated example]] and [[#ac-086-5][AC086.5 - Reject ambiguous automatic formats safely]]
+- Boundary :: Persistent Go regression against the example parser and formatter.
+- Setup :: Counts around thousand half-boundaries and examples =105,001 words=, =105,000 words=, =105001 words=, =105000 words=, =105k words=, =105.001 mots=, =105.000 mots= and =Word count: 105,000=, plus malformed examples.
+- Action :: Parse each example and format each count.
+- Expected :: A sample whose final three integer digits are non-zero selects exact output; a full integer sample ending in =000= selects nearest-thousand rounding; grouping punctuation and surrounding text are reproduced; an ungrouped example remains ungrouped; =k= selects nearest-thousand compact output; half-thousand values round upward; malformed examples return a path-specific error.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT086.4 - Auto activation and literal compatibility follow the cascade :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-4
+:END:
+
+- Covers :: [[#ac-086-6][AC086.6 - Preserve the metadata cascade and literal compatibility]]
+- Boundary :: Persistent Go regression through manuscript configuration and metadata resolution.
+- Setup :: Table-driven source, local YAML and CLI combinations resolve to =auto=, mixed-case =AUTO=, a literal localized count, an empty value and a literal count with an invalid unused format.
+- Action :: Resolve metadata, apply automatic counting where selected and serialize or render the result.
+- Expected :: Only the final trimmed case-insensitive =auto= value activates calculation; higher-precedence literal values remain byte-for-byte display text and do not validate or consume the format; serialized Org and Markdown retain their existing metadata behaviour.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** AT086.1 - Rendered formats share one automatic count :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-086-1
+:END:
+
+- Covers :: [[#ac-086-1][AC086.1 - Calculate one semantic prose count]], [[#ac-086-3][AC086.3 - Exclude non-prose and generated content]] and [[#ac-086-6][AC086.6 - Preserve the metadata cascade and literal compatibility]]
+- Boundary :: Newly built =folio= executable, real PDF compiler and native DOCX and ODT packages.
+- Setup :: Temporary equivalent Markdown and Org manuscripts use =wordcount: auto=, the exact default format, deliberately large counted prose, exclusion sentinels in every non-prose structure, and title-page word-count rendering enabled.
+- Action :: Render PDF, DOCX and ODT from both sources; extract visible title-page text and inspect package text where applicable.
+- Expected :: All six outputs show the same exact formatted count; no exclusion sentinel changes the count; the PDF, DOCX and ODT retain their existing word-count styling and placement.
+- Retention :: Ticket-specific automated evidence; not part of the persistent regression suite.
+
+** AT086.2 - Invalid automatic formatting preserves published output :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-086-2
+:END:
+
+- Covers :: [[#ac-086-5][AC086.5 - Reject ambiguous automatic formats safely]]
+- Boundary :: Newly built =folio= executable and temporary PDF, DOCX and ODT targets.
+- Setup :: Each target contains known sentinel bytes and the resolved manuscript uses =wordcount: auto= with an invalid example.
+- Action :: Attempt each rendered conversion.
+- Expected :: Every invocation exits non-zero, identifies =folio.manuscript.wordcount-format=, leaves the corresponding sentinel target byte-identical and leaves no staging artefact.
+- Retention :: Ticket-specific automated evidence; not part of the persistent regression suite.
+
+** UT086.1 - Automatic count is credible in rendered manuscripts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-086-1
+:END:
+
+- Covers :: [[#ac-086-1][AC086.1 - Calculate one semantic prose count]] and [[#ac-086-4][AC086.4 - Derive formatting from a validated example]]
+- Validation method :: User validation with a representative manuscript.
+- Procedure :: Render the same manuscript to PDF, DOCX and ODT using =wordcount: auto= and at least two approved examples, including exact and nearest-thousand output; compare title-page values and manually spot-check a bounded prose passage plus excluded headings and document furniture.
+- Expected :: The three rendered formats agree; the selected format is visually correct; the count is credible under the documented word rule; changing headings, copyright or TOC settings does not change it.
+- Record :: Write the dated result to =validation.org=.
+
+** Test classification rationale
+
+- RTs retain deterministic semantic, formatting and cascade coverage; ATs exercise actual PDF and editable-package boundaries; UT086.1 assesses credibility and presentation in real readers. No OT is justified because the algorithm, parser and outputs are project-owned and require no live or unowned integration.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+** Token contents and separators
+
+- Condition :: A whitespace token mixes letters or numbers with punctuation, or contains no alphanumeric rune.
+- Required behaviour :: A mixed token counts once; a punctuation-only token counts zero; punctuation never creates an additional word inside a token.
+- Covered by :: [[#ac-086-2][AC086.2 - Count whitespace tokens containing alphanumerics]] and [[#rt-086-1][RT086.1 - Word boundaries follow the explicit Unicode token rule]].
+
+** Semantic nesting
+
+- Condition :: Paragraph-like nodes occur inside block quotations, lists, table cells, notes or captions.
+- Required behaviour :: Quotation paragraphs count recursively; paragraphs in every other named container remain excluded.
+- Covered by :: [[#ac-086-3][AC086.3 - Exclude non-prose and generated content]] and [[#rt-086-2][RT086.2 - Semantic selection includes prose and excludes document furniture]].
+
+** Exact and rounded example ambiguity
+
+- Condition :: The example integer ends in =000=, has non-zero final digits, uses =k=, or contains more than one candidate number.
+- Required behaviour :: Ending in =000= selects nearest-thousand output; non-zero final digits select exact output; =k= selects nearest-thousand compact output; multiple candidate numbers are rejected rather than guessed.
+- Covered by :: [[#ac-086-4][AC086.4 - Derive formatting from a validated example]], [[#ac-086-5][AC086.5 - Reject ambiguous automatic formats safely]] and [[#rt-086-3][RT086.3 - Example formats produce exact and rounded localized output]].
+
+** Zero and half-thousand counts
+
+- Condition :: Count is zero or lies exactly halfway between thousands.
+- Required behaviour :: Exact formats render zero with their grouping rules; rounded formats render zero in their chosen representation; a non-negative half-thousand rounds upward.
+- Covered by :: [[#ac-086-4][AC086.4 - Derive formatting from a validated example]] and [[#rt-086-3][RT086.3 - Example formats produce exact and rounded localized output]].
+
+** Automatic count not displayed
+
+- Condition :: =wordcount: auto= is resolved but the existing =include-wordcount= control is false.
+- Required behaviour :: The count may be resolved internally but is not rendered; no other title-page field or serialized source changes.
+- Covered by :: [[#ac-086-6][AC086.6 - Preserve the metadata cascade and literal compatibility]] and [[#rt-086-4][RT086.4 - Auto activation and literal compatibility follow the cascade]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Architecture context
+
+- Relevant components :: =internal/manuscript= owns metadata resolution and output orchestration; =internal/source= owns the bounded semantic prose model; PDF and office writers consume resolved metadata.
+- Ownership boundary :: First Folio owns counting, formatting and all output adapters. =cwc= supplies no runtime contract or dependency.
+- Existing pattern :: Resolve source and configuration before rendering, retain a shared semantic source representation, and pass final display metadata to output-specific writers.
+
+** High-level design
+
+*** Components and responsibilities
+
+- Add =WordCountFormat string `yaml:"wordcount-format"`= to manuscript configuration with the default example =105,001 words=.
+- Add a shared semantic word counter in =internal/manuscript= that consumes native =source.Node= blocks and returns a non-negative integer.
+- Add a formatter that parses one approved example into immutable prefix, suffix, grouping and rounding instructions, then renders a supplied count.
+- Add one metadata-resolution operation used by PDF, DOCX and ODT orchestration after the cascade and before output planning.
+
+*** Reuse, shared behaviour and variation
+
+- Shared operation :: Source normalization, semantic selection, counting, format parsing and final display text run once through common manuscript code.
+- Variation :: PDF, DOCX and ODT retain their existing adapters, typography and placement; they receive the same resolved =Metadata.WordCount= string.
+
+*** Boundaries and dependencies
+
+- Use =source.Prose= for both Markdown and Org counting so semantic inclusion does not depend on generated Typst, PDF extraction or office-package XML.
+- The counter walks only top-level =Para=/=Plain= nodes and =Para=/=Plain= descendants of =BlockQuote=. It does not descend into headings, lists, tables, notes, code blocks, images or other excluded containers.
+- Inline extraction includes visible =Str= content through emphasis, quotation, link-label, span and inline-code nodes, but skips link destinations, =Note= and =Image= subtrees.
+- Implement token detection with Go Unicode predicates over fields split by Unicode whitespace. Do not execute =cwc= or another command.
+
+*** Flow
+
+1. Read and combine manuscript inputs, remove private sections and resolve the existing metadata/configuration cascade.
+2. If the resolved word count is not =auto=, retain it unchanged and skip counter plus format parsing.
+3. If it is =auto=, obtain the shared native prose nodes, select included paragraph text and calculate the integer word count.
+4. Parse =folio.manuscript.wordcount-format=, format the integer and replace only the in-memory resolved display value.
+5. Pass that display value through the existing PDF, DOCX or ODT title-page path; never write it back to source or serialized text output.
+
+*** Essential mechanisms
+
+- Word algorithm :: Split included visible prose using Unicode whitespace. A field counts once when any rune is a Unicode letter or number. No punctuation sequence counts without such a rune, and punctuation within a field never increases its count.
+- Example isolation :: Locate exactly one numeric sample in the format string. Its surrounding bytes are literal prefix and suffix. The numeric sample may be an ungrouped integer, a conventionally three-digit-grouped integer using one repeated comma, period, ASCII space, non-breaking space or narrow non-breaking space, or an integer followed immediately by lowercase =k=.
+- Exact mode :: A full integer sample whose final three digits are not =000= selects exact output. Render the actual count using the sample's grouping separator or no grouping.
+- Thousand mode :: A full integer sample ending in =000= selects rounding to the nearest thousand, with half-thousands rounded upward, then renders the rounded full integer using the sample's grouping convention.
+- Compact mode :: A sample ending in =k= selects nearest-thousand rounding and renders the rounded thousand count followed by the same =k= marker, without decimal fractions.
+- Localization :: Prefix, suffix and grouping separator are copied from the example. No locale lookup, translated label or automatic pluralization occurs.
+
+*** Interfaces and configuration
+
+#+begin_src yaml
+wordcount: auto
+folio:
+  manuscript:
+    wordcount-format: "105,001 words"
+#+end_src
+
+- Supported examples :: =105,001 words=, =105,000 words=, =105001 words=, =105000 words=, =105k words=, =105.001 mots=, =105.000 mots= and =Word count: 105,000=.
+- Compatibility :: Existing source frontmatter, YAML and =--wordcount= inputs keep their precedence. The format is read only when the winning value is =auto=.
+
+*** Data and state
+
+- The computed integer and parsed format exist only during one conversion.
+- Only the resolved in-memory =Metadata.WordCount= display value changes. Source content, configuration and serialized metadata remain unchanged.
+
+*** Failure behaviour
+
+- Reject an active example with no numeric sample, multiple numeric samples, inconsistent group widths or separators, decimal fractions, signed values, scientific notation, compact decimals or an unrecognized trailing numeric marker.
+- Name =folio.manuscript.wordcount-format= and the rejected example in the error without echoing manuscript prose.
+- Resolve and validate automatic word-count display before PDF compilation or office-package publication so existing targets remain unchanged on failure.
+
+*** Simplicity and proportionality
+
+- One semantic walker and one small example formatter serve all three rendered formats. Counting source semantics avoids unreliable output scraping, and direct Go implementation avoids an unnecessary external utility dependency.
+
+** Design decisions and verification
+
+*** Count semantic prose rather than source syntax or rendered text
+
+- Decision :: Count selected native prose nodes before rendering.
+- Rationale :: Source markers and generated document furniture are not manuscript prose, while rendered PDF and package extraction would produce format-dependent counts.
+- Verification :: [[#rt-086-2][RT086.2 - Semantic selection includes prose and excludes document furniture]] and [[#at-086-1][AT086.1 - Rendered formats share one automatic count]].
+
+*** Make the word rule explicit and locally owned
+
+- Decision :: Unicode whitespace and Unicode alphanumeric presence fully define a word; =cwc= is not invoked.
+- Rationale :: The explicit rule is deterministic, testable and deployable without relying on an installed utility version.
+- Verification :: [[#rt-086-1][RT086.1 - Word boundaries follow the explicit Unicode token rule]].
+
+*** Infer only bounded formatting choices
+
+- Decision :: The example controls literal surroundings, grouping and one of exact, nearest-thousand or integer-=k= modes; unsupported shapes fail.
+- Rationale :: A narrow grammar satisfies the supplied examples without introducing a locale engine or ambiguous arbitrary-number templating.
+- Verification :: [[#rt-086-3][RT086.3 - Example formats produce exact and rounded localized output]] and [[#at-086-2][AT086.2 - Invalid automatic formatting preserves published output]].
+
+*** Preserve manual display text
+
+- Decision :: Format parsing and calculation occur only for a final resolved =auto= value.
+- Verification :: [[#rt-086-4][RT086.4 - Auto activation and literal compatibility follow the cascade]].
+
+** Routine details left to implementation
+
+- Choose internal helper and parsed-format type names consistent with =internal/manuscript= conventions.
+- Reuse the native source tree already needed by office outputs where available, while avoiding shared mutation between output plans.
+- Choose the precise path-specific diagnostic wording within the required failure contract.
+
+** Architecture impact
+
+*** Security impact
+
+- Threat boundary :: The command continues to process operator-selected local manuscript text; no new trust, network or executable boundary is added.
+- Data and secrets :: Counting retains only an integer and does not log, persist or transmit prose. Errors contain configuration examples, never manuscript excerpts.
+- Access :: No new file or process access is required. Existing source-size and semantic-node limits continue to bound parsing.
+- Conclusion :: Reuse bounded parsing, avoid external commands, validate before publication and keep the result conversion-local.
+
+*** Other relevant qualities
+
+- Reliability :: One shared counter and formatter prevent PDF, DOCX and ODT drift.
+- Performance :: Counting is linear in included semantic text and reuses bounded source parsing; no rendered-output reread is required.
+- Internationalization :: Unicode letters, numbers and whitespace are supported; user-provided prefix, suffix and grouping supply display language without automatic translation.
+- Maintainability :: Semantic selection, token counting and example formatting remain separate pure operations with focused tests.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Required reading :: [[file:../../internal/manuscript/types.go][=internal/manuscript/types.go=]], [[file:../../internal/manuscript/run.go][=internal/manuscript/run.go=]], [[file:../../internal/manuscript/office.go][=internal/manuscript/office.go=]], [[file:../../internal/manuscript/config.go][=internal/manuscript/config.go=]], [[file:../../internal/source/prose.go][=internal/source/prose.go=]], [[file:../../docs/config.md][=docs/config.md=]] and the manuscript Org and Markdown format references.
+- Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=.
+- First implementation step :: Write [[#rt-086-1][RT086.1 - Word boundaries follow the explicit Unicode token rule]], [[#rt-086-2][RT086.2 - Semantic selection includes prose and excludes document furniture]], [[#rt-086-3][RT086.3 - Example formats produce exact and rounded localized output]] and [[#rt-086-4][RT086.4 - Auto activation and literal compatibility follow the cascade]], observe meaningful behavioural RED, then obtain the required test-code self-review before implementation.
+- Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
+- Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/config.md=, =schema/manuscript.md=, =docs/format-manuscript-org.md=, =docs/format-manuscript-markdown.md= and =docs/folio-manuscript-help.md= with =auto= activation, the exact word rule, prose exclusions, format-example grammar, defaults, errors and rendered-format boundary.
+
+* Hands-off mode decision log
+:PROPERTIES:
+:CUSTOM_ID: hands-off-mode-decision-log
+:VISIBILITY: folded
+:END:
+
+- Not used. Definition remained attended.

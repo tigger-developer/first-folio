@@ -85,7 +85,8 @@ classification; it is provenance, not current state.
 :SOURCE: operator
 :CREATED: 2026-12-09
 :END:
-- Specification :: Reserved for =tickets/W086-automatic-manuscript-word-count/spec.org=.
+- Specification :: [[file:../tickets/W086-automatic-manuscript-word-count/spec.org][W086 - Calculate and format manuscript word counts]].
+- Scope :: Let the resolved manuscript =wordcount= value =auto= calculate prose-only words for PDF, DOCX and ODT using a Unicode-whitespace token with at least one Unicode letter or number, then render it through a validated example-driven format.
 
 ** ACTIVE W085 - Generate character-highlighted script PDFs :feature:
 :PROPERTIES:
