@@ -69,14 +69,14 @@ func scriptRunningAlign(value string) (string, error) {
 	return "", fmt.Errorf("invalid running matter alignment %q", value)
 }
 
-func scriptRunningFormats(doc play.Document, cfg config.Config, path, fallback string) string {
+func scriptRunningFormats(doc play.Document, cfg config.Config, path, fallback, character string) string {
 	body := cfg.String(path+".format", fallback)
 	alt := cfg.String(path+".alt-format", "")
 	facing := func(base, alternate string, hasAlternate bool) string {
 		if !hasAlternate {
-			return "[" + scriptRunningFormat(base, doc) + "]"
+			return "[" + scriptRunningFormat(base, doc, character) + "]"
 		}
-		return "if calc.odd(pg) { [" + scriptRunningFormat(alternate, doc) + "] } else { [" + scriptRunningFormat(base, doc) + "] }"
+		return "if calc.odd(pg) { [" + scriptRunningFormat(alternate, doc, character) + "] } else { [" + scriptRunningFormat(base, doc, character) + "] }"
 	}
 	rendered := facing(body, alt, alt != "")
 	if value, exists := cfg.Get(path + ".frontmatter-format"); exists && value != nil {
@@ -96,7 +96,7 @@ func scriptBodyStart(events []play.Event) int {
 	return -1
 }
 
-func scriptRunningFormat(format string, doc play.Document) string {
+func scriptRunningFormat(format string, doc play.Document, character string) string {
 	var output strings.Builder
 	previous := 0
 	for _, match := range scriptRunningTokenRE.FindAllStringSubmatchIndex(format, -1) {
@@ -105,6 +105,8 @@ func scriptRunningFormat(format string, doc play.Document) string {
 		switch token {
 		case "title", "author":
 			output.WriteString(escapeTypstContent(doc.Metadata[token]))
+		case "character":
+			output.WriteString(escapeTypstContent(character))
 		case "page":
 			output.WriteString(`#counter(page).display("1")`)
 		case "total-pages":
@@ -202,7 +204,11 @@ func renderPlayTypst(doc play.Document, cfg config.Config, format play.Format) (
 }
 
 func renderPlayTypstWithCover(doc play.Document, cfg config.Config, format play.Format, cover *coverImagePlan) (string, error) {
-	data, err := newScriptTemplateDataWithCover(doc, cfg, format, cover)
+	return renderPlayTypstWithCoverActor(doc, cfg, format, cover, actorProjection{})
+}
+
+func renderPlayTypstWithCoverActor(doc play.Document, cfg config.Config, format play.Format, cover *coverImagePlan, actor actorProjection) (string, error) {
+	data, err := newScriptTemplateDataWithCoverActor(doc, cfg, format, cover, actor)
 	if err != nil {
 		return "", err
 	}
@@ -222,10 +228,14 @@ func renderPlayTypstWithCover(doc play.Document, cfg config.Config, format play.
 }
 
 func newScriptTemplateData(doc play.Document, cfg config.Config, format play.Format) (scriptTemplateData, error) {
-	return newScriptTemplateDataWithCover(doc, cfg, format, nil)
+	return newScriptTemplateDataWithCoverActor(doc, cfg, format, nil, actorProjection{})
 }
 
 func newScriptTemplateDataWithCover(doc play.Document, cfg config.Config, format play.Format, cover *coverImagePlan) (scriptTemplateData, error) {
+	return newScriptTemplateDataWithCoverActor(doc, cfg, format, cover, actorProjection{})
+}
+
+func newScriptTemplateDataWithCoverActor(doc play.Document, cfg config.Config, format play.Format, cover *coverImagePlan, actor actorProjection) (scriptTemplateData, error) {
 	var fontErr error
 	font := func(path string) typstFontData {
 		if fontErr != nil {
@@ -243,8 +253,8 @@ func newScriptTemplateDataWithCover(doc play.Document, cfg config.Config, format
 		}
 	}
 	data := scriptTemplateData{
-		RunningHeader: scriptRunningMatter{Enabled: cfg.Bool("folio.page-header.enabled", false), Font: font("folio.page-header.font"), Format: scriptRunningFormats(doc, cfg, "folio.page-header", "[title] • [chapter] • [author]")},
-		RunningFooter: scriptRunningMatter{Enabled: cfg.Bool("folio.page-footer.enabled", true), Font: font("folio.page-footer.font"), Format: scriptRunningFormats(doc, cfg, "folio.page-footer", "[page]")},
+		RunningHeader: scriptRunningMatter{Enabled: cfg.Bool("folio.page-header.enabled", false), Font: font("folio.page-header.font"), Format: scriptRunningFormats(doc, cfg, "folio.page-header", "[title] • [chapter] • [author]", actor.Primary)},
+		RunningFooter: scriptRunningMatter{Enabled: cfg.Bool("folio.page-footer.enabled", true), Font: font("folio.page-footer.font"), Format: scriptRunningFormats(doc, cfg, "folio.page-footer", "[page]", actor.Primary)},
 		Page:          cfg.String("folio.page", "a4"), Margin: cfg.String("folio.margin", "25mm"),
 		RootFont:                 font("folio.font"),
 		HeadingFont:              font("folio.heading.font"),
@@ -312,6 +322,11 @@ func newScriptTemplateDataWithCover(doc play.Document, cfg config.Config, format
 		return scriptTemplateData{}, fontErr
 	}
 	data.SubtitleSpace = coverPadding(data.SubtitleSpace, typstPoints(data.SubtitleFont.Size, typstPoints(data.RootFont.Size, 11)))
+	if actor.Primary != "" {
+		originalTitle, originalSubtitle := doc.Metadata["title"], doc.Metadata["subtitle"]
+		data.Title = escapeTypstContent(actor.Primary)
+		data.Subtitle = escapeTypstContent(strings.Trim(strings.Join([]string{originalTitle, originalSubtitle}, ": "), ": "))
+	}
 	data.AuthorPrefixInline, data.AuthorPrefixLines = authorPrefix(cfg.String("folio.title-page.author.prefix", ""))
 	data.HasTitle, data.HasSubtitle, data.HasAuthor = data.Title != "", data.Subtitle != "", data.Author != ""
 	authorPosition := cfg.String("folio.title-page.author.position", "group")
@@ -333,7 +348,7 @@ func newScriptTemplateDataWithCover(doc play.Document, cfg config.Config, format
 	data.TitleOffset = titleOffset
 	data.FooterLeft, data.FooterRight = titleFooter(doc, cfg, data.DateFont, data.VersionFont)
 	data.HasFooter = data.FooterLeft != "" || data.AuthorBottom || data.FooterRight != ""
-	data.Body = renderPlayBody(doc, cfg, format)
+	data.Body = renderPlayBodyForPlan(doc, cfg, format, actor.Plan)
 	if cover != nil {
 		data.Cover = scriptCoverTemplateData(cover, data, dodgeFactor)
 	}
@@ -482,6 +497,10 @@ func typstDimension(value string) string {
 }
 
 func renderPlayBody(doc play.Document, cfg config.Config, format play.Format) string {
+	return renderPlayBodyForPlan(doc, cfg, format, nil)
+}
+
+func renderPlayBodyForPlan(doc play.Document, cfg config.Config, format play.Format, actor *play.ActorPlan) string {
 	footnotes := map[string][]string{}
 	for _, event := range doc.Events {
 		if event.Kind == play.EventFootnote {
@@ -522,7 +541,8 @@ func renderPlayBody(doc play.Document, cfg config.Config, format play.Format) st
 		case play.EventIntroText, play.EventSceneIntro:
 			lines = append(lines, "#frontmatter-paragraph["+inlineTypst(event.Text, footnotes, format)+"]", "")
 		case play.EventStageDirection:
-			lines = append(lines, "#stage-direction["+inlineTypst(event.Text, footnotes, format)+"]")
+			line := "#stage-direction[" + inlineTypst(event.Text, footnotes, format) + "]"
+			lines = append(lines, actorHighlight(line, actor, i))
 		case play.EventCharacter:
 			name := escapeTypstString(event.Name)
 			direction := ""
@@ -534,7 +554,8 @@ func renderPlayBody(doc play.Document, cfg config.Config, format play.Format) st
 				i++
 				dialogue = append(dialogue, inlineTypst(doc.Events[i].Text, footnotes, format))
 			}
-			lines = append(lines, "#dialogue(\""+name+"\""+direction+")["+strings.Join(dialogue, " \\\n")+"]")
+			line := "#dialogue(\"" + name + "\"" + direction + ")[" + strings.Join(dialogue, " \\\n") + "]"
+			lines = append(lines, actorHighlight(line, actor, i-len(dialogue)))
 		case play.EventDialogue:
 			lines = append(lines, "#root-text["+inlineTypst(event.Text, footnotes, format)+"]", "")
 		case play.EventPropText:
@@ -554,6 +575,13 @@ func renderPlayBody(doc play.Document, cfg config.Config, format play.Format) st
 		}
 	}
 	return strings.Join(lines, "\n")
+}
+
+func actorHighlight(content string, actor *play.ActorPlan, eventIndex int) string {
+	if actor == nil || !actor.Selected[eventIndex] {
+		return content
+	}
+	return typstutil.HighlightOpen + content + "]"
 }
 
 func inlineTypst(text string, footnotes map[string][]string, format play.Format) string {

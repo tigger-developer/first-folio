@@ -475,6 +475,9 @@ func parseCharacterLine(text string) (string, string) {
 	nameEnd := len(fields)
 	for i, field := range fields {
 		r, _ := utf8.DecodeRuneInString(strings.TrimLeft(field, "(:,"))
+		if i > 0 && (field == "&" || (strings.EqualFold(field, "and") && i+1 < len(fields) && startsCharacterNameToken(fields[i+1]))) {
+			continue
+		}
 		if i > 0 && (strings.HasPrefix(field, "(") || (!unicode.IsUpper(r) && !unicode.IsDigit(r))) {
 			nameEnd = i
 			break
@@ -486,6 +489,11 @@ func parseCharacterLine(text string) (string, string) {
 		name = strings.TrimSpace(strings.TrimSuffix(name, ","))
 	}
 	return name, direction
+}
+
+func startsCharacterNameToken(field string) bool {
+	r, _ := utf8.DecodeRuneInString(strings.TrimLeft(field, "(:,"))
+	return unicode.IsUpper(r) || unicode.IsDigit(r)
 }
 
 func isUpperText(text string) bool {

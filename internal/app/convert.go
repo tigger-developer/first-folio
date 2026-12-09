@@ -95,7 +95,6 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 		if toStdout || opts.target == "" || targetFormat != play.FormatPDF || strings.HasSuffix(strings.ToLower(opts.target), ".typ") {
 			return fmt.Errorf("--character-pdfs requires an explicit PDF file target")
 		}
-		return fmt.Errorf("--character-pdfs is not implemented")
 	}
 	if cover, enabled, err := cfg.CoverImage(); err != nil {
 		return err
@@ -128,6 +127,7 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 	for _, warning := range parseWarnings {
 		fmt.Fprintln(stderr, warning)
 	}
+	castSource := play.Document{Metadata: doc.Metadata, Events: append([]play.Event(nil), doc.Events...)}
 	applyScriptConfig(&doc, cfg, targetFormat)
 	if targetFormat == play.FormatODT {
 		return exportODT(doc, cfg, sourceFormat, opts, toStdout, stdout, stderr)
@@ -136,6 +136,9 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 		return exportDOCX(doc, cfg, sourceFormat, opts, toStdout, stdout, stderr)
 	}
 	if targetFormat == play.FormatPDF {
+		if opts.characterPDFs != "" {
+			return renderCharacterPDFBatch(doc, castSource, cfg, sourceFormat, opts.source, opts.target, opts.characterPDFs, stderr)
+		}
 		return renderPlayDocumentForSource(doc, cfg, sourceFormat, opts.source, opts.target, toStdout, opts.force, stdout, stderr)
 	}
 	result, err := play.Emit(doc, targetFormat)
