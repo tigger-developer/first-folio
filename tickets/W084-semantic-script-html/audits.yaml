@@ -151,3 +151,79 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "PASS approves the corrected written test package for implementation only; it is not delivery approval."
+  - id: test-code-c1-r3
+    timestamp: "2026-12-09T16:37:23Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "c2eaf9448e3dbd0dc377e1c231ab58af598e71d4"
+      delta: "5f2f0ee74384a1829de06e28afbed0089f6d842c..c2eaf9448e3dbd0dc377e1c231ab58af598e71d4"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W084 inline-format regression definition for Org and Markdown"
+      - "TESTING.md and REVIEW.md test-code criteria"
+    evidence:
+      - "Delivery review identified that RT084.2 exercised the approved source-aware inline contract with Org only, despite explicitly requiring representative Org and Markdown cases."
+      - "A Markdown case now verifies strong, emphasis, deletion, inline code and underline output through the semantic HTML writer."
+      - "The added assertion is preservation GREEN because the implemented writer already handled Markdown inline nodes correctly; the focused W084 regression suite passes at the exact published candidate."
+      - "All earlier structural, safety, exclusion, switch, publication and built-CLI coverage remains present."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: TC084-R3-1
+        disposition: remediated
+        reason: "RT084.2 now exercises both source formats named by the approved test definition."
+        evidence: "c2eaf9448e3dbd0dc377e1c231ab58af598e71d4"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "This post-implementation test amendment records preservation evidence rather than claiming a pre-implementation RED that did not occur."
+  - id: delivery-code-c1-r1
+    timestamp: "2026-12-09T16:46:53Z"
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "c2eaf9448e3dbd0dc377e1c231ab58af598e71d4"
+      delta: "5f2f0ee74384a1829de06e28afbed0089f6d842c..c2eaf9448e3dbd0dc377e1c231ab58af598e71d4"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W084 semantic HTML, exclusion, source-aware inline, safe-note and Hugo-consumption contracts"
+      - "REVIEW.md delivery-code criteria plus current architecture, coding, testing, security, documentation, Git, Go, web and Hugo standards"
+    evidence:
+      - "sdlc-validate reports valid schema and delivery-code readiness with three RTs, four ATs and OT084.1 GREEN; UT084.1 remains AMBER."
+      - "Focused regressions and tagged built-CLI acceptance tests pass at c2eaf9448e3dbd0dc377e1c231ab58af598e71d4; a bounded Hugo 0.168 fixture retained exactly one intact article while suppressing the source Org and fragment resources."
+      - "make test completed successfully at the exact candidate, including internal/app in 516.452 seconds; make lint and make vulncheck pass, with no known vulnerabilities reported."
+      - "Review traced typed play events through the presentation-independent HTML emitter, context-specific escaping, reciprocal note graph, W040 exclusion boundary, five existing render switches and staged 0644 publication."
+      - "Review remediation restored ordinary text-output permissions and added the previously omitted Markdown inline regression without weakening the earlier Org, safety or publication assertions."
+      - "README.md, format guidance, architecture, vision, help text and schemas document the fragment and Hugo resource policy and pass the OED sanitation check unchanged."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: DC084-1
+        disposition: remediated
+        reason: "Atomic HTML staging now applies the ordinary 0644 text-output mode before publication."
+        evidence: "a023dc6f88527384890121c16e7a2ea80208b9ba"
+      - finding_id: DC084-2
+        disposition: remediated
+        reason: "RT084.2 now verifies the approved Markdown inline path as well as Org."
+        evidence: "c2eaf9448e3dbd0dc377e1c231ab58af598e71d4"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "UT084.1 remains AMBER, and this PASS does not authorize merge, installation, deployment, acceptance or closure."

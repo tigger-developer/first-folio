@@ -248,3 +248,80 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "PASS approves the corrected test package for implementation only; it is not delivery approval."
+  - id: test-code-c1-r4
+    timestamp: "2026-12-09T16:37:23Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 4
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "28cd948bd5091fb16368a391ca6b09b7ee707853"
+      delta: "7c77132b38578bf0d2a7bac6d31443e99a2e9e67..28cd948bd5091fb16368a391ca6b09b7ee707853"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W085 public option boundary"
+      - "TESTING.md and REVIEW.md test-code criteria"
+    evidence:
+      - "Delivery review expanded RT085.4 to cover both ordinary CLI value forms accepted by the shared option parser: --character-pdfs DIRECTORY and --character-pdfs=DIRECTORY."
+      - "Separated and equals forms now each publish one actor copy for an explicit PDF target; empty values in either form fail with a descriptive missing-value diagnostic."
+      - "The added assertions are preservation GREEN for valid forms and defect RED then GREEN for empty equals handling; the focused W085 regression suite passes at the exact published candidate."
+      - "Unsupported stdout, Typst, DOCX and ODT boundaries and source-format compatibility remain independently covered."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: TC085-R4-1
+        disposition: remediated
+        reason: "RT085.4 now covers the complete bounded public parser surface and refuses an empty destination."
+        evidence: "28cd948bd5091fb16368a391ca6b09b7ee707853"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "The equals-form coverage was added during delivery review and is recorded without rewriting the earlier scaffold history."
+  - id: delivery-code-c1-r1
+    timestamp: "2026-12-09T16:46:53Z"
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "28cd948bd5091fb16368a391ca6b09b7ee707853"
+      delta: "7c77132b38578bf0d2a7bac6d31443e99a2e9e67..28cd948bd5091fb16368a391ca6b09b7ee707853"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W085 complete-script, attribution, presentation, safe-filename and staged-batch contracts"
+      - "REVIEW.md delivery-code criteria plus current architecture, coding, testing, security, documentation, Git and Go standards"
+    evidence:
+      - "sdlc-validate reports valid schema and delivery-code readiness with five RTs and two ATs GREEN; UT085.1 remains AMBER."
+      - "Focused regressions and tagged real-Typst acceptance tests pass at 28cd948bd5091fb16368a391ca6b09b7ee707853, producing the ordinary PDF and exact Alice, Bob and Dora complete-script copies with body-page raster evidence."
+      - "make test completed successfully at the exact candidate, including internal/app in 517.626 seconds and internal/manuscript in 128.232 seconds; make lint and make vulncheck pass, with no known vulnerabilities reported."
+      - "Review traced cast primaries and aliases, undeclared simple cues, compound and collective selection, Unicode-boundary direction matching, actor-only title projection, canonical running title and whole-block FFF59D rendering."
+      - "The batch planner validates roots, targets, sanitized slugs and collisions before rendering; every variant compiles privately before deterministic publication, and failure acceptance tests preserve sentinel outputs."
+      - "README.md, architecture, configuration, help and vision documentation state the PDF-only interface and complete-script disclosure and pass the OED sanitation check unchanged."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: DC085-1
+        disposition: remediated
+        reason: "Slug folding now uses explicit accent groups and subtitle projection preserves legitimate punctuation."
+        evidence: "2c1539dd1a01fdceea93839f22628f2be3ed804f"
+      - finding_id: DC085-2
+        disposition: remediated
+        reason: "Both public option syntaxes are bounded and empty destinations fail before conversion."
+        evidence: "28cd948bd5091fb16368a391ca6b09b7ee707853"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "Every actor PDF intentionally contains the complete script; this feature is highlighting, not redaction."
+      - "UT085.1 remains AMBER, and this PASS does not authorize merge, installation, deployment, acceptance or closure."

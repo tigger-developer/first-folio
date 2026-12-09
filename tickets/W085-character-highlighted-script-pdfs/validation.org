@@ -6,69 +6,69 @@
 
 * Automated regression
 
-** RED RT085.1 - Semantic actor selection covers individual and compound cues :testdef:
+** GREEN RT085.1 - Semantic actor selection covers individual and compound cues :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-1-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test ./internal/play ./internal/app -run '^TestRT085' -count=1 -v
-:EVIDENCE: Individual, compound, three-person, collective, non-speaking and undeclared-speaker cases reached the actor-planning scaffold and failed with character PDF actor planning is not implemented; the Typst assertion likewise reached the absent actor renderer.
+:EVIDENCE: Individual, word and ampersand compounds, every three-person participant, collectives, non-speaking Dora and undeclared Eve produced complete actor plans and whole-block FFF59D Typst highlighting without collective or compound files.
 :END:
 
-** RED RT085.2 - Direction matching respects names, aliases and boundaries :testdef:
+** GREEN RT085.2 - Direction matching respects names, aliases and boundaries :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-2-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test ./internal/play ./internal/app -run '^TestRT085' -count=1 -v
-:EVIDENCE: Primary, alias, ALL, EVERYONE, SMALL, unnamed and two-name direction cases reached the actor-planning scaffold and failed before whole-block Typst highlighting could pass.
+:EVIDENCE: Primary, alias, ALL, EVERYONE and two-name directions selected the applicable complete blocks; SMALL, unnamed and unrelated directions remained unselected.
 :END:
 
-** RED RT085.3 - Batch planning validates directory and filenames :testdef:
+** GREEN RT085.3 - Batch planning validates directory and filenames :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-3-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test ./internal/app -run '^TestRT085' -count=1 -v
-:EVIDENCE: Missing and existing roots, Unicode slugging, empty and case-folded collisions, unsafe roots and unsafe actor targets reached the output-planning scaffold and failed with character PDF output planning is not implemented.
+:EVIDENCE: Missing and existing roots, deterministic Unicode slugging, empty and case-folded collisions, unsafe roots and unsafe per-actor targets passed the create-after-validation planner checks.
 :END:
 
-** RED RT085.4 - Existing and unsupported conversion forms remain bounded :testdef:
+** GREEN RT085.4 - Existing and unsupported conversion forms remain bounded :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-4-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test ./internal/app -run '^TestRT085' -count=1 -v
-:EVIDENCE: Org, Markdown and Fountain conversions without the option succeeded and stdout, Typst, DOCX and ODT forms were rejected safely; the corrected supported-PDF assertion reached the intentional not-implemented scaffold and failed because no actor directory or copy was produced.
+:EVIDENCE: Org, Markdown and Fountain conversions without the option remained successful; stdout, Typst, DOCX and ODT option forms failed without directories; separated and equals PDF forms published actor copies, while both empty forms failed descriptively.
 :END:
 
-** RED RT085.5 - Actor display metadata remains separate from running metadata :testdef:
+** GREEN RT085.5 - Actor display metadata remains separate from running metadata :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-5-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test ./internal/app -run '^TestRT085' -count=1 -v
-:EVIDENCE: Title plus subtitle, each single value, neither value and both title-page modes reached the actor-rendering scaffold and failed before actor display and running-token separation could pass.
+:EVIDENCE: Every title and subtitle combination plus separate and compact title modes projected ALICE as display title while retaining the original title and distinct character token in running matter.
 :END:
 
 * Automated tests
 
-** RED AT085.1 - Public conversion produces a usable actor-copy set :testdef:
+** GREEN AT085.1 - Public conversion produces a usable actor-copy set :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-085-1-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT085' -count=1 -timeout=20m -v
-:EVIDENCE: The newly built executable accepted the public option and explicit PDF form, then returned --character-pdfs is not implemented before the ordinary plus three actor PDFs, extracted text and raster assertions could pass.
+:EVIDENCE: A newly built executable and real Typst produced the ordinary PDF plus exactly Alice, Bob and Dora complete copies; extracted text proved final content and actor metadata, while body-page rasters proved yellow highlighting only in actor copies.
 :END:
 
-** RED AT085.2 - Unsupported and failed batches preserve existing output :testdef:
+** GREEN AT085.2 - Unsupported and failed batches preserve existing output :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-085-2-result
-:TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: 7c77132b38578bf0d2a7bac6d31443e99a2e9e67
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 28cd948bd5091fb16368a391ca6b09b7ee707853
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT085' -count=1 -timeout=20m -v
-:EVIDENCE: Collision and invalid-render sentinel cases preserved both targets at the scaffold boundary; the occupied-root case remained RED because the scaffold did not yet report the responsible path.
+:EVIDENCE: Slug-collision, invalid-render and occupied-root invocations returned path or rendering diagnostics, preserved ordinary and actor sentinels byte-for-byte, emitted no success output and left no staging files.
 :END:
 
 * User tests

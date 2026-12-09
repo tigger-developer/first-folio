@@ -6,60 +6,60 @@
 
 * Automated regression
 
-** RED RT086.1 - Word boundaries follow the explicit Unicode token rule :testdef:
+** GREEN RT086.1 - Word boundaries follow the explicit Unicode token rule :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-1-result
-:TIMESTAMP: 2026-12-09T15:35:04Z
-:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 34e8bf16205536e59222519bd468377910f501ac
 :COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
-:EVIDENCE: The executable table failed because the placeholder token counter returned zero for alphanumeric ASCII, Unicode, punctuation-attached and combining-mark tokens; punctuation-only and empty controls remained zero.
+:EVIDENCE: Unicode whitespace tokens containing at least one Unicode letter or number counted correctly across ASCII, accented, non-Latin, punctuation-attached and combining-mark cases; punctuation-only controls remained excluded.
 :END:
 
-** RED RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
+** GREEN RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-2-result
-:TIMESTAMP: 2026-12-09T15:35:04Z
-:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 34e8bf16205536e59222519bd468377910f501ac
 :COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
-:EVIDENCE: The semantic fixture expected six visible prose words across top-level prose and a quotation, but the placeholder selector returned zero before examining included or excluded nodes.
+:EVIDENCE: Visible prose and quotation paragraphs counted while title, part, chapter, section, contents, running and copyright furniture remained excluded.
 :END:
 
-** RED RT086.3 - Example formats produce exact and rounded localized output :testdef:
+** GREEN RT086.3 - Example formats produce exact and rounded localized output :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-3-result
-:TIMESTAMP: 2026-12-09T15:35:04Z
-:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 34e8bf16205536e59222519bd468377910f501ac
 :COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
-:EVIDENCE: The first valid grouped exact example reached the placeholder parser and failed with the explicit not-implemented error before formatting.
+:EVIDENCE: Exact grouped and ungrouped, rounded thousands, compact k, localized separators and surrounding labels rendered from the approved example grammar; unsupported examples failed path-specifically.
 :END:
 
-** RED RT086.4 - Auto activation and literal compatibility follow the cascade :testdef:
+** GREEN RT086.4 - Auto activation and literal compatibility follow the cascade :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-4-result
-:TIMESTAMP: 2026-12-09T15:35:04Z
-:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 34e8bf16205536e59222519bd468377910f501ac
 :COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
-:EVIDENCE: Source, local-YAML and CLI combinations reached the placeholder activation boundary and failed before calculation; the executable table now preserves the existing metadata precedence, literal values, unused invalid formats and source serialization.
+:EVIDENCE: Source frontmatter, local YAML and CLI layers activated auto only when effective, preserved literal values and source serialization, and ignored invalid unused formats under the established cascade.
 :END:
 
 * Automated tests
 
-** RED AT086.1 - Rendered formats share one automatic count :testdef:
+** GREEN AT086.1 - Rendered formats share one automatic count :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-086-1-result
-:TIMESTAMP: 2026-12-09T15:35:04Z
-:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 34e8bf16205536e59222519bd468377910f501ac
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run '^TestAT086' -count=1 -timeout=20m -v
-:EVIDENCE: Newly built CLI PDF output for both Markdown and Org displayed the literal value auto rather than the expected 4 words, establishing the missing public behaviour before office variants could pass.
+:EVIDENCE: Newly built CLI conversions from Markdown and Org produced the same automatic count in PDF, DOCX and ODT while excluding document furniture.
 :END:
 
-** RED AT086.2 - Invalid automatic formatting preserves published output :testdef:
+** GREEN AT086.2 - Invalid automatic formatting preserves published output :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-086-2-result
-:TIMESTAMP: 2026-12-09T15:35:04Z
-:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: 34e8bf16205536e59222519bd468377910f501ac
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run '^TestAT086' -count=1 -timeout=20m -v
-:EVIDENCE: A newly built CLI accepted the invalid active format for PDF instead of failing before publication; the test retains sentinel-byte checks for PDF, DOCX and ODT.
+:EVIDENCE: Invalid active formats failed with folio.manuscript.word-count-format diagnostics before publication and preserved PDF, DOCX and ODT sentinel bytes.
 :END:
 
 * User tests

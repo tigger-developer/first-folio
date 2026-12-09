@@ -6,77 +6,80 @@
 
 * Automated regression
 
-** RED RT084.1 - HTML writer preserves the public semantic contract :testdef:
+** GREEN RT084.1 - HTML writer preserves the public semantic contract :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-084-1-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test ./internal/play ./internal/app -run '^TestRT084' -count=1 -v
-:EVIDENCE: British, US, screenplay, repeated-scene, successive-speech, missing-metadata and five render-switch cases reached the HTML placeholder and failed with semantic HTML output not implemented.
+:EVIDENCE: British, US and screenplay fragments parsed structurally with every event hook, repeated scenes, grouped speeches, missing metadata, line breaks, normalized parentheticals and all five render switches.
 :END:
 
-** RED RT084.2 - Inline HTML and note links remain safe and complete :testdef:
+** GREEN RT084.2 - Inline HTML and note links remain safe and complete :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-084-2-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test ./internal/play -run '^TestRT084' -count=1 -v
-:EVIDENCE: Escaping, native inline elements, repeated multi-paragraph references, reciprocal links, unresolved references and recursive-note assertions reached the HTML placeholder and failed before producing a fragment.
+:EVIDENCE: Source-aware Org and Markdown emphasis, highlighting or underline, deletion, inline code and escaping passed alongside repeated multi-paragraph references, reciprocal unique links and contextual unresolved or recursive-note failures.
 :END:
 
-** RED RT084.3 - Private and reviewer material is excluded before emission :testdef:
+** GREEN RT084.3 - Private and reviewer material is excluded before emission :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-084-3-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test ./internal/play -run '^TestRT084' -count=1 -v
-:EVIDENCE: The W040-backed combined Org fixture parsed successfully, then the HTML placeholder failed before the assertions for noexport, letter, both exact reviewer patterns, unreferenced notes, near misses and public continuation.
+:EVIDENCE: W040-backed noexport and letter exclusions, both exact reviewer patterns, unreferenced definitions, a near miss and public continuation all passed without private-token leakage.
 :END:
 
 * Automated tests
 
-** RED AT084.1 - Public CLI produces equivalent file and standard-output fragments :testdef:
+** GREEN AT084.1 - Public CLI produces equivalent file and standard-output fragments :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-1-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
-:EVIDENCE: The newly built CLI recognized the .html target but returned no text emitter for format html before file and stdout equivalence could pass.
+:EVIDENCE: A newly built CLI produced byte-identical, structurally valid file and stdout fragments with diagnostics absent from the success stream.
 :END:
 
-** RED AT084.2 - Canonical examples retain event order across styles :testdef:
+** GREEN AT084.2 - Canonical examples retain event order across styles :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-2-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
-:EVIDENCE: The first canonical British example reached the missing HTML emitter; the executable test retains US, screenplay and isolated switch cases after that first failure is implemented.
+:EVIDENCE: Canonical British, US and screenplay examples plus isolated switch overrides produced valid ordered fragments through the built CLI.
 :END:
 
-** RED AT084.3 - Combined source exposes only publishable script content :testdef:
+** GREEN AT084.3 - Combined source exposes only publishable script content :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-3-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
-:EVIDENCE: The nested-exclusion fixture reached the missing HTML emitter; the executable test also retains examples/about-time.org letter-exclusion and public-continuation assertions.
+:EVIDENCE: The nested fixture and examples/about-time.org retained public continuation while excluding noexport, letter and exact reviewer material.
 :END:
 
-** RED AT084.4 - HTML failure preserves an existing target :testdef:
+** GREEN AT084.4 - HTML failure preserves an existing target :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-4-result
-:TIMESTAMP: 2026-12-09T16:08:04Z
-:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
-:EVIDENCE: The public CLI failed at the missing emitter rather than identifying the unresolved note, so the contextual-error assertion remained RED; sentinel and controlled publication-failure checks are executable.
+:EVIDENCE: Unresolved-note and controlled publication failures returned contextual diagnostics, emitted no success fragment and preserved sentinel targets.
 :END:
 
 * One-off tests
 
-** AMBER OT084.1 - Hugo consumes the fragment without reinterpretation :testdef:
+** GREEN OT084.1 - Hugo consumes the fragment without reinterpretation :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-084-1-result
-:REASON: Local one-off integration check awaits the delivered HTML candidate.
+:TIMESTAMP: 2026-12-09T16:27:10Z
+:REVISION: c2eaf9448e3dbd0dc377e1c231ab58af598e71d4
+:COMMAND: One bounded Hugo 0.168 fixture build after retaining the Org content denial and permitting generated HTML page-resource content.
+:EVIDENCE: The introduction preceded exactly one intact article.folio-script, the ordinary page remained unchanged, and neither source Org nor standalone fragment was published as a resource.
 :END:
 
 * User tests
