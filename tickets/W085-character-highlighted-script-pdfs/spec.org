@@ -23,16 +23,19 @@
 - =--character-pdfs DIRECTORY= creates the directory when absent and writes *one full-script copy per individual character*.
 - Each copy highlights that character's *cue, parenthetical, dialogue and deterministically attributable directions* with the existing pale-yellow PDF highlight.
 - =ALL= and =EVERYONE= speech or directions are highlighted in *every actor copy* but never create collective-character files.
+- Each actor copy displays the *character name as its title* and moves the original script title plus optional subtitle into its subtitle line, while running matter retains the original title unless configured to show the character explicitly.
 
 ** Changes
 
 - The PDF file-target form of =folio convert= gains the optional =--character-pdfs DIRECTORY= batch-output interface.
 - Character filenames retain the target script stem and add a readable character suffix.
+- Script running header and footer formats gain a =[character]= placeholder that is populated only for actor copies.
 
 ** Unchanged
 
 - The requested target receives *no actor-specific highlighting*; existing source-authored highlighting remains, and conversions without the option plus every non-PDF output remain unchanged.
 - An unnamed direction is *not inferred* to apply to every character.
+- The existing =[title]= running-matter placeholder continues to mean the original script title in every output.
 
 ** Edge cases
 :PROPERTIES:
@@ -42,6 +45,7 @@
 - Compound cues such as =ALICE and BOB=, =ALICE & BOB= and =ALICE, BOB and NIGEL= highlight the speech in every named individual copy and create no combined-character copy; an optional trailing parenthetical does not change membership.
 - Names and aliases use case-insensitive Unicode word boundaries, so substrings such as =AL= in =SMALL= do not match.
 - Output-name collisions, invalid directories and unsupported output forms fail before actor-copy publication.
+- Missing title or subtitle metadata is combined without producing an empty separator, and actor title projection does not force a disabled title page or compact title block to render.
 
 ** Decisions
 
@@ -75,6 +79,7 @@ One command produces the normal complete script PDF and a deterministic set of c
 - PDF file output through the existing Typst script renderer.
 - Individual, compound and collective dialogue cues; cue-attached parentheticals; named and collective standalone stage directions.
 - Cast-table primary names and aliases, including when the cast table is not rendered.
+- Actor-specific title-page or compact-page-one metadata and a running-matter =[character]= placeholder.
 - Directory creation, safe filenames, target preflight, failure reporting and product documentation.
 
 *** Out of scope
@@ -86,8 +91,9 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 *** Unchanged
 
-- Existing configuration cascade, render switches, title matter, pagination rules, fonts, notes, cover processing and ordinary PDF publication remain authoritative for every generated copy.
+- Existing configuration cascade, render switches, title-page enablement, pagination rules, fonts, notes, cover processing and ordinary PDF publication remain authoritative for every generated copy.
 - Source-authored Org underline highlighting retains its current meaning and colour.
+- Running =[title]= and =[author]= values remain document metadata rather than actor-copy display metadata.
 
 ** Authority and starting point
 
@@ -113,6 +119,8 @@ One command produces the normal complete script PDF and a deterministic set of c
 - A compound cue names each participating individual. Commas, the word =and= and =&= are supported separators, so =ALICE and BOB=, =ALICE & BOB= and =ALICE, BOB and NIGEL= highlight the cue, optional parenthetical and dialogue in every named copy without creating a combined-character copy.
 - Every cast-table primary character receives a copy, including a non-speaking character who appears only in named directions. An individual cue absent from the cast table also establishes a character copy.
 - Relative output-directory paths are resolved by the command's existing working-directory convention, not relative to the source file.
+- Actor title projection uses the primary character name. The actor subtitle is =ORIGINAL TITLE: ORIGINAL SUBTITLE= when both exist, whichever single value exists when only one is present, and absent when neither exists.
+- =[character]= resolves to the primary character name in an actor copy and to an empty string in the ordinary target and every non-actor script render.
 
 ** Unresolved blockers
 
@@ -171,6 +179,14 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Criterion :: Conversion without =--character-pdfs= is unchanged, and using the option with standard output, standalone Typst or a non-PDF target fails clearly without creating an actor-copy directory.
 - Proven by :: [[#rt-085-4][RT085.4 - Existing and unsupported conversion forms remain bounded]] and [[#at-085-2][AT085.2 - Unsupported and failed batches preserve existing output]].
 
+** AC085.7 - Identify the actor without replacing the running script title :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-085-7
+:END:
+
+- Criterion :: Each actor copy displays the *primary character name as title* and the original title plus optional subtitle as its subtitle, while =[title]= still renders the original script title and =[character]= renders the primary character name only where that running-matter token is configured.
+- Proven by :: [[#rt-085-5][RT085.5 - Actor display metadata remains separate from running metadata]], [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]] and [[#ut-085-1][UT085.1 - Actor copies are usable for rehearsal]].
+
 * Test Definitions
 :PROPERTIES:
 :CUSTOM_ID: test-definitions
@@ -224,6 +240,18 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Expected :: Existing commands retain their current output; the option is accepted only with an explicit PDF file target, and every rejected form returns a descriptive non-zero error without creating its requested directory.
 - Retention :: Persistent regression suite under the supported Go test command.
 
+** RT085.5 - Actor display metadata remains separate from running metadata :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-5
+:END:
+
+- Covers :: [[#ac-085-7][AC085.7 - Identify the actor without replacing the running script title]]
+- Boundary :: Persistent Go regression at script template-data and Typst rendering boundaries.
+- Setup :: Table-driven documents cover original title plus subtitle, title only, subtitle only and neither value; header and footer formats contain =[title] | [character]=; separate cases enable a title page and the existing compact first-page title block.
+- Action :: Render ordinary and Alice actor variants for each case.
+- Expected :: The actor display title is =ALICE=; its subtitle is respectively =Original: Subtitle=, =Original=, =Subtitle= or absent; ordinary display metadata remains unchanged; =[title]= renders =Original= rather than =ALICE=; =[character]= renders =ALICE= only in the actor variant and empty in the ordinary variant; disabled title presentation remains absent.
+- Retention :: Persistent regression suite under the supported Go test command.
+
 ** AT085.1 - Public conversion produces a usable actor-copy set :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-085-1
@@ -231,9 +259,9 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 - Covers :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]], [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]], [[#ac-085-4][AC085.4 - Apply collective material to every actor without collective files]] and [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]]
 - Boundary :: Newly built =folio= executable, real Typst compiler, published PDFs, =pdftotext= and existing PDF raster inspection.
-- Setup :: A temporary representative Org script contains two speaking cast characters with aliases, one declared non-speaking character, individual and compound cues, =ALL= and =EVERYONE= cues, named, collective and unnamed directions, and text on the final page.
+- Setup :: A temporary representative Org script contains an original title and subtitle, two speaking cast characters with aliases, one declared non-speaking character, individual and compound cues, =ALL= and =EVERYONE= cues, named, collective and unnamed directions, configured =[title]= and =[character]= running matter, and text on the final page.
 - Action :: Run =folio convert play.org play.pdf --character-pdfs character-pdfs= once and inspect the target plus directory contents, extracted text and yellow raster regions.
-- Expected :: The target and exactly three character-suffixed copies exist; all four contain the complete script through the final marker; the non-speaking character's copy highlights its named direction; only actor copies contain the specified yellow regions; collective and compound content is highlighted in the applicable copies; no =ALL=, =EVERYONE= or combined-character file exists.
+- Expected :: The target and exactly three character-suffixed copies exist; all four contain the complete script through the final marker; each actor copy shows its primary name as title and =Original Title: Original Subtitle= beneath it; later running matter shows the original title plus that copy's character; the ordinary target retains its original title metadata and an empty character token; the non-speaking character's copy highlights its named direction; only actor copies contain the specified yellow regions; collective and compound content is highlighted in the applicable copies; no =ALL=, =EVERYONE= or combined-character file exists.
 - Retention :: Ticket-specific automated evidence; not part of the persistent regression suite.
 
 ** AT085.2 - Unsupported and failed batches preserve existing output :testdef:
@@ -253,10 +281,10 @@ One command produces the normal complete script PDF and a deterministic set of c
 :CUSTOM_ID: ut-085-1
 :END:
 
-- Covers :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]], [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]] and [[#ac-085-3][AC085.3 - Highlight attributable standalone directions only]]
+- Covers :: [[#ac-085-1][AC085.1 - Produce complete actor copies with the ordinary PDF]], [[#ac-085-2][AC085.2 - Highlight individual and compound speech deterministically]], [[#ac-085-3][AC085.3 - Highlight attributable standalone directions only]] and [[#ac-085-7][AC085.7 - Identify the actor without replacing the running script title]]
 - Validation method :: User validation with a representative full play script.
-- Procedure :: Open the ordinary PDF and at least two generated actor PDFs in a PDF reader; inspect an individual speech, a compound speech, collective speech, a named direction, an unnamed direction and the final page.
-- Expected :: Each actor PDF is a readable complete script; the pale-yellow highlighting makes that actor's attributable material easy to scan without obscuring text; other speech and unnamed directions remain ordinary; the common target has no actor-specific highlighting.
+- Procedure :: Open the ordinary PDF and at least two generated actor PDFs in a PDF reader; inspect the title presentation, a later configured header or footer, an individual speech, a compound speech, collective speech, a named direction, an unnamed direction and the final page.
+- Expected :: Each actor PDF is a readable complete script; its title presentation names the actor and retains the original script title plus subtitle beneath it; later running matter retains the original script title and shows the character only where =[character]= is configured; the pale-yellow highlighting makes that actor's attributable material easy to scan without obscuring text; other speech and unnamed directions remain ordinary; the common target has no actor-specific presentation.
 - Record :: Write the dated result to =validation.org=.
 
 ** Test classification rationale
@@ -298,6 +326,12 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Required behaviour :: Regular files may be replaced under the existing convert convention, but all variants are rendered to private staging files before any target replacement; a render failure therefore preserves every previous published file.
 - Covered by :: [[#ac-085-5][AC085.5 - Publish predictable, unambiguous filenames]] and [[#at-085-2][AT085.2 - Unsupported and failed batches preserve existing output]].
 
+** Partial or absent title metadata
+
+- Condition :: The source has only a title, only a subtitle, neither value, or title presentation is disabled by existing configuration.
+- Required behaviour :: The actor name remains the actor display title; the available original title metadata forms one subtitle without a leading or trailing colon; no subtitle is emitted when both are absent; disabled title presentation remains disabled. Running =[title]= and =[character]= retain their separate contracts.
+- Covered by :: [[#ac-085-7][AC085.7 - Identify the actor without replacing the running script title]] and [[#rt-085-5][RT085.5 - Actor display metadata remains separate from running metadata]].
+
 * Solution Design
 :PROPERTIES:
 :CUSTOM_ID: solution-design
@@ -316,12 +350,14 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Extend =convertOptions= with an optional character-copy directory parsed only from =--character-pdfs=; do not pass it into the generic YAML CLI map.
 - Add a small =internal/play= actor-index operation that derives primary identities, aliases and per-cue participants from the parsed event stream without mutating source text.
 - Add actor-highlight metadata to script rendering as a render-time selection. Extend the internal Typst =dialogue= and =stage-direction= calls with a boolean highlight argument while leaving the canonical =play.Document= unchanged and reusable for the ordinary target and every actor variant.
+- Add actor presentation metadata beside the render selection rather than mutating =play.Document.Metadata=, so the template can distinguish display title, original running title and optional running character.
 - Add a batch planner in =internal/app= that validates the PDF-only interface, derives every destination, detects collisions and coordinates staging and publication.
 
 *** Reuse, shared behaviour and variation
 
 - Shared operation :: Parse and configure the script once, prepare the cover once where safe, and render every variant through the existing script template and inline renderer.
 - Variation :: One optional actor identity controls whether each speech or direction block receives the existing PDF highlight wrapper; a nil identity produces the ordinary target.
+- Presentation variation :: The same optional actor identity projects title-page fields and supplies =[character]= while =[title]= continues to read the canonical document title.
 
 *** Boundaries and dependencies
 
@@ -346,6 +382,8 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Direction unit :: A standalone =EventStageDirection= selects an actor when its text contains that identity's primary name or alias as a complete Unicode token. A complete =ALL= or =EVERYONE= token selects every actor. Once selected, the *whole direction* is highlighted.
 - Layout preservation :: Highlight wrappers enclose rendered text content, not the outer full-width =block=, =grid=, =pad= or =align= containers. This retains the existing spacing, line wrapping and pagination mechanics and avoids painting unused line or page width.
 - Filename slug :: Lowercase the primary display name; retain Unicode letters and numbers; collapse every other run to one hyphen; trim hyphens. Reject an empty result and detect exact plus Unicode case-folded path collisions before creating the directory.
+- Actor display projection :: Preserve canonical title and subtitle metadata. For an actor render, set template display title to the primary character name and compose the display subtitle from the original title and subtitle with exactly one colon plus space only when both values exist. Apply this projection to the configured separate title page or compact first-page title block; do not change whether either block renders.
+- Running tokens :: Extend =scriptRunningFormat= with =[character]= supplied from actor render context. Keep =[title]= bound to canonical =doc.Metadata["title"]=, so adding actor title presentation cannot alter existing running headers or footers.
 
 *** Interfaces and configuration
 
@@ -358,6 +396,7 @@ One command produces the normal complete script PDF and a deterministic set of c
 - The canonical parsed document and configuration are read-only inputs to actor indexing and rendering.
 - Actor plans contain display primary name, filename slug, aliases and event-selection data only for the duration of one command.
 - Published outputs contain no additional metadata about cast aliases or matching decisions.
+- Canonical document metadata is never rewritten per actor; display and running substitutions exist only in the render plan and template data.
 
 *** Failure behaviour
 
@@ -388,6 +427,12 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Decision :: Apply the shared colour to whole cue, parenthetical, dialogue and selected-direction blocks while retaining inline markup inside them.
 - Rationale :: Source mutation could corrupt inline semantics or affect later variants; PDF post-processing would discard the semantic event boundary.
 - Verification :: [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]] and [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]].
+
+*** Separate actor display identity from the script's running title
+
+- Decision :: Actor copies project the primary character name into title presentation, but canonical title metadata continues to supply =[title]=; =[character]= is the only explicit running-matter actor token.
+- Rationale :: Replacing document metadata would accidentally turn every existing title-based header into an actor header and remove the script's identity from running pages.
+- Verification :: [[#rt-085-5][RT085.5 - Actor display metadata remains separate from running metadata]], [[#at-085-1][AT085.1 - Public conversion produces a usable actor-copy set]] and [[#ut-085-1][UT085.1 - Actor copies are usable for rehearsal]].
 
 *** Stage the entire batch before publication
 
@@ -424,10 +469,10 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 - Required reading :: [[file:../../internal/play/model.go][=internal/play/model.go=]], [[file:../../internal/play/character_names.go][=internal/play/character_names.go=]], [[file:../../internal/app/convert.go][=internal/app/convert.go=]], [[file:../../internal/app/script_render.go][=internal/app/script_render.go=]], [[file:../../internal/office/publication.go][=internal/office/publication.go=]], [[file:../../internal/typst/escape.go][=internal/typst/escape.go=]] and the D082 PDF highlight tests.
 - Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=.
-- First implementation step :: Write [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]], [[#rt-085-2][RT085.2 - Direction matching respects names, aliases and boundaries]], [[#rt-085-3][RT085.3 - Batch planning validates directory and filenames]] and [[#rt-085-4][RT085.4 - Existing and unsupported conversion forms remain bounded]], observe meaningful behavioural RED, then obtain the required test-code self-review before implementation.
+- First implementation step :: Write [[#rt-085-1][RT085.1 - Semantic actor selection covers individual and compound cues]], [[#rt-085-2][RT085.2 - Direction matching respects names, aliases and boundaries]], [[#rt-085-3][RT085.3 - Batch planning validates directory and filenames]], [[#rt-085-4][RT085.4 - Existing and unsupported conversion forms remain bounded]] and [[#rt-085-5][RT085.5 - Actor display metadata remains separate from running metadata]], observe meaningful behavioural RED, then obtain the required test-code self-review before implementation.
 - Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
 - Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
-- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md= and =docs/folio-convert-help.md= with the invocation, complete-script disclosure, filename contract, matching rules, collective and compound behaviour, PDF-only boundary and expected linear rendering cost.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/config.md= and =docs/folio-convert-help.md= with the invocation, complete-script disclosure, filename contract, actor title projection, =[character]= running token, matching rules, collective and compound behaviour, PDF-only boundary and expected linear rendering cost.
 
 * Hands-off mode decision log
 :PROPERTIES:

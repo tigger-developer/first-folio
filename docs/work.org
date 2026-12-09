@@ -86,8 +86,8 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-07
 :END:
 - Specification :: [[file:../tickets/W085-character-highlighted-script-pdfs/spec.org][W085 - Generate character-highlighted script PDFs]].
-- Scope :: Add =--character-pdfs DIRECTORY= to play-script PDF conversion, producing the ordinary complete PDF plus one complete pale-yellow-highlighted copy per individual character. Deterministic individual, compound, alias, =ALL= and =EVERYONE= attribution is included; unnamed directions are never inferred as universal.
-- Audit :: [[file:../tickets/W085-character-highlighted-script-pdfs/audits.yaml][Canonical self-audit record]]. Definition review passed after the actor-set and compound-cue test coverage was tightened; operator sign-off remains pending.
+- Scope :: Add =--character-pdfs DIRECTORY= to play-script PDF conversion, producing the ordinary complete PDF plus one complete pale-yellow-highlighted copy per individual character. Deterministic individual, compound, alias, =ALL= and =EVERYONE= attribution is included; unnamed directions are never inferred as universal. Actor copies identify the character in title presentation while preserving the original script title in running matter, with optional =[character]= header or footer placement.
+- Audit :: [[file:../tickets/W085-character-highlighted-script-pdfs/audits.yaml][Canonical self-audit record]]. The earlier definition review passed after actor-set and compound-cue coverage was tightened. The 2026-12-09 actor-title and running-token amendment awaits current reassessment; operator sign-off remains pending.
 
 ** BLOCKED W084 - Export semantically rich script HTML :feature:
 :PROPERTIES:
