@@ -47,6 +47,58 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "No W086 tests or implementation exist or were executed at the definition gate."
+  - id: definition-c1-r3
+    timestamp: "2026-12-09T14:23:35Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "4f18518b2e999c26728d6c88552b9376fc6e26b4"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator-authorized automatic manuscript word-count outcome and confirmed Unicode-whitespace plus alphanumeric-presence word definition through 2026-12-09"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md, docs/config.md and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "Six acceptance criteria define a shared prose count, the explicit Unicode-whitespace token rule, complete non-prose exclusions, example-driven exact and thousand-rounded display, safe invalid-format failure and literal cascade compatibility."
+      - "RT086.1 directly proves that a token counts once only when it contains a Unicode letter or number and that whitespace-delimited em dashes, three hyphens, two hyphens, ellipses and other symbol-only fields count zero."
+      - "RT086.2 exercises equivalent Markdown and Org semantic trees, including adjacent inline wrappers plus Space, SoftBreak and LineBreak nodes, top-level prose, block quotations and every excluded container."
+      - "RT086.3 covers exact grouped and ungrouped output, comma and period grouping, nearest-thousand full integers, lowercase k output, prefix and suffix preservation, half-up boundaries and malformed examples."
+      - "RT086.4 proves that only the final case-insensitive auto value activates calculation, that higher-precedence literal values remain unchanged and that an unused invalid format is ignored."
+      - "AT086.1 exercises the newly built CLI with real PDF, DOCX and ODT outputs from both source formats; AT086.2 verifies pre-publication failure preservation; UT086.1 is a meaningful reader-level credibility and presentation check."
+      - "The solution reuses the bounded native source model, counts only top-level prose and quotation paragraphs, reconstructs visible inline text deterministically, skips notes, images and link destinations, and adds no dependency or subprocess."
+      - "The supported format grammar is limited to the authorized comma, period, ungrouped and lowercase k examples; rounding mode is selected deterministically from the example and arbitrary locale behaviour remains excluded."
+      - "PDF, DOCX and ODT consume one resolved in-memory display value while source metadata, literal word-count values, title-page styling and inclusion controls remain unchanged."
+      - "The specification was processed with sanitize without proposed changes; Git diff checks were clean; tagged AC and test headings, traceability, edge cases, documentation handoff and security impact are present; no annotation record, authoring placeholder or unresolved blocker remains."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: F1
+        disposition: resolved
+        reason: "Inline collection now preserves visible text, explicit whitespace nodes and wrapper order while skipping Note, Image and link destinations; RT086.2 verifies that semantic boundary."
+        evidence: "spec.org at 4f18518b2e999c26728d6c88552b9376fc6e26b4"
+      - finding_id: F2
+        disposition: resolved
+        reason: "The grammar now permits grouped examples only with comma or period, plus ungrouped and lowercase k forms."
+        evidence: "spec.org at 4f18518b2e999c26728d6c88552b9376fc6e26b4"
+      - finding_id: F3
+        disposition: resolved
+        reason: "AST reconstruction verification moved from the string tokenizer to RT086.2 at the source.Prose semantic boundary."
+        evidence: "spec.org at 4f18518b2e999c26728d6c88552b9376fc6e26b4"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W086 tests or implementation exist or were executed at the definition gate."
+      - "Actual count credibility and title-page presentation remain for UT086.1 during delivery."
   - id: definition-c1-r2
     timestamp: "2026-12-09T14:22:43Z"
     profile: SDLC
