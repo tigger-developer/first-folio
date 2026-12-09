@@ -17,6 +17,9 @@ folio convert play.org play.md
 # Convert to PDF (requires Typst)
 folio convert play.org play.pdf
 
+# Also create one complete highlighted PDF per character
+folio convert play.org play.pdf --character-pdfs actor-copies
+
 # Export an editable script (no external writer required)
 folio convert play.org play.docx
 
@@ -60,6 +63,15 @@ remain footnotes. The comment highlights the complete source sentence or line
 preceding its footnote reference. Pass `--preserve-footnotes` to `convert`, `manuscript` or
 `letter` to retain every DOCX note. PDF behaviour is unchanged and ODT always
 retains native footnotes.
+
+For auditions and rehearsals, `--character-pdfs DIRECTORY` is available only
+with an explicit PDF file target. It creates the ordinary PDF plus one complete
+script per individual character, named `TARGET-STEM-CHARACTER-SLUG.pdf`.
+Matching cues, parentheticals, dialogue and deterministically named directions
+use the existing pale-yellow highlight. Compound cues select every named actor;
+`ALL` and `EVERYONE` select every actor without creating collective files.
+These are complete scripts, not redacted sides. Rendering time grows linearly
+with the cast size.
 
 ## Installation
 
@@ -180,7 +192,7 @@ Inline code and supported code blocks use shared `folio.mono.font` typography in
 
 See [docs/config.md](docs/config.md) for the configuration reference and [examples/script.yaml.example](examples/script.yaml.example) for an annotated example.
 
-Running headers and footers for scripts and manuscripts use `folio.page-header` and `folio.page-footer`, including configurable typography, format strings, edge distance and body clearance. Letters do not inherit running matter. Former manuscript-local header/footer blocks remain supported with deprecation warnings in manuscript mode; see [shared running matter](docs/config.md#shared-running-matter-foliopage-header-and-foliopage-footer).
+Running headers and footers for scripts and manuscripts use `folio.page-header` and `folio.page-footer`, including configurable typography, format strings, edge distance and body clearance. In actor copies, `[character]` expands to the primary character name while `[title]` remains the script title; ordinary output expands `[character]` to empty text. Letters do not inherit running matter. Former manuscript-local header/footer blocks remain supported with deprecation warnings in manuscript mode; see [shared running matter](docs/config.md#shared-running-matter-foliopage-header-and-foliopage-footer).
 
 For page-limited script submissions, set `folio.title-page.enabled: false` to place the title-page items above the script on its first content page instead of using a separate title page. `folio.title-page.skip-header` and `skip-footer` default to `true`, hiding running matter on that first page while retaining it on later pages. Set either to `false` to allow its enabled shared role on page 1. Manuscript title-page settings remain independent. See [compact script titles and first-page running matter](docs/config.md#compact-script-title-block).
 

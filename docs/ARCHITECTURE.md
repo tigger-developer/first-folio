@@ -93,6 +93,17 @@ The loader deep-merges ordinary keys and partial font blocks, validates every ef
 
 Running matter is configured at `folio.page-header` and `folio.page-footer` for scripts and manuscripts. Deprecated manuscript-local blocks are normalized within each configuration layer, before merging, so same-layer manuscript overrides do not bypass higher-layer shared settings. Manuscript command diagnostics report their use on stderr. Letter rendering ignores running-matter settings because letters are supplementary correspondence, not manuscript pages.
 
+The PDF-only character-copy route indexes cast primaries and aliases before
+visibility filtering, then assigns visible cue, dialogue and direction event
+indexes to individual actor plans. Compound cues are split only at commas,
+`and` and ampersands; `ALL` and `EVERYONE` are universal selectors rather than
+identities. Each variant renders the complete filtered event stream, applying
+the shared PDF highlight around selected semantic blocks. Actor title
+projection does not mutate canonical metadata: `[title]` remains the script
+title and `[character]` is supplied separately to running matter. Every PDF is
+compiled privately before ordered publication of the ordinary target and actor
+files. Output roots, slugs, collisions and target types are preflighted first.
+
 Monospace typography is configured once at `folio.mono.font` for script, letter and manuscript inline code and supported code blocks. The deprecated `folio.manuscript.mono.font` path is normalized into that shared role within each layer, with explicit top-level properties winning overlaps. Public commands report legacy use on stderr. The effective role then follows the ordinary PDF YAML cascade and is projected into Typst, DOCX and ODT renderers.
 
 For manuscript mode, the shared loader records each external YAML file successfully loaded as a layer. The existing warning channel passes one resolved-path diagnostic per file, in cascade order, to both Typst/PDF and office command routes for stderr emission. Built-in presets, source frontmatter, CLI values, and other command modes do not produce load diagnostics. Warning collection does not change the merged configuration.

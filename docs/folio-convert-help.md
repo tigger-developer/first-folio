@@ -11,6 +11,7 @@ Options:
   --style STYLE            Layout style: british (default), us, or screenplay
   --force                  Force binary output to terminal
   --preserve-footnotes     Keep attributed notes as DOCX footnotes
+  --character-pdfs DIR     Add one complete highlighted PDF per character
 
 Layout options for PDF/Typst, DOCX and ODT output:
   --font FONT              Body font family
@@ -41,8 +42,19 @@ Fountain input has no structured cast lookup.
 
 Running headers and footers: folio.page-header and folio.page-footer in script.yaml.
 Each supports enabled, font, format, alignment, distance-from-edge and
-content-padding-after. Shared placeholders: [title], [author], [page], [total-pages].
+content-padding-after. Shared placeholders: [title], [author], [page],
+[total-pages] and [character]. The character value is present only in actor copies.
 Script title pages retain their separate layout; running matter is skipped by default.
+
+Character PDFs require an explicit .pdf target. The named directory is created
+when absent and receives TARGET-STEM-CHARACTER-SLUG.pdf for every individual
+cast primary or undeclared speaking cue. Every file contains the complete
+script. Matching individual or compound speech and named directions are
+highlighted pale yellow; ALL and EVERYONE material is highlighted in every copy
+without creating collective files. Actor copies show the primary character as
+the display title and move the original title and subtitle beneath it. Rendering
+cost grows linearly with the number of characters. This option is unavailable
+for stdout, Typst, DOCX, ODT and text output.
 
 Page-limited submissions: set folio.title-page.enabled: false to put title,
 subtitle, author, date and version at the top of the first content page instead
