@@ -50,3 +50,20 @@ Hugo theme owns presentation and the enclosing document. The ordinary
 `render.character-table` and `render.transitions` switches apply before HTML
 emission. Org `:noexport:` and `:letter:` subtrees use the same parser exclusion
 boundary as every other `folio convert` output.
+
+Current Hugo releases deny HTML page-resource content by default. A site that
+reads the generated fragment through `.Page.Resources` must opt into that media
+type explicitly in its own security policy:
+
+```yaml
+security:
+  allowContent:
+    - "! ^text/org$"
+```
+
+This retains the default Org-content denial while removing Hugo's separate HTML
+denial; a positive `text/html` entry alone would replace the permissive default
+and unexpectedly block ordinary Markdown. The exception does not authorize
+executable content. Render the resource through `safeHTML` only after First
+Folio has generated it, because the fragment contract excludes scripts, styles
+and raw unescaped source text.
