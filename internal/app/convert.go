@@ -174,6 +174,9 @@ func parseConvertOptions(args []string) (convertOptions, error) {
 			}
 			i++
 			opts.characterPDFs = args[i]
+			if opts.characterPDFs == "" {
+				return opts, fmt.Errorf("missing value for --character-pdfs")
+			}
 		case "--direction-italic":
 			opts.cli["direction-italic"] = true
 		case "--no-direction-italic":
@@ -191,6 +194,11 @@ func parseConvertOptions(args []string) (convertOptions, error) {
 				i += consumed
 				if key == "to" {
 					opts.to = value
+				} else if key == "character-pdfs" {
+					if value == "" {
+						return opts, fmt.Errorf("missing value for --character-pdfs")
+					}
+					opts.characterPDFs = value
 				} else {
 					opts.cli[key] = value
 				}

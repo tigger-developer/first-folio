@@ -202,6 +202,26 @@ func TestRT085_4UnsupportedFormsRemainBounded(t *testing.T) {
 	if entries, err := os.ReadDir(filepath.Join(dir, "supported")); err != nil || len(entries) != 1 {
 		t.Errorf("supported PDF form actor files=%v error=%v", entries, err)
 	}
+	stdout.Reset()
+	stderr.Reset()
+	equalsDir := filepath.Join(dir, "supported-equals")
+	status = Run([]string{"convert", source, filepath.Join(dir, "supported-equals.pdf"), "--character-pdfs=" + equalsDir}, strings.NewReader(""), &stdout, &stderr)
+	if status != 0 {
+		t.Errorf("supported equals PDF form rejected: status=%d stderr=%q", status, stderr.String())
+	}
+	if entries, err := os.ReadDir(equalsDir); err != nil || len(entries) != 1 {
+		t.Errorf("supported equals PDF form actor files=%v error=%v", entries, err)
+	}
+	for _, args := range [][]string{
+		{"convert", source, filepath.Join(dir, "empty-separated.pdf"), "--character-pdfs", ""},
+		{"convert", source, filepath.Join(dir, "empty-equals.pdf"), "--character-pdfs="},
+	} {
+		stdout.Reset()
+		stderr.Reset()
+		if status = Run(args, strings.NewReader(""), &stdout, &stderr); status == 0 || !strings.Contains(stderr.String(), "missing value for --character-pdfs") {
+			t.Errorf("empty character PDF directory args=%v status=%d stderr=%q", args, status, stderr.String())
+		}
+	}
 }
 
 func TestRT085_5ActorDisplayAndRunningMetadata(t *testing.T) {
