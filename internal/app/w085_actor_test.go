@@ -112,6 +112,25 @@ func TestRT085_3BatchPlanningValidatesDirectoryAndFilenames(t *testing.T) {
 			}
 		})
 	}
+	for _, kind := range []string{"directory", "symlink"} {
+		t.Run("actor target "+kind, func(t *testing.T) {
+			root := t.TempDir()
+			target := filepath.Join(root, "play.pdf")
+			actorPath := filepath.Join(root, "play-bob.pdf")
+			var err error
+			if kind == "directory" {
+				err = os.Mkdir(actorPath, 0o755)
+			} else {
+				err = os.Symlink(target, actorPath)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = planActorOutputs(root, target, []play.ActorPlan{{Primary: "BOB"}}, false); err == nil || !strings.Contains(err.Error(), actorPath) {
+				t.Fatalf("unsafe actor target error=%v", err)
+			}
+		})
+	}
 }
 
 func TestRT085_4UnsupportedFormsRemainBounded(t *testing.T) {

@@ -12,8 +12,6 @@ import (
 	"sort"
 	"strings"
 	"testing"
-
-	"github.com/tigger-developer/first-folio/internal/play"
 )
 
 func TestAT085_1PublicConversionProducesActorCopySet(t *testing.T) {
@@ -125,10 +123,18 @@ func TestAT085_2FailedBatchesPreserveExistingOutput(t *testing.T) {
 			}
 		})
 	}
-	invalidRoot := filepath.Join(t.TempDir(), "not-directory")
+	dir := t.TempDir()
+	source := filepath.Join(dir, "play.org")
+	target := filepath.Join(dir, "play.pdf")
+	invalidRoot := filepath.Join(dir, "not-directory")
+	writeAppFile(t, source, "* ACT\n** Scene\n**** ALICE\nLine.\n")
+	writeAppFile(t, target, "TARGET-SENTINEL")
 	writeAppFile(t, invalidRoot, "occupied")
-	if _, err := planActorOutputs(invalidRoot, "play.pdf", []play.ActorPlan{{Primary: "ALICE"}}, true); err == nil || !strings.Contains(err.Error(), invalidRoot) {
-		t.Fatalf("invalid root error=%v", err)
+	cmd := exec.Command(binary, "convert", source, target, "--character-pdfs", invalidRoot)
+	cmd.Env = officeEnv(t, dir, nil)
+	raw, err := cmd.CombinedOutput()
+	if err == nil || !strings.Contains(string(raw), invalidRoot) || readAppFile(t, target) != "TARGET-SENTINEL" || readAppFile(t, invalidRoot) != "occupied" {
+		t.Fatalf("invalid root err=%v output=%q", err, raw)
 	}
 }
 
