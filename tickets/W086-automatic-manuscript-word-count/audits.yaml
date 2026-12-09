@@ -250,3 +250,39 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "UT086.1 remains AMBER, and this PASS does not authorize merge, installation, deployment, acceptance or closure."
+  - id: delivery-code-c1-r2
+    timestamp: "2026-12-09T18:43:30Z"
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "ab1f3e3faa03eeeec6c29ea462a5ccb05d2df42a"
+      delta: "34e8bf16205536e59222519bd468377910f501ac..ab1f3e3faa03eeeec6c29ea462a5ccb05d2df42a"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator finding that the British base must visibly document automatic word-count activation and formatting defaults"
+      - "DOCUMENTATION.md and the approved W086 public configuration contract"
+    evidence:
+      - "The British base now shows both literal wordcount metadata and the reserved auto value beside the shared metadata examples."
+      - "The active folio.manuscript.wordcount-format default remains 105,001 words and now explains exact comma grouping, rounded grouped and ungrouped thousands, compact k and period-grouped localised output in place."
+      - "The embedded British preset parses as YAML, focused W086 and normative British-preset regressions pass, and Git whitespace checks are clean at ab1f3e3faa03eeeec6c29ea462a5ccb05d2df42a."
+      - "The amendment changes comments only; production code, runtime defaults and the previously recorded full regression and rendered acceptance evidence are unchanged."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: DC086-DOC-1
+        disposition: remediated
+        reason: "The preset inventory now makes the activation value, configuration path, default and supported example shapes visible where operators configure them."
+        evidence: "ab1f3e3faa03eeeec6c29ea462a5ccb05d2df42a"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "Sanitize cannot be applied mechanically to the preset because valid configuration values such as center are semantic tokens; prose added by this amendment was reviewed directly for OED spelling."
+      - "UT086.1 remains AMBER. Merge is separately authorized by the operator on 2026-12-09."
