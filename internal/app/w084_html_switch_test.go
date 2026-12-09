@@ -21,7 +21,7 @@ func TestRT084HTMLRetainsRenderSwitches(t *testing.T) {
 		{"stage directions", "stage-directions", []string{"STAGE-DIRECTION-TOKEN"}, "DIALOGUE-TOKEN"},
 		{"frontmatter", "frontmatter", []string{"INTRO-HEADER-TOKEN", "INTRO-TEXT-TOKEN", "SCENE-INTRO-TOKEN"}, "DIALOGUE-TOKEN"},
 		{"footnotes", "footnotes", []string{"PUBLIC-NOTE-TOKEN", "fn:public"}, "DIALOGUE-TOKEN"},
-		{"character table", "character-table", []string{"CAST-HEADING-TOKEN", "CAST-DESCRIPTION-TOKEN"}, "ALICE enters"},
+		{"character table", "character-table", []string{"CAST-HEADING-TOKEN", "CAST-DESCRIPTION-TOKEN"}, "AL enters"},
 		{"transitions", "transitions", []string{"TRANSITION-TOKEN"}, "DIALOGUE-TOKEN"},
 	}
 	for _, tc := range cases {

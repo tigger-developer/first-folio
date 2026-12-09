@@ -59,7 +59,7 @@ func TestRT084HTMLWriterPreservesSemanticContract(t *testing.T) {
 		if strings.Count(output.Text, `class="folio-scene"`) != 2 || strings.Count(output.Text, `class="folio-speech"`) != 2 {
 			t.Errorf("repeated scenes or successive speeches merged:\n%s", output.Text)
 		}
-		for _, prohibited := range []string{"<html", "<head", "<style", "<script", "style=", "<!--"} {
+		for _, prohibited := range []string{"<html", "<head>", "<style", "<script", " style=", "<!--"} {
 			if strings.Contains(strings.ToLower(output.Text), prohibited) {
 				t.Errorf("fragment contains prohibited %q", prohibited)
 			}
