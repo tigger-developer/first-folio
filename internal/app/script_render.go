@@ -325,7 +325,14 @@ func newScriptTemplateDataWithCoverActor(doc play.Document, cfg config.Config, f
 	if actor.Primary != "" {
 		originalTitle, originalSubtitle := doc.Metadata["title"], doc.Metadata["subtitle"]
 		data.Title = escapeTypstContent(actor.Primary)
-		data.Subtitle = escapeTypstContent(strings.Trim(strings.Join([]string{originalTitle, originalSubtitle}, ": "), ": "))
+		switch {
+		case originalTitle != "" && originalSubtitle != "":
+			data.Subtitle = escapeTypstContent(originalTitle + ": " + originalSubtitle)
+		case originalTitle != "":
+			data.Subtitle = escapeTypstContent(originalTitle)
+		default:
+			data.Subtitle = escapeTypstContent(originalSubtitle)
+		}
 	}
 	data.AuthorPrefixInline, data.AuthorPrefixLines = authorPrefix(cfg.String("folio.title-page.author.prefix", ""))
 	data.HasTitle, data.HasSubtitle, data.HasAuthor = data.Title != "", data.Subtitle != "", data.Author != ""

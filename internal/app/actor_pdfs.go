@@ -97,10 +97,14 @@ func actorSlug(value string) string {
 }
 
 func foldSlugRune(value rune) rune {
-	const accented = "àáâãäåāăąçćčďèéêëēĕėęěìíîïĩīĭįıñńňòóôõöøōŏőřśšşťùúûüũūŭůűųýÿžźż"
-	const plain = "aaaaaaaaacccdeeeeeeeeeiiiiiiiiinnnooooooooorrssstuuuuuuuuuuyyzzz"
-	if index := strings.IndexRune(accented, value); index >= 0 {
-		return []rune(plain)[len([]rune(accented[:index]))]
+	for replacement, accented := range map[rune]string{
+		'a': "àáâãäåāăą", 'c': "çćč", 'd': "ď", 'e': "èéêëēĕėęě",
+		'i': "ìíîïĩīĭįı", 'n': "ñńň", 'o': "òóôõöøōŏő", 'r': "ř",
+		's': "śšş", 't': "ť", 'u': "ùúûüũūŭůűų", 'y': "ýÿ", 'z': "žźż",
+	} {
+		if strings.ContainsRune(accented, value) {
+			return replacement
+		}
 	}
 	return value
 }
