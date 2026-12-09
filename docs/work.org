@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W086 - Calculate and format manuscript word counts :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-086
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-09
+:END:
+- Specification :: Reserved for =tickets/W086-automatic-manuscript-word-count/spec.org=.
+
 ** ACTIVE W085 - Generate character-highlighted script PDFs :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-085
