@@ -76,3 +76,40 @@ reviews:
       - "Same-context author self-review; this is not independent assurance."
       - "No W084 tests or production implementation have been written or executed."
       - "W040 implementation and current passing evidence remain prerequisites before W084 delivery can begin."
+  - id: test-code-c1-r1
+    timestamp: "2026-12-09T15:59:49Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "3f825601f8d125b8712aecfcfe4b097adc28ddbd"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W084 acceptance, regression and one-off test definitions"
+      - "TESTING.md, REVIEW.md test-code criteria and project Go standards"
+      - "W040 shared letter-subtree candidate 5f8e07cb09689d23a12e68c25d2ba0189edc7743"
+    evidence:
+      - "RT084.1 structurally parses the fragment and covers all event hooks, three styles, repeated scenes, successive speeches, missing metadata, parenthetical normalization, line breaks and prohibited shell or layout content."
+      - "RT084.2 covers source-aware inline elements, escaping, Unicode, repeated references, multi-paragraph definitions, unique reciprocal links, unresolved references and recursive notes."
+      - "RT084.3 uses the W040 parser boundary and asserts noexport, letter, both exact reviewer patterns, unreferenced definitions, a near miss and public continuation."
+      - "The app regression independently disables stage directions, frontmatter including scene introductions, footnotes, character tables and transitions; hidden cast aliases still affect capitalization."
+      - "AT084.1 uses a newly built CLI outside the checkout and compares file bytes with diagnostic-free standard output. AT084.2 covers canonical British, US and screenplay examples plus isolated switch overrides."
+      - "AT084.3 covers both a nested exclusion fixture and examples/about-time.org. AT084.4 checks unresolved-note and controlled publication failures without target damage or success output."
+      - "The test additions use only standard-library XML parsing and existing build/configuration facilities; placeholder production code implements no HTML behaviour."
+      - "The validator reports schema valid and test-code ready with three RED RTs, four RED ATs, and OT084.1 plus UT084.1 AMBER."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "PASS approves the written test package for implementation only; it is not delivery approval."
+      - "OT084.1 remains a bounded post-implementation local Hugo check and UT084.1 remains human-only."
