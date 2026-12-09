@@ -45,7 +45,7 @@
 - Compound cues such as =ALICE and BOB=, =ALICE & BOB= and =ALICE, BOB and NIGEL= highlight the speech in every named individual copy and create no combined-character copy; an optional trailing parenthetical does not change membership.
 - Names and aliases use case-insensitive Unicode word boundaries, so substrings such as =AL= in =SMALL= do not match.
 - Output-name collisions, invalid directories and unsupported output forms fail before actor-copy publication.
-- Missing title or subtitle metadata is combined without producing an empty separator, and actor title projection does not force a disabled title page or compact title block to render.
+- Missing title or subtitle metadata is combined without producing an empty separator; title-page mode places the actor identity on the separate cover when enabled or in the compact page-one title block when disabled.
 
 ** Decisions
 
@@ -249,7 +249,7 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Boundary :: Persistent Go regression at script template-data and Typst rendering boundaries.
 - Setup :: Table-driven documents cover original title plus subtitle, title only, subtitle only and neither value; header and footer formats contain =[title] | [character]=; separate cases enable a title page and the existing compact first-page title block.
 - Action :: Render ordinary and Alice actor variants for each case.
-- Expected :: The actor display title is =ALICE=; its subtitle is respectively =Original: Subtitle=, =Original=, =Subtitle= or absent; ordinary display metadata remains unchanged; =[title]= renders =Original= rather than =ALICE=; =[character]= renders =ALICE= only in the actor variant and empty in the ordinary variant; disabled title presentation remains absent.
+- Expected :: The actor display title is =ALICE=; its subtitle is respectively =Original: Subtitle=, =Original=, =Subtitle= or absent; ordinary display metadata remains unchanged; =[title]= renders =Original= rather than =ALICE=; =[character]= renders =ALICE= only in the actor variant and empty in the ordinary variant; enabled title-page mode uses a separate cover and disabled title-page mode uses the compact page-one block without creating a separate cover.
 - Retention :: Persistent regression suite under the supported Go test command.
 
 ** AT085.1 - Public conversion produces a usable actor-copy set :testdef:
@@ -328,8 +328,8 @@ One command produces the normal complete script PDF and a deterministic set of c
 
 ** Partial or absent title metadata
 
-- Condition :: The source has only a title, only a subtitle, neither value, or title presentation is disabled by existing configuration.
-- Required behaviour :: The actor name remains the actor display title; the available original title metadata forms one subtitle without a leading or trailing colon; no subtitle is emitted when both are absent; disabled title presentation remains disabled. Running =[title]= and =[character]= retain their separate contracts.
+- Condition :: The source has only a title, only a subtitle or neither value, and title-page mode may be enabled or disabled.
+- Required behaviour :: The actor name remains the actor display title; the available original title metadata forms one subtitle without a leading or trailing colon; no subtitle is emitted when both are absent; enabled mode uses the separate cover and disabled mode uses the existing compact page-one title block. Running =[title]= and =[character]= retain their separate contracts.
 - Covered by :: [[#ac-085-7][AC085.7 - Identify the actor without replacing the running script title]] and [[#rt-085-5][RT085.5 - Actor display metadata remains separate from running metadata]].
 
 * Solution Design
@@ -382,7 +382,7 @@ One command produces the normal complete script PDF and a deterministic set of c
 - Direction unit :: A standalone =EventStageDirection= selects an actor when its text contains that identity's primary name or alias as a complete Unicode token. A complete =ALL= or =EVERYONE= token selects every actor. Once selected, the *whole direction* is highlighted.
 - Layout preservation :: Highlight wrappers enclose rendered text content, not the outer full-width =block=, =grid=, =pad= or =align= containers. This retains the existing spacing, line wrapping and pagination mechanics and avoids painting unused line or page width.
 - Filename slug :: Lowercase the primary display name; retain Unicode letters and numbers; collapse every other run to one hyphen; trim hyphens. Reject an empty result and detect exact plus Unicode case-folded path collisions before creating the directory.
-- Actor display projection :: Preserve canonical title and subtitle metadata. For an actor render, set template display title to the primary character name and compose the display subtitle from the original title and subtitle with exactly one colon plus space only when both values exist. Apply this projection to the configured separate title page or compact first-page title block; do not change whether either block renders.
+- Actor display projection :: Preserve canonical title and subtitle metadata. For an actor render, set template display title to the primary character name and compose the display subtitle from the original title and subtitle with exactly one colon plus space only when both values exist. Apply this projection to the configured separate title page when enabled or the existing compact first-page title block when disabled; actor projection never changes the configured mode.
 - Running tokens :: Extend =scriptRunningFormat= with =[character]= supplied from actor render context. Keep =[title]= bound to canonical =doc.Metadata["title"]=, so adding actor title presentation cannot alter existing running headers or footers.
 
 *** Interfaces and configuration
