@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** REVIEW W086 - Calculate and format manuscript word counts :feature:
+** ACTIVE W086 - Calculate and format manuscript word counts :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-086
 :PRIORITY: UNASSIGNED
@@ -87,7 +87,8 @@ classification; it is provenance, not current state.
 :END:
 - Specification :: [[file:../tickets/W086-automatic-manuscript-word-count/spec.org][W086 - Calculate and format manuscript word counts]].
 - Scope :: Let the resolved manuscript =wordcount= value =auto= calculate prose-only words for PDF, DOCX and ODT using a Unicode-whitespace token with at least one Unicode letter or number, then render it through a validated example-driven format.
-- Audit :: [[file:../tickets/W086-automatic-manuscript-word-count/audits.yaml][Canonical self-audit record]]. The definition passed current-session self-audit after inline semantic-boundary verification and format-grammar scope were corrected; operator sign-off remains pending.
+- Audit :: [[file:../tickets/W086-automatic-manuscript-word-count/audits.yaml][Canonical self-audit record]]. The definition passed current-session self-audit after inline semantic-boundary verification and format-grammar scope were corrected.
+- Operator sign-off :: Approved 2026-12-09. Delivery has not begun.
 
 ** ACTIVE W085 - Generate character-highlighted script PDFs :feature:
 :PROPERTIES:
