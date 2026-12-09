@@ -187,9 +187,9 @@ When the resolved manuscript metadata value is =auto=, First Folio derives one p
 
 - Covers :: [[#ac-086-2][AC086.2 - Count whitespace tokens containing alphanumerics]]
 - Boundary :: Persistent Go regression against the shared word-token counter.
-- Setup :: Table-driven strings contain ASCII and Unicode whitespace, letters with combining marks, non-Latin letters, decimal digits, punctuation-attached text, apostrophes, hyphens, em dashes, =---=, =--=, =...=, symbols and empty input.
+- Setup :: Table-driven strings contain ASCII and Unicode whitespace, letters with combining marks, non-Latin letters, decimal digits, punctuation-attached text, apostrophes, hyphens, em dashes, =---=, =--=, =...=, symbols, empty input and visible text reconstructed across emphasis, link-label and inline-code boundaries.
 - Action :: Count each string.
-- Expected :: =word=, =123=, =mother-in-law=, =abc—def= and =“quoted”= each count once; whitespace-delimited =—=, =---=, =--=, =...= and symbol-only tokens count zero; Unicode whitespace separates tokens; every token containing at least one Unicode letter or number counts once regardless of surrounding punctuation.
+- Expected :: =word=, =123=, =mother-in-law=, =abc—def= and =“quoted”= each count once; whitespace-delimited =—=, =---=, =--=, =...= and symbol-only tokens count zero; Unicode whitespace and semantic inline space or break nodes separate tokens; markup wrappers do not add, remove or merge visible words; every token containing at least one Unicode letter or number counts once regardless of surrounding punctuation.
 - Retention :: Persistent regression suite under the supported Go test command.
 
 ** RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
@@ -331,7 +331,7 @@ When the resolved manuscript metadata value is =auto=, First Folio derives one p
 
 - Use =source.Prose= for both Markdown and Org counting so semantic inclusion does not depend on generated Typst, PDF extraction or office-package XML.
 - The counter walks only top-level =Para=/=Plain= nodes and =Para=/=Plain= descendants of =BlockQuote=. It does not descend into headings, lists, tables, notes, code blocks, images or other excluded containers.
-- Inline extraction includes visible =Str= content through emphasis, quotation, link-label, span and inline-code nodes, but skips link destinations, =Note= and =Image= subtrees.
+- Inline extraction emits visible =Str= and inline =Code= text, emits one whitespace boundary for each =Space=, =SoftBreak= or =LineBreak= node, and recursively preserves child order through emphasis, quotation, link-label and span wrappers. It emits nothing for link destinations, =Note= or =Image= subtrees. Consecutive whitespace is harmless because tokenization uses Unicode fields.
 - Implement token detection with Go Unicode predicates over fields split by Unicode whitespace. Do not execute =cwc= or another command.
 
 *** Flow
@@ -345,7 +345,7 @@ When the resolved manuscript metadata value is =auto=, First Folio derives one p
 *** Essential mechanisms
 
 - Word algorithm :: Split included visible prose using Unicode whitespace. A field counts once when any rune is a Unicode letter or number. No punctuation sequence counts without such a rune, and punctuation within a field never increases its count.
-- Example isolation :: Locate exactly one numeric sample in the format string. Its surrounding bytes are literal prefix and suffix. The numeric sample may be an ungrouped integer, a conventionally three-digit-grouped integer using one repeated comma, period, ASCII space, non-breaking space or narrow non-breaking space, or an integer followed immediately by lowercase =k=.
+- Example isolation :: Locate exactly one numeric sample in the format string. Its surrounding bytes are literal prefix and suffix. The numeric sample may be an ungrouped integer, a conventionally three-digit-grouped integer using one repeated comma or period, or an integer followed immediately by lowercase =k=.
 - Exact mode :: A full integer sample whose final three digits are not =000= selects exact output. Render the actual count using the sample's grouping separator or no grouping.
 - Thousand mode :: A full integer sample ending in =000= selects rounding to the nearest thousand, with half-thousands rounded upward, then renders the rounded full integer using the sample's grouping convention.
 - Compact mode :: A sample ending in =k= selects nearest-thousand rounding and renders the rounded thousand count followed by the same =k= marker, without decimal fractions.

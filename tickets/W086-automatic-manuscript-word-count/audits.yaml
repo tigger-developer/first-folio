@@ -1,0 +1,49 @@
+schema: sdlc-audit-record/v1
+ticket: W086
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-09T14:20:49Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "91c512590194d1259ea934440b95c71200f0408b"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: FAIL
+    criteria:
+      - "Operator-authorized automatic manuscript word-count outcome and confirmed Unicode-whitespace plus alphanumeric-presence word definition through 2026-12-09"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md, docs/config.md and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "Six acceptance criteria define semantic prose counting, the explicit Unicode token rule, exclusions, example-driven formatting, safe rejection and metadata compatibility."
+      - "The solution selects source.Node prose but says only that visible inline text is included; it does not define Space, SoftBreak and LineBreak reconstruction across adjacent inline wrappers."
+      - "The example grammar admits ASCII, non-breaking and narrow non-breaking spaces as grouping separators although the authorized examples require comma, period, ungrouped integers and lowercase k only."
+    findings:
+      - id: F1
+        severity: blocking
+        location: "spec.org: Solution Design / Boundaries and dependencies"
+        requirement: "ARCHITECTURE.md complete data-transformation contract and AC086.2 deterministic word boundaries"
+        evidence: "Inline Str, emphasis, links and Code nodes are selected, but no contract preserves explicit whitespace nodes; concatenation could merge separately displayed words."
+        required_correction: "Define recursive inline collection that emits text for visible Str and Code nodes, one whitespace boundary for Space, SoftBreak and LineBreak nodes, wrapper children in order, and nothing for Note, Image or link destinations; add this boundary to RT086.1 or RT086.2."
+      - id: F2
+        severity: blocking
+        location: "spec.org: Solution Design / Essential mechanisms / Example isolation"
+        requirement: "Definition-audit scope and proportionality criteria"
+        evidence: "Space-family grouping separators add parsing ambiguity and implementation surface beyond the supplied comma, period, ungrouped and k examples."
+        required_correction: "Restrict grouped examples to comma or period, retaining ungrouped integers and lowercase k."
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W086 tests or implementation exist or were executed at the definition gate."
