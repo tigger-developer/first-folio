@@ -17,7 +17,8 @@
 # version: "Draft 1"                      # Overrides the source version.
 # attribution: "by"                       # Overrides manuscript author attribution.
 # author-attribution: "by"                # Synonym for attribution; configure only one.
-# wordcount: "80,000 words"               # Overrides manuscript word-count display text.
+# wordcount: "80,000 words"               # Literal manuscript word-count display text.
+# wordcount: auto                          # Calculates prose words; formatted by folio.manuscript.wordcount-format.
 # contact-name: "Author name"             # Overrides manuscript contact name.
 # address: "Postal address"               # Overrides manuscript contact address.
 # phone: "+353 1 234 5678"                # Overrides manuscript contact telephone.
@@ -391,6 +392,11 @@ folio:
     margin: 20mm
     gutter: 0mm
     date-format: "2 January 2006"
+    # Used only when the final resolved wordcount metadata value is auto.
+    # The default renders an exact comma-grouped count, for example 105,001 words.
+    # Use 105,000 words for comma-grouped nearest-thousand rounding, 105000 words
+    # for ungrouped rounding, 105k words for compact rounding, or 105.000 mots
+    # for exact period grouping with a localised suffix.
     wordcount-format: "105,001 words"
 
     font:
