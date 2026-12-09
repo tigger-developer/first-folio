@@ -87,7 +87,7 @@ These keys are read by both First Folio and yapper. When present, they override 
 | `date` | string | (from source) | Date displayed on the title page |
 | `version` | string | (from source) | Draft or version displayed on the title page |
 
-Manuscript mode additionally accepts top-level `attribution`, `author-attribution`, `wordcount`, `contact-name`, `address`, `phone`, `email`, and `website`. These override corresponding manuscript frontmatter values and are display strings, including `wordcount`; First Folio does not impose numeric or language-specific formatting.
+Manuscript mode additionally accepts top-level `attribution`, `author-attribution`, `wordcount`, `contact-name`, `address`, `phone`, `email`, and `website`. These override corresponding manuscript frontmatter values. Every `wordcount` value remains literal display text except the reserved, case-insensitive value `auto` described below.
 
 ### Shared rendering options
 
@@ -877,7 +877,35 @@ Empty or null optional metadata such as `publisher` and `isbn`, and empty prefix
 
 US manuscript style is selected with `folio.manuscript.style: us` or `folio.style: us`, or with `folio manuscript --style us ...`. The unified US overlay is layered on top of the shared British base and does not change the page size to `us-letter`; page size changes require explicit user config.
 
-Manuscript metadata supports `title`, `subtitle`, `author`, `attribution`, `date`, `version`, `wordcount`, `contact-name`, `address`, `phone`, `email`, and `website`. `wordcount` is display text, not a numeric field; values such as `about 90,000 words`, `approx 100k words`, and `20.000 mots` render as entered.
+Manuscript metadata supports `title`, `subtitle`, `author`, `attribution`, `date`, `version`, `wordcount`, `contact-name`, `address`, `phone`, `email`, and `website`. Literal values such as `about 90,000 words`, `approx 100k words`, and `20.000 mots` render as entered.
+
+### Automatic manuscript word counts
+
+Set the final resolved metadata value to `wordcount: auto` or
+`#+WORDCOUNT: auto` to calculate one count for PDF, Typst, DOCX and ODT title
+matter. Matching is case-insensitive after trimming. Other values, including an
+empty value, remain literal and do not validate or consume the format setting.
+
+`folio.manuscript.wordcount-format` is an example string and defaults to
+`105,001 words`. `105,001 words` requests an exact comma-grouped count;
+`105001 words` is exact and ungrouped. A full integer ending in `000`, such as
+`105,000 words`, requests nearest-thousand rounding. `105000 words` applies the
+same rounding without grouping. `105k words` uses rounded lowercase compact
+notation. A period-grouped example such as `105.000 mots` and surrounding text
+such as `Word count: 105,000` preserve their punctuation, prefix and suffix.
+Half-thousand values round upward. Only comma, period, ungrouped integers and
+lowercase `k` are supported; ambiguous or malformed active examples fail before
+the target is replaced and identify this configuration path.
+
+The counter splits included prose on Unicode whitespace. A token counts once
+when it contains at least one Unicode letter or number; attached punctuation
+does not split it, and punctuation-only tokens such as `—`, `---`, `--` and
+`...` count zero. Only ordinary top-level prose paragraphs and paragraphs in
+block quotations count. Metadata, headings, contents, running matter,
+copyright material, lists, tables, captions, code blocks, notes, images and
+generated labels are excluded. Inline emphasis, link labels and inline code
+contribute their visible text; link destinations, note bodies and image
+alternative text do not.
 
 `folio.manuscript.date-format` controls title-page date rendering for ISO frontmatter dates using Go date layouts. British defaults to `2 January 2006`; US overrides default to `January 2, 2006`.
 

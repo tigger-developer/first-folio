@@ -62,6 +62,13 @@ Stage-play parsers produce typed events for metadata, acts, scenes, direct scene
 
 Manuscripts use metadata plus prose blocks such as parts, chapters, sections, paragraphs, lists, tables, code, blockquotes, links, scene breaks, and footnotes. Source-document images are not yet part of the manuscript contract; generated ISBN barcode SVGs are a separate copyright-page facility. The PDF/Typst route retains Org canonicalization through Markdown. Office output parses both source forms natively through `internal/source`, retaining the same documented manuscript semantics.
 
+When the resolved manuscript `wordcount` metadata is `auto`, orchestration uses
+the bounded native `internal/source` prose tree before rendering. One shared
+collector counts visible text from top-level paragraphs and block quotations,
+formats the integer from `folio.manuscript.wordcount-format`, and supplies the
+same conversion-local display value to Typst/PDF, DOCX and ODT. It does not
+mutate source metadata or count generated document furniture.
+
 Letters have a smaller recipient-oriented model because their sender, recipient, substitution, and signoff semantics do not map cleanly onto either stage plays or manuscripts.
 
 Document-mode Org parsing blanks every schema-conforming level-one `:letter:`

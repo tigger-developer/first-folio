@@ -112,6 +112,7 @@ type Folio struct {
 
 type ManuscriptConfig struct {
 	Style              string              `yaml:"style"`
+	WordCountFormat    string              `yaml:"wordcount-format"`
 	Page               string              `yaml:"page"`
 	Margin             string              `yaml:"margin"`
 	Font               FontConfig          `yaml:"font"`
@@ -605,6 +606,7 @@ func normalizeConfig(cfg *Config) {
 	fill(&ms.Page, folio.Page)
 	fill(&ms.Margin, folio.Margin)
 	fill(&ms.DateFormat, "2 January 2006")
+	fill(&ms.WordCountFormat, defaultWordCountFormat)
 	fill(&ms.Hyphenation, "auto")
 	if ms.Justify == nil {
 		justify := true

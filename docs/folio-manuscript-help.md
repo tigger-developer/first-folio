@@ -30,6 +30,14 @@ Running matter:
   overrides with deprecation warnings; higher-precedence shared settings win.
   Letters never inherit running matter.
 
+Automatic word count:
+  Set wordcount to auto in manuscript metadata or configuration. The command
+  counts ordinary prose paragraphs and block quotations only. Configure the
+  display with folio.manuscript.wordcount-format, for example "105,001 words"
+  for an exact comma-grouped value, "105,000 words" for nearest-thousand
+  rounding, or "105k words" for compact output. Invalid active examples fail
+  before replacing an existing PDF, DOCX or ODT target.
+
 Source configuration:
   The first Markdown input may provide folio: and render: frontmatter mappings.
   Properties merge recursively: presets < global files < source < local files

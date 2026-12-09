@@ -95,7 +95,7 @@ func (p *parser) parseBlocks(lines []string, depth int) ([]Node, error) {
 		}
 		if p.format == "org" && strings.HasPrefix(strings.ToLower(trim), "#+begin_") {
 			parts := strings.Fields(trim)
-			kind := strings.ToLower(strings.TrimPrefix(parts[0], "#+begin_"))
+			kind := strings.TrimPrefix(strings.ToLower(parts[0]), "#+begin_")
 			end := "#+end_" + kind
 			i++
 			start := i

@@ -32,6 +32,10 @@ Writers work across multiple tools and workflows. A play may be drafted in Emacs
 
 6. **Project configuration.** A project may keep First Folio and Yapper settings in one `script.yaml`. Only documented top-level metadata and `render` keys are shared. The `folio:` and `yapper:` namespaces belong exclusively to their respective applications. The nearest project config and its style-specific sibling override global settings and built-in presets by key. See [docs/config.md](config.md).
 
+7. **Reliable manuscript metadata.** PDF, DOCX and ODT may derive one
+   prose-only word count from the manuscript source while retaining literal
+   publisher-supplied count text when automatic counting is not requested.
+
 ## Supported Formats
 
 | Path | Read | Write | Notes |

@@ -27,7 +27,7 @@ author: Example Author
 attribution: by
 date: "2026-09-10"
 version: Draft 1
-wordcount: about 90,000 words
+wordcount: auto
 contact-name: Example Agent
 address: 100 Example Street / Sample City
 phone: +353 1 000 0000
@@ -41,8 +41,12 @@ website: https://example.invalid
 - `attribution` is an optional author prefix; it defaults to empty.
   `author-attribution` is a compatibility alias.
 - `date` and `version` provide the manuscript date and draft label.
-- `wordcount` is display text, not a computed count. Numeric input is also
-  accepted and converted to text.
+- `wordcount` accepts literal display text or the reserved value `auto`. Literal
+  and numeric values remain display text. `auto` calculates ordinary prose and
+  block-quotation words for rendered PDF, DOCX and ODT output without rewriting
+  this source metadata. Configure its presentation with
+  `folio.manuscript.wordcount-format`; see the
+  [configuration reference](../docs/config.md#automatic-manuscript-word-counts).
 - `contact-name`, `address`, `phone`, `email`, and `website` supply optional
   contact details. Contact name does not default to the author.
 
