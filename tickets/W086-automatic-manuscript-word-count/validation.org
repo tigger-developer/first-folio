@@ -1,0 +1,55 @@
+#+TITLE: W086 - Validation Evidence
+#+SCHEMA: 2
+#+STARTUP: content
+#+OPTIONS: toc:2 num:nil
+#+TODO: AMBER RED | GREEN
+
+* Automated regression
+
+** AMBER RT086.1 - Word boundaries follow the explicit Unicode token rule :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-1-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-2-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT086.3 - Example formats produce exact and rounded localized output :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-3-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT086.4 - Auto activation and literal compatibility follow the cascade :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-086-4-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+* Automated tests
+
+** AMBER AT086.1 - Rendered formats share one automatic count :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-086-1-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER AT086.2 - Invalid automatic formatting preserves published output :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-086-2-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+* User tests
+
+** AMBER UT086.1 - Automatic count is credible in rendered manuscripts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-086-1-result
+:REASON: Requires operator inspection after automated delivery evidence passes.
+:END:
+
+- Method :: User validation.

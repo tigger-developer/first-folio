@@ -480,4 +480,22 @@ One command produces the normal complete script PDF and a deterministic set of c
 :VISIBILITY: folded
 :END:
 
-- Not used. Definition remained attended.
+- Definition remained attended before delivery.
+
+** 2026-12-09T15:29:44Z :hands-off:review:
+
+*** Delivery mode and branch
+
+- Decision :: The operator invoked =deliver-change= for W084, W085 and W086
+  without selecting ATTENDED. This W085 invocation proceeds in HANDS-OFF mode
+  to the operator-validation handoff.
+- Boundary :: Use a distinct temporary checkout and published
+  =feature/W085-character-highlighted-script-pdfs= branch. Delivery does not
+  authorize merge, installation, deployment or closure.
+
+*** Test and budget boundary
+
+- Decision :: Execute the approved AT and RT inventory and leave UT085.1 AMBER
+  for the operator. No OT, metered or cost-incurring operation is defined, so
+  no hands-off OT budget applies.
+- Cumulative assessment :: No product or architectural departure is planned.

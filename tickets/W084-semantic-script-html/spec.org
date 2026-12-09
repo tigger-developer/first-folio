@@ -494,3 +494,27 @@ folio convert content/plays/last-light/script.org \
 :CUSTOM_ID: hands-off-mode-decision-log
 :VISIBILITY: folded
 :END:
+
+** 2026-12-09T15:29:44Z :hands-off:review:
+
+*** Delivery mode and continuation
+
+- Decision :: The operator invoked =deliver-change= for W084, W085 and W086
+  without selecting ATTENDED. This W084 invocation proceeds in HANDS-OFF mode
+  to the operator-validation handoff.
+- Boundary :: Delivery does not authorize merge, installation, deployment or
+  closure. Human-only tests remain AMBER for the operator.
+
+*** Dependency and branch admission
+
+- Evidence :: W040 has current GREEN AT040.1, AT040.2, RT040.1, RT040.2 and
+  RT040.3 evidence plus a delivery-code self-audit PASS for the shared
+  letter-subtree boundary. The W084 implementation hold is therefore lifted.
+- Decision :: Use a distinct temporary checkout and published
+  =feature/W084-semantic-script-html= branch from the approved primary baseline.
+
+*** Test and budget boundary
+
+- Decision :: Execute the approved AT, RT and local OT inventory. No metered or
+  cost-incurring operation is required, so no hands-off OT budget applies.
+- Cumulative assessment :: No product or architectural departure is planned.

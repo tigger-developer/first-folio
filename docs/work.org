@@ -102,7 +102,7 @@ classification; it is provenance, not current state.
 - Audit :: [[file:../tickets/W085-character-highlighted-script-pdfs/audits.yaml][Canonical self-audit record]]. The current PDF-only definition, including actor title projection and the =[character]= running token, passed current-session self-audit on 2026-12-09.
 - Operator sign-off :: Approved 2026-12-09 for the defined PDF-only scope. Delivery has not begun.
 
-** BLOCKED W084 - Export semantically rich script HTML :feature:
+** ACTIVE W084 - Export semantically rich script HTML :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-084
 :PRIORITY: UNASSIGNED
@@ -111,7 +111,7 @@ classification; it is provenance, not current state.
 :END:
 - Specification :: [[file:../tickets/W084-semantic-script-html/spec.org][W084 - Export semantically rich script HTML]].
 - Audit :: [[file:../tickets/W084-semantic-script-html/audits.yaml][Canonical self-audit record]]. The amended definition self-audit passed and operator sign-off was recorded on 2026-12-02.
-- Delivery blocker :: [[file:../tickets/W084-semantic-script-html/spec.org::#constraints-and-dependencies][The approved specification]] requires W040 letter-subtree exclusion to have current passing evidence before W084 delivery begins; W040 remains undefined.
+- Delivery admission :: W040's shared letter-subtree exclusion has current GREEN automated evidence and a delivery-code self-audit PASS. The approved W084 dependency is satisfied; delivery was invoked 2026-12-09.
 
 ** TODO D083 - Honour scene-header page breaks without separating Act headers :defect:
 :PROPERTIES:

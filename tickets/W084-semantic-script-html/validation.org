@@ -1,0 +1,69 @@
+#+TITLE: W084 - Validation Evidence
+#+SCHEMA: 2
+#+STARTUP: content
+#+OPTIONS: toc:2 num:nil
+#+TODO: AMBER RED | GREEN
+
+* Automated regression
+
+** AMBER RT084.1 - HTML writer preserves the public semantic contract :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-084-1-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT084.2 - Inline HTML and note links remain safe and complete :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-084-2-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT084.3 - Private and reviewer material is excluded before emission :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-084-3-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+* Automated tests
+
+** AMBER AT084.1 - Public CLI produces equivalent file and standard-output fragments :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-1-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER AT084.2 - Canonical examples retain event order across styles :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-2-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER AT084.3 - Combined source exposes only publishable script content :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-3-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER AT084.4 - HTML failure preserves an existing target :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-084-4-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+* One-off tests
+
+** AMBER OT084.1 - Hugo consumes the fragment without reinterpretation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-084-1-result
+:REASON: Local one-off integration check awaits the delivered HTML candidate.
+:END:
+
+* User tests
+
+** AMBER UT084.1 - Generated script is usable in the Hugo theme :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-084-1-result
+:REASON: Requires operator inspection after automated delivery evidence passes.
+:END:
+
+- Method :: User validation.

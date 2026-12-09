@@ -1,0 +1,61 @@
+#+TITLE: W085 - Validation Evidence
+#+SCHEMA: 2
+#+STARTUP: content
+#+OPTIONS: toc:2 num:nil
+#+TODO: AMBER RED | GREEN
+
+* Automated regression
+
+** AMBER RT085.1 - Semantic actor selection covers individual and compound cues :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-1-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT085.2 - Direction matching respects names, aliases and boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-2-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT085.3 - Batch planning validates directory and filenames :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-3-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT085.4 - Existing and unsupported conversion forms remain bounded :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-4-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER RT085.5 - Actor display metadata remains separate from running metadata :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-085-5-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+* Automated tests
+
+** AMBER AT085.1 - Public conversion produces a usable actor-copy set :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-085-1-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+** AMBER AT085.2 - Unsupported and failed batches preserve existing output :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-085-2-result
+:REASON: Test package has not yet been written or executed.
+:END:
+
+* User tests
+
+** AMBER UT085.1 - Actor copies are usable for rehearsal :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-085-1-result
+:REASON: Requires operator inspection after automated delivery evidence passes.
+:END:
+
+- Method :: User validation.
