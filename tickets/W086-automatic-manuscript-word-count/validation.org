@@ -6,42 +6,60 @@
 
 * Automated regression
 
-** AMBER RT086.1 - Word boundaries follow the explicit Unicode token rule :testdef:
+** RED RT086.1 - Word boundaries follow the explicit Unicode token rule :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-1-result
-:REASON: Test package has not yet been written or executed.
+:TIMESTAMP: 2026-12-09T15:35:04Z
+:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
+:EVIDENCE: The executable table failed because the placeholder token counter returned zero for alphanumeric ASCII, Unicode, punctuation-attached and combining-mark tokens; punctuation-only and empty controls remained zero.
 :END:
 
-** AMBER RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
+** RED RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-2-result
-:REASON: Test package has not yet been written or executed.
+:TIMESTAMP: 2026-12-09T15:35:04Z
+:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
+:EVIDENCE: The semantic fixture expected six visible prose words across top-level prose and a quotation, but the placeholder selector returned zero before examining included or excluded nodes.
 :END:
 
-** AMBER RT086.3 - Example formats produce exact and rounded localized output :testdef:
+** RED RT086.3 - Example formats produce exact and rounded localized output :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-3-result
-:REASON: Test package has not yet been written or executed.
+:TIMESTAMP: 2026-12-09T15:35:04Z
+:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
+:EVIDENCE: The first valid grouped exact example reached the placeholder parser and failed with the explicit not-implemented error before formatting.
 :END:
 
-** AMBER RT086.4 - Auto activation and literal compatibility follow the cascade :testdef:
+** RED RT086.4 - Auto activation and literal compatibility follow the cascade :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-086-4-result
-:REASON: Test package has not yet been written or executed.
+:TIMESTAMP: 2026-12-09T15:35:04Z
+:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:COMMAND: go test ./internal/manuscript -run '^TestRT086' -count=1 -v
+:EVIDENCE: Source, local-YAML and CLI combinations reached the placeholder activation boundary and failed before calculation; the executable table now preserves the existing metadata precedence, literal values, unused invalid formats and source serialization.
 :END:
 
 * Automated tests
 
-** AMBER AT086.1 - Rendered formats share one automatic count :testdef:
+** RED AT086.1 - Rendered formats share one automatic count :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-086-1-result
-:REASON: Test package has not yet been written or executed.
+:TIMESTAMP: 2026-12-09T15:35:04Z
+:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run '^TestAT086' -count=1 -timeout=20m -v
+:EVIDENCE: Newly built CLI PDF output for both Markdown and Org displayed the literal value auto rather than the expected 4 words, establishing the missing public behaviour before office variants could pass.
 :END:
 
-** AMBER AT086.2 - Invalid automatic formatting preserves published output :testdef:
+** RED AT086.2 - Invalid automatic formatting preserves published output :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-086-2-result
-:REASON: Test package has not yet been written or executed.
+:TIMESTAMP: 2026-12-09T15:35:04Z
+:REVISION: 6ea533b93e6888e2750755b852d28ae21b33f0b7
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run '^TestAT086' -count=1 -timeout=20m -v
+:EVIDENCE: A newly built CLI accepted the invalid active format for PDF instead of failing before publication; the test retains sentinel-byte checks for PDF, DOCX and ODT.
 :END:
 
 * User tests

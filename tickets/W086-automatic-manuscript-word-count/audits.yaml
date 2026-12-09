@@ -47,6 +47,79 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "No W086 tests or implementation exist or were executed at the definition gate."
+  - id: test-code-c1-r1
+    timestamp: "2026-12-09T15:35:04Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "076c3b6680065b8687ea14abd0516b4da58b7661"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: FAIL
+    criteria:
+      - "Approved W086 acceptance and regression test definitions"
+      - "TESTING.md, REVIEW.md test-code criteria and project Go standards"
+    evidence:
+      - "RT086.1, RT086.2 and RT086.3 exercise the specified Unicode token, semantic-node and bounded formatter boundaries with meaningful RED."
+      - "AT086.1 invokes a newly built CLI and real PDF compiler before reaching the DOCX and ODT assertions; AT086.2 exercises invalid-format publication preservation."
+      - "RT086.4 calls the automatic-count helper after assigning metadata directly, so it does not prove the specified source, local YAML and CLI resolution combinations."
+    findings:
+      - id: TC1
+        severity: blocking
+        location: "internal/manuscript/w086_wordcount_test.go: TestRT086AutoActivationAndLiteralCompatibility"
+        requirement: "RT086.4 must verify automatic activation after the existing metadata cascade"
+        evidence: "The candidate assigns Metadata.WordCount directly and never calls applyMetadataOverrides or a configuration loader."
+        required_correction: "Exercise source metadata, local configuration and CLI combinations through the existing resolution boundary, retain literal and unused-invalid-format cases, and verify source serialization remains literal."
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "Production behaviour remains placeholder scaffolding and is not assessed at this gate."
+  - id: test-code-c1-r2
+    timestamp: "2026-12-09T15:37:11Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "6ea533b93e6888e2750755b852d28ae21b33f0b7"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W086 acceptance and regression test definitions"
+      - "TESTING.md, REVIEW.md test-code criteria and project Go standards"
+    evidence:
+      - "RT086.1 covers ASCII and Unicode whitespace, letters, numbers, combining marks, punctuation-attached tokens and punctuation-only controls."
+      - "RT086.2 verifies the source.Prose boundary and an explicit inline AST containing wrappers, Space, SoftBreak, LineBreak, Note, Image and excluded block containers."
+      - "RT086.3 covers every approved exact, grouped, thousand-rounded, compact-k, prefix and suffix example plus half-up boundaries and malformed shapes."
+      - "RT086.4 now exercises source, local configuration and CLI combinations through applyMetadataOverrides, preserves the existing precedence, proves literal and unused-invalid-format behaviour, and checks source serialization."
+      - "AT086.1 uses a newly built CLI, real PDF compilation and native DOCX and ODT packages for both source formats; AT086.2 checks diagnostics and byte-identical targets for each rendered format."
+      - "The validator reports schema valid and test-code ready with four RED RTs, two RED ATs and UT086.1 AMBER."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: TC1
+        disposition: resolved
+        reason: "The revised table exercises the existing metadata resolution boundary and source serialization before automatic calculation."
+        evidence: "internal/manuscript/w086_wordcount_test.go at 6ea533b93e6888e2750755b852d28ae21b33f0b7"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "PASS approves the written test package for implementation only; it is not delivery approval."
   - id: definition-c1-r3
     timestamp: "2026-12-09T14:23:35Z"
     profile: SDLC
