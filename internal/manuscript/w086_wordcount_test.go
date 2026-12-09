@@ -107,17 +107,47 @@ func TestRT086ExampleFormats(t *testing.T) {
 
 func TestRT086AutoActivationAndLiteralCompatibility(t *testing.T) {
 	t.Parallel()
+	for _, tc := range []struct {
+		name   string
+		source string
+		local  string
+		cli    string
+		want   string
+		auto   bool
+	}{
+		{"source auto", "auto", "", "", "3 words", true},
+		{"mixed case source auto", " AUTO ", "", "", "3 words", true},
+		{"local auto overrides source", "source literal", "auto", "", "3 words", true},
+		{"CLI auto overrides source", "source literal", "", "AuTo", "3 words", true},
+		{"local literal retains existing precedence", "auto", "20.000 mots", "AuTo", "20.000 mots", false},
+		{"local auto retains existing precedence", "source literal", "auto", "about 90,000 words", "3 words", true},
+		{"empty remains empty", "", "", "", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := Config{WordCount: tc.local}
+			normalizeConfig(&cfg)
+			meta := Metadata{WordCount: tc.source}
+			applyMetadataOverrides(&meta, Options{WordCount: tc.cli}, cfg)
+			if tc.auto && !strings.EqualFold(strings.TrimSpace(meta.WordCount), "auto") {
+				t.Fatalf("cascade resolved %q, want auto", meta.WordCount)
+			}
+			if err := applyAutomaticWordCount("markdown", "One two three.", &meta, cfg); err != nil {
+				t.Fatalf("automatic count: %v", err)
+			}
+			if meta.WordCount != tc.want {
+				t.Fatalf("resolved word count = %q, want %q", meta.WordCount, tc.want)
+			}
+		})
+	}
+
+	sourceDoc := Document{Metadata: Metadata{Title: "Probe", WordCount: "auto"}}
+	serialized := RenderMarkdown(sourceDoc)
+	if !strings.Contains(serialized, "wordcount: \"auto\"") {
+		t.Fatalf("source serialization replaced automatic metadata:\n%s", serialized)
+	}
+
 	cfg := Config{}
 	normalizeConfig(&cfg)
-	for _, value := range []string{"auto", " AUTO "} {
-		meta := Metadata{WordCount: value}
-		if err := applyAutomaticWordCount("markdown", "One two three.", &meta, cfg); err != nil {
-			t.Fatalf("automatic count for %q: %v", value, err)
-		}
-		if meta.WordCount != "3 words" {
-			t.Fatalf("automatic count for %q = %q, want 3 words", value, meta.WordCount)
-		}
-	}
 	cfg.Folio.Manuscript.WordCountFormat = "invalid"
 	for _, literal := range []string{"", "20.000 mots", "approximately 90,000 words"} {
 		meta := Metadata{WordCount: literal}
