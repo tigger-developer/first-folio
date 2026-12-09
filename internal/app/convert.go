@@ -122,6 +122,13 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 		fmt.Fprintln(stderr, warning)
 	}
 	applyScriptConfig(&doc, cfg, targetFormat)
+	if targetFormat == play.FormatHTML {
+		result, emitErr := play.EmitHTML(doc, sourceFormat, cfg.String("folio.style", "british"))
+		if emitErr != nil {
+			return fmt.Errorf("%s: %w", opts.source, emitErr)
+		}
+		return publishTextResult(result, opts.target, toStdout, stdout, stderr)
+	}
 	if targetFormat == play.FormatODT {
 		return exportODT(doc, cfg, sourceFormat, opts, toStdout, stdout, stderr)
 	}
@@ -135,15 +142,39 @@ func runConvert(args []string, stdout io.Writer, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
+	return publishTextResult(result, opts.target, toStdout, stdout, stderr)
+}
+
+func publishTextResult(result play.Output, target string, toStdout bool, stdout, stderr io.Writer) error {
 	for _, warning := range result.Warnings {
-		fmt.Fprintln(stderr, warning)
+		if _, err := fmt.Fprintln(stderr, warning); err != nil {
+			return err
+		}
 	}
 	if toStdout {
-		_, err = io.WriteString(stdout, result.Text)
+		_, err := io.WriteString(stdout, result.Text)
 		return err
 	}
-	if err := os.WriteFile(opts.target, []byte(result.Text), 0o644); err != nil {
-		return fmt.Errorf("cannot write to %s: %w", opts.target, err)
+	dir := filepath.Dir(target)
+	staging, err := os.CreateTemp(dir, ".folio-text-*")
+	if err != nil {
+		return fmt.Errorf("creating staging file beside %s: %w", target, err)
+	}
+	name := staging.Name()
+	defer os.Remove(name)
+	if _, err = io.WriteString(staging, result.Text); err != nil {
+		_ = staging.Close()
+		return fmt.Errorf("writing staging file for %s: %w", target, err)
+	}
+	if err = staging.Sync(); err != nil {
+		_ = staging.Close()
+		return fmt.Errorf("syncing staging file for %s: %w", target, err)
+	}
+	if err = staging.Close(); err != nil {
+		return fmt.Errorf("closing staging file for %s: %w", target, err)
+	}
+	if err = os.Rename(name, target); err != nil {
+		return fmt.Errorf("publishing %s: %w", target, err)
 	}
 	return nil
 }
@@ -275,7 +306,7 @@ func applyScriptConfig(doc *play.Document, cfg config.Config, targetFormat play.
 		case play.EventIntroHeader, play.EventIntroText:
 			keep = cfg.Bool("render.frontmatter", true)
 		case play.EventSceneIntro:
-			if targetFormat == play.FormatPDF || targetFormat == play.FormatDOCX || targetFormat == play.FormatODT {
+			if targetFormat == play.FormatPDF || targetFormat == play.FormatDOCX || targetFormat == play.FormatODT || targetFormat == play.FormatHTML {
 				keep = cfg.Bool("render.frontmatter", true)
 			}
 		}
