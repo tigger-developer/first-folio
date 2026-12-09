@@ -47,3 +47,48 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "No W086 tests or implementation exist or were executed at the definition gate."
+  - id: definition-c1-r2
+    timestamp: "2026-12-09T14:22:43Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "f17ed1bf9b315bf76771c5c4109d5d440c6b15f5"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: FAIL
+    criteria:
+      - "Operator-authorized automatic manuscript word-count outcome and confirmed Unicode-whitespace plus alphanumeric-presence word definition through 2026-12-09"
+      - "TESTING.md real-boundary traceability and ARCHITECTURE.md complete semantic transformation contract"
+      - "Definition round 1 findings F1 and F2"
+    evidence:
+      - "F2 is resolved: the active format grammar now permits only comma, period, ungrouped integers and lowercase k."
+      - "The solution now defines inline AST reconstruction, but RT086.1 receives already reconstructed strings and therefore cannot observe whether semantic Space, SoftBreak and LineBreak nodes or wrapper order were handled correctly."
+      - "RT086.2 traverses source.Prose but does not explicitly require adjacent inline wrappers and space or break nodes to preserve the expected count."
+    findings:
+      - id: F3
+        severity: blocking
+        location: "spec.org: RT086.1 and RT086.2"
+        requirement: "TESTING.md tests must exercise the relevant real boundary"
+        evidence: "The AST reconstruction assertion is assigned to a string-tokenizer test that cannot observe AST reconstruction."
+        required_correction: "Keep RT086.1 focused on supplied strings; make RT086.2 construct adjacent emphasis, link-label and inline-code nodes separated by Space, SoftBreak and LineBreak nodes and assert that wrapper boundaries neither merge nor invent words."
+    prior_finding_dispositions:
+      - finding_id: F1
+        disposition: open
+        reason: "The design contract is corrected, but its verification is attached to a test boundary that cannot prove it."
+        evidence: "RT086.1 and RT086.2 at f17ed1bf9b315bf76771c5c4109d5d440c6b15f5"
+      - finding_id: F2
+        disposition: resolved
+        reason: "Space-family grouping separators were removed from the approved grammar."
+        evidence: "Example isolation at f17ed1bf9b315bf76771c5c4109d5d440c6b15f5"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W086 tests or implementation exist or were executed at the definition gate."

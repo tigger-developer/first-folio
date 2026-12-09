@@ -187,9 +187,9 @@ When the resolved manuscript metadata value is =auto=, First Folio derives one p
 
 - Covers :: [[#ac-086-2][AC086.2 - Count whitespace tokens containing alphanumerics]]
 - Boundary :: Persistent Go regression against the shared word-token counter.
-- Setup :: Table-driven strings contain ASCII and Unicode whitespace, letters with combining marks, non-Latin letters, decimal digits, punctuation-attached text, apostrophes, hyphens, em dashes, =---=, =--=, =...=, symbols, empty input and visible text reconstructed across emphasis, link-label and inline-code boundaries.
+- Setup :: Table-driven strings contain ASCII and Unicode whitespace, letters with combining marks, non-Latin letters, decimal digits, punctuation-attached text, apostrophes, hyphens, em dashes, =---=, =--=, =...=, symbols and empty input.
 - Action :: Count each string.
-- Expected :: =word=, =123=, =mother-in-law=, =abc—def= and =“quoted”= each count once; whitespace-delimited =—=, =---=, =--=, =...= and symbol-only tokens count zero; Unicode whitespace and semantic inline space or break nodes separate tokens; markup wrappers do not add, remove or merge visible words; every token containing at least one Unicode letter or number counts once regardless of surrounding punctuation.
+- Expected :: =word=, =123=, =mother-in-law=, =abc—def= and =“quoted”= each count once; whitespace-delimited =—=, =---=, =--=, =...= and symbol-only tokens count zero; Unicode whitespace separates tokens; every token containing at least one Unicode letter or number counts once regardless of surrounding punctuation.
 - Retention :: Persistent regression suite under the supported Go test command.
 
 ** RT086.2 - Semantic selection includes prose and excludes document furniture :testdef:
@@ -199,9 +199,9 @@ When the resolved manuscript metadata value is =auto=, First Folio derives one p
 
 - Covers :: [[#ac-086-1][AC086.1 - Calculate one semantic prose count]] and [[#ac-086-3][AC086.3 - Exclude non-prose and generated content]]
 - Boundary :: Persistent Go regression through the shared native Markdown and Org prose model.
-- Setup :: Equivalent sources contain metadata, part, chapter and section headings, ordinary paragraphs, inline emphasis, a link, inline code, a block quotation, a list, table, fenced or Org source block, image with caption and alternative text, footnote, no-export section and prose after the final heading. Configuration enables TOC, copyright, running headers and footers.
+- Setup :: Equivalent sources contain metadata, part, chapter and section headings, ordinary paragraphs, adjacent emphasis, link-label and inline-code spans separated by ordinary spaces, soft breaks and line breaks, a block quotation, a list, table, fenced or Org source block, image with caption and alternative text, footnote, no-export section and prose after the final heading. Configuration enables TOC, copyright, running headers and footers.
 - Action :: Parse each source and calculate the automatic count before rendering.
-- Expected :: Markdown and Org return the same fixture count; only visible text from ordinary top-level paragraphs and quotation paragraphs contributes; all named excluded structures contribute zero, including generated TOC, copyright and running content.
+- Expected :: Markdown and Org return the same fixture count; only visible text from ordinary top-level paragraphs and quotation paragraphs contributes; semantic space and break nodes preserve word boundaries; adjacent markup wrappers neither merge visible words nor add marker words; all named excluded structures contribute zero, including generated TOC, copyright and running content.
 - Retention :: Persistent regression suite under the supported Go test command.
 
 ** RT086.3 - Example formats produce exact and rounded localized output :testdef:
