@@ -113,3 +113,41 @@ reviews:
       - "Same-context author self-review; this is not independent assurance."
       - "PASS approves the written test package for implementation only; it is not delivery approval."
       - "OT084.1 remains a bounded post-implementation local Hugo check and UT084.1 remains human-only."
+  - id: test-code-c1-r2
+    timestamp: "2026-12-09T16:08:04Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "5f2f0ee74384a1829de06e28afbed0089f6d842c"
+      delta: "3f825601f8d125b8712aecfcfe4b097adc28ddbd..5f2f0ee74384a1829de06e28afbed0089f6d842c"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W084 acceptance, regression and one-off test definitions"
+      - "TESTING.md, REVIEW.md test-code criteria and project Go standards"
+    evidence:
+      - "Round-two review corrected two substring assertions that accidentally treated the required header and data-style attributes as prohibited head and style content."
+      - "The hidden-cast switch case now asserts the existing alias-capitalization contract, AL, rather than inventing alias expansion to ALICE."
+      - "The corrected candidate was executed in a detached worktree at the exact published revision: all three RT groups reached the semantic-HTML placeholder and all four CLI acceptance tests reached the absent emitter, preserving meaningful behavioural RED."
+      - "The corrections do not weaken structural parsing, event coverage, safety assertions, switch isolation, publication-failure checks or W040-backed exclusion coverage."
+      - "No production behaviour exists at this candidate revision; the test architecture remains standard-library XML parsing plus existing app and CLI facilities."
+    findings: []
+    prior_finding_dispositions:
+      - id: TC084-R2-1
+        disposition: remediated
+        evidence: "Prohibition assertions now distinguish document head and inline style from required header and data-style markup."
+      - id: TC084-R2-2
+        disposition: remediated
+        evidence: "The character-table switch verifies capitalization after hidden cast processing without requiring unsupported alias expansion."
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "PASS approves the corrected written test package for implementation only; it is not delivery approval."

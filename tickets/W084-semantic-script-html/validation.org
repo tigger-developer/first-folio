@@ -9,8 +9,8 @@
 ** RED RT084.1 - HTML writer preserves the public semantic contract :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-084-1-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test ./internal/play ./internal/app -run '^TestRT084' -count=1 -v
 :EVIDENCE: British, US, screenplay, repeated-scene, successive-speech, missing-metadata and five render-switch cases reached the HTML placeholder and failed with semantic HTML output not implemented.
 :END:
@@ -18,8 +18,8 @@
 ** RED RT084.2 - Inline HTML and note links remain safe and complete :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-084-2-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test ./internal/play -run '^TestRT084' -count=1 -v
 :EVIDENCE: Escaping, native inline elements, repeated multi-paragraph references, reciprocal links, unresolved references and recursive-note assertions reached the HTML placeholder and failed before producing a fragment.
 :END:
@@ -27,8 +27,8 @@
 ** RED RT084.3 - Private and reviewer material is excluded before emission :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-084-3-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test ./internal/play -run '^TestRT084' -count=1 -v
 :EVIDENCE: The W040-backed combined Org fixture parsed successfully, then the HTML placeholder failed before the assertions for noexport, letter, both exact reviewer patterns, unreferenced notes, near misses and public continuation.
 :END:
@@ -38,8 +38,8 @@
 ** RED AT084.1 - Public CLI produces equivalent file and standard-output fragments :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-1-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
 :EVIDENCE: The newly built CLI recognized the .html target but returned no text emitter for format html before file and stdout equivalence could pass.
 :END:
@@ -47,8 +47,8 @@
 ** RED AT084.2 - Canonical examples retain event order across styles :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-2-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
 :EVIDENCE: The first canonical British example reached the missing HTML emitter; the executable test retains US, screenplay and isolated switch cases after that first failure is implemented.
 :END:
@@ -56,8 +56,8 @@
 ** RED AT084.3 - Combined source exposes only publishable script content :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-3-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
 :EVIDENCE: The nested-exclusion fixture reached the missing HTML emitter; the executable test also retains examples/about-time.org letter-exclusion and public-continuation assertions.
 :END:
@@ -65,8 +65,8 @@
 ** RED AT084.4 - HTML failure preserves an existing target :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-084-4-result
-:TIMESTAMP: 2026-12-09T15:59:49Z
-:REVISION: 3f825601f8d125b8712aecfcfe4b097adc28ddbd
+:TIMESTAMP: 2026-12-09T16:08:04Z
+:REVISION: 5f2f0ee74384a1829de06e28afbed0089f6d842c
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT084' -count=1 -timeout=20m -v
 :EVIDENCE: The public CLI failed at the missing emitter rather than identifying the unresolved note, so the contextual-error assertion remained RED; sentinel and controlled publication-failure checks are executable.
 :END:
