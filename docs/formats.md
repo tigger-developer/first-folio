@@ -6,7 +6,11 @@ last-updated: "2026-10-22"
 
 # Format Overview
 
-First Folio converts stage plays between three text-based formats (org-mode, Markdown, Fountain) and exports PDF, DOCX and ODT. All script conversions pass through a shared **event stream** - a sequence of typed semantic events representing the structure of a play. Input parsers and output writers consume this model; no direct format-to-format conversion paths exist.
+First Folio converts stage plays between three text-based formats (org-mode,
+Markdown, Fountain) and exports PDF, DOCX, ODT and semantic HTML. All script
+conversions pass through a shared **event stream**: a sequence of typed semantic
+events representing the structure of a play. Input parsers and output writers
+consume this model; no direct format-to-format conversion paths exist.
 
 ## Supported Formats
 
@@ -20,6 +24,7 @@ First Folio converts stage plays between three text-based formats (org-mode, Mar
 | PDF (via Typst) | - | Yes | [typst.app](https://typst.app) |
 | DOCX script | - | Yes | [Support and limitations](format-docx.md) |
 | ODT script | - | Yes | [Support and limitations](format-odt.md) |
+| Semantic HTML script | - | Yes | [Fragment contract](format-html.md) |
 
 ## The Event Stream
 
@@ -79,6 +84,11 @@ Fountain is the format with the most fidelity concerns. See [format-fountain.md 
 
 Text emitters preserve only the metadata keys they explicitly render. Org and Markdown output include the destination schema plus title, subtitle, author, date, and version; Fountain includes title, subtitle, author, version, and date. Other parsed metadata remains available to PDF rendering but is not guaranteed to survive a text-format round trip. Schema declarations are generated only for Org and Markdown output, not Fountain, Typst, or PDF.
 
+For Org input, every `folio convert` writer receives the source after complete
+level-one `:letter:` subtrees have been excluded. This boundary applies equally
+to Org, Markdown, Fountain, Typst, PDF, DOCX, ODT and semantic HTML output; it does not alter
+Markdown or Fountain input.
+
 ### Rendering toggles
 
 Individual event types can be suppressed via [configuration](config.md). Keys beneath `render:` control whether certain elements appear in output:
@@ -96,6 +106,10 @@ Suppression is applied between the parser and emitter - the parser always emits 
 ## Manuscript Path
 
 `folio manuscript` is a prose rendering path rather than a stage-play conversion path. It accepts Markdown and org-mode manuscript contracts, rejects Fountain, and renders directly to Typst or PDF through the Go manuscript engine. It does not use the stage-play event stream because prose manuscripts have different structural elements: parts, chapters, sections, paragraphs, scene breaks, code, and manuscript metadata.
+
+Org manuscript inputs use the same letter-subtree boundary as Org scripts.
+Each resolved file is filtered independently before concatenation for Typst,
+PDF, DOCX or ODT rendering.
 
 ## Revision History
 

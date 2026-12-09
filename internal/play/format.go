@@ -17,6 +17,7 @@ const (
 	FormatPDF      Format = "pdf"
 	FormatDOCX     Format = "docx"
 	FormatODT      Format = "odt"
+	FormatHTML     Format = "html"
 )
 
 func FormatFromPath(path string) (Format, error) {
@@ -37,6 +38,8 @@ func FormatFromPath(path string) (Format, error) {
 		return FormatODT, nil
 	case ".docx":
 		return FormatDOCX, nil
+	case ".html":
+		return FormatHTML, nil
 	default:
 		return "", fmt.Errorf("Unrecognised file extension: %s", ext)
 	}
@@ -56,6 +59,8 @@ func ParseFormat(name string) (Format, error) {
 		return FormatODT, nil
 	case "docx":
 		return FormatDOCX, nil
+	case "html":
+		return FormatHTML, nil
 	default:
 		return "", fmt.Errorf("Unrecognised format: %s", name)
 	}

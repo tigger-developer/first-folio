@@ -1,7 +1,7 @@
 #+SCHEMA: https://github.com/tigger-developer/first-folio/blob/master/schema/letter.org
 #+TITLE: First Folio Org Letter Schema
-#+VERSION: 0.5
-#+DATE: 2026-10-19
+#+VERSION: 0.6
+#+DATE: 2026-12-02
 #+STARTUP: overview
 #+OPTIONS: toc:2 num:nil
 
@@ -77,13 +77,14 @@ or underscores.
 - =--dir DIRECTORY= :: Choose the PDF output directory.
 - =--prefix PREFIX= :: Choose the filename prefix.
 
-Play conversion must ignore =:letter:= subtrees when processing a combined
-Org document. That exclusion is an outstanding implementation defect tracked
-by [[file:../docs/work.org::#w-040][W040 - Exclude cover-letter sections from document rendering]].
-It does not make letters part of any other source format.
+Play conversion and Org manuscript rendering ignore complete schema-conforming
+level-one =:letter:= subtrees. Manuscript filtering is applied to each physical
+input before files are joined. =folio letter= alone consumes those subtrees from
+the original source. This does not make letters part of another source format.
 
 * Reference and revision history
 
+- 0.6, 2026-12-02 :: Record all-output document exclusion while preserving the original letter-command source.
 - 0.5, 2026-10-19 :: Distinguish native DOCX parsing from the configured ODT writer and retain the PDF YAML cascade.
 
 - [[file:../docs/folio-letter-help.md][Letter command reference]].

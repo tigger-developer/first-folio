@@ -36,19 +36,23 @@ Writers work across multiple tools and workflows. A play may be drafted in Emacs
 
 | Path | Read | Write | Notes |
 |------|------|-------|-------|
-| Org-mode play | Yes | Yes | Structured Org with heading-level dramatic semantics |
+| Org-mode play | Yes | Yes | Structured Org with heading-level dramatic semantics; embedded letter subtrees are document-excluded |
 | Markdown play | Yes | Yes | Convention-based Markdown play contract |
 | Fountain play | Yes | Yes | Documented supported Fountain subset |
 | Typst/PDF play | No | Yes | British, US stage-play, or US screenplay layout |
+| Semantic HTML play fragment | No | Yes | Versioned, presentation-independent structure for Hugo |
 | DOCX play | No | Yes | Editable script export with [documented layout limits](format-docx.md) |
 | ODT play | No | Yes | Configured Pandoc export with [documented layout limits](format-odt.md) |
-| Org-mode manuscript | Yes | No | Native office parsing; PDF/Typst canonicalizes through the Markdown contract |
+| Org-mode manuscript | Yes | No | Native office parsing; PDF/Typst canonicalizes through the Markdown contract; embedded letter subtrees are excluded per input |
 | Markdown manuscript | Yes | No | Canonical manuscript input contract |
 | Typst/PDF manuscript | No | Yes | British or US manuscript layout |
 | DOCX/ODT manuscript | No | Yes | Editable prose with the PDF renderer's YAML cascade |
 | Org-mode letter sections | Yes | No | Recipient-specific letters rendered to PDF, DOCX or ODT |
 
-PDF and Typst are final-output formats. Manuscript text-format emission and source-document images remain outside the current contract.
+PDF, Typst and semantic HTML are final-output formats. HTML is an embeddable
+script fragment rather than a complete page or a round-trip source format.
+Manuscript text-format emission and source-document images remain outside the
+current contract.
 
 ## Future: a gentle interface
 
