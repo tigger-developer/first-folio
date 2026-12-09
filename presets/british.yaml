@@ -391,6 +391,7 @@ folio:
     margin: 20mm
     gutter: 0mm
     date-format: "2 January 2006"
+    wordcount-format: "105,001 words"
 
     font:
       family: Libertinus Sans

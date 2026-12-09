@@ -12,7 +12,7 @@ The [Org manuscript schema](../schema/manuscript.org) defines its declaration an
 
 ## Metadata Contract
 
-All org front matter values are treated as manuscript strings. `#+WORDCOUNT: about 90,000 words`, `#+WORDCOUNT: approx 100k words`, `#+WORDCOUNT: 20.000 mots`, and `#+WORDCOUNT: 90000` are all valid because the field is rendered as entered. Dates should be written as ISO strings such as `2026-07-06`; rendered output uses `folio.manuscript.date-format`.
+All org front matter values are treated as manuscript strings. `#+WORDCOUNT: about 90,000 words`, `#+WORDCOUNT: approx 100k words`, `#+WORDCOUNT: 20.000 mots`, and `#+WORDCOUNT: 90000` render as entered. `#+WORDCOUNT: auto` instead calculates ordinary prose and block-quotation words for PDF, DOCX and ODT without modifying the source. Its token rule, exclusions and example-driven display format are documented under [automatic manuscript word counts](config.md#automatic-manuscript-word-counts). Dates should be written as ISO strings such as `2026-07-06`; rendered output uses `folio.manuscript.date-format`.
 
 Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, `DATE`, `VERSION`, `WORDCOUNT`, `CONTACT-NAME`, `ADDRESS`, `PHONE`, `EMAIL`, and `WEBSITE`. `ATTRIBUTION` is optional and defaults to empty; when set, it prefixes the author name with a space, so `#+ATTRIBUTION: by` and `#+AUTHOR: Example Author` render as `by Example Author`. `AUTHOR-ATTRIBUTION` is accepted as a compatibility alias. `CONTACT-NAME` is optional and is used only for the title-page contact block; it does not default to the manuscript author.
 
@@ -26,7 +26,7 @@ Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, 
 | `#+ATTRIBUTION: by` | Optional author attribution prefix |
 | `#+DATE: 2026-07-06` | Manuscript date |
 | `#+VERSION: Draft 4` | Draft/version marker |
-| `#+WORDCOUNT: about 90,000 words` | Approximate word count |
+| `#+WORDCOUNT: auto` | Calculated prose word count; literal text remains supported |
 | `#+CONTACT-NAME: Example Agent` | Optional title-page contact name |
 | `#+ADDRESS: ...` | Postal address |
 | `#+PHONE: ...` | Phone number |

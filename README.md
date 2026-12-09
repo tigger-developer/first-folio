@@ -48,6 +48,12 @@ folio letter letters.org --format docx
 folio letter letters.org --format odt
 ```
 
+Set manuscript metadata to `wordcount: auto` or `#+WORDCOUNT: auto` to count
+ordinary prose and block quotations for PDF, DOCX and ODT title matter. Configure
+the display with an example such as
+`folio.manuscript.wordcount-format: "105,001 words"`; see the
+[configuration reference](docs/config.md#automatic-manuscript-word-counts).
+
 Org prose uses `--` for an en dash, `---` for an em dash, `...` for an
 ellipsis and `\-` for a discretionary soft hyphen. Text inside `=verbatim=` or
 `~code~` spans stays literal. Named Org footnotes may contain paragraphs

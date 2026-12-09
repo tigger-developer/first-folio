@@ -12,7 +12,7 @@ Markdown manuscript input is a limited prose contract, separate from the Markdow
 
 Examples declare `schema: https://github.com/tigger-developer/first-folio/blob/master/schema/manuscript.md` in YAML frontmatter. The existing Markdown serializer emits that declaration even with empty metadata. The public manuscript command writes Typst, PDF, DOCX or ODT, selected by the target extension, without a schema declaration in those outputs. Office export uses the same source contract and PDF YAML cascade. Its source parsing is native; only ODT output invokes Pandoc. The PDF/Typst route retains its existing Pandoc dependency.
 
-All YAML frontmatter values are treated as manuscript strings. Quote values when that keeps the intent clearest, but the parser also accepts YAML scalars and converts them to strings, so `wordcount: about 90,000 words`, `wordcount: approx 100k words`, `wordcount: 20.000 mots`, and `wordcount: 90000` are all valid. Dates should be written as ISO strings such as `2026-07-06`; rendered output uses `folio.manuscript.date-format`.
+All YAML frontmatter values are treated as manuscript strings. Quote values when that keeps the intent clearest, but the parser also accepts YAML scalars and converts them to strings, so `wordcount: about 90,000 words`, `wordcount: approx 100k words`, `wordcount: 20.000 mots`, and `wordcount: 90000` render as entered. `wordcount: auto` instead calculates ordinary prose and block-quotation words for PDF, DOCX and ODT without rewriting the source. Its token rule, exclusions and example-driven display format are documented under [automatic manuscript word counts](config.md#automatic-manuscript-word-counts). Dates should be written as ISO strings such as `2026-07-06`; rendered output uses `folio.manuscript.date-format`.
 
 Supported frontmatter fields are `title`, `subtitle`, `author`, `attribution`, `date`, `version`, `wordcount`, `contact-name`, `address`, `phone`, `email`, and `website`. `attribution` is optional and defaults to empty; when set, it prefixes the author name with a space, so `attribution: by` and `author: Example Author` render as `by Example Author`. `author-attribution` is accepted as a compatibility alias. `contact-name` is optional and is used only for the title-page contact block; it does not default to the manuscript author.
 
@@ -69,7 +69,7 @@ author: Example Author
 attribution: by
 date: 2026-07-06
 version: Draft 2
-wordcount: about 90,000 words
+wordcount: auto
 contact-name: Example Agent
 address: 100 Example Street / Sample City / Exampleland
 phone: +353 1 000 0000

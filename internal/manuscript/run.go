@@ -75,6 +75,9 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	applyMetadataOverrides(&doc.Metadata, opts, cfg)
+	if err = applyAutomaticWordCount(inputSet.Format, text, &doc.Metadata, cfg); err != nil {
+		return err
+	}
 	// #16 AC16.4: when chapter.number-reset is "never", renumber chapters
 	// continuously across all parts. Parser defaults to per-part reset.
 	if cfg.Folio.Manuscript.Chapter.NumberReset == "never" {
