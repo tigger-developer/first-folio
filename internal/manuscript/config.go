@@ -112,6 +112,7 @@ type Folio struct {
 
 type ManuscriptConfig struct {
 	Style              string              `yaml:"style"`
+	WordCountFormat    string              `yaml:"wordcount-format"`
 	Page               string              `yaml:"page"`
 	Margin             string              `yaml:"margin"`
 	Font               FontConfig          `yaml:"font"`
