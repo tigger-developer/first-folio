@@ -1,13 +1,13 @@
 Usage: folio convert <source> [target] [options]
 
 Convert a play from one format to another.
-Format is deduced from file extensions (.org, .md, .fountain, .ftn, .typ, .pdf, .docx, .odt).
+Format is deduced from file extensions (.org, .md, .fountain, .ftn, .html, .typ, .pdf, .docx, .odt).
 
 When no target file is given, output goes to stdout.
 Use --to to specify the output format for stdout mode.
 
 Options:
-  --to FORMAT              Output format (org, md, fountain, pdf, docx, odt)
+  --to FORMAT              Output format (org, md, fountain, html, pdf, docx, odt)
   --style STYLE            Layout style: british (default), us, or screenplay
   --force                  Force binary output to terminal
   --preserve-footnotes     Keep attributed notes as DOCX footnotes
@@ -28,6 +28,11 @@ PDF, DOCX and ODT interpret Org *bold* and /italic/ according to the source form
 Markdown and Fountain retain **bold** and *italic*. Footnotes use the same rules.
 DOCX converts exact [Name] wrote: and timestamped attribution forms to comments
 unless --preserve-footnotes is set. PDF is unchanged; ODT always keeps footnotes.
+
+HTML output is a versioned semantic script fragment for a consuming Hugo theme,
+not a complete page. Use a .html target for atomic file publication or --to html
+for standard output. It includes no CSS, JavaScript or inline styles. The normal
+render switches and source-relative configuration cascade apply.
 
 Config: ~/.config/first-folio/script.yaml plus the nearest script.yaml found by
 walking from the source directory towards HOME. Style-specific sibling files

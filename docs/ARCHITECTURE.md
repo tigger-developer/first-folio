@@ -14,7 +14,7 @@ First Folio is a CLI-first Go application. One `folio` executable owns stage-pla
 
 The subcommands are:
 
-- `folio convert`: parses Org, Markdown, or Fountain stage plays into typed events and emits Org, Markdown, Fountain, Typst, PDF, DOCX, or ODT.
+- `folio convert`: parses Org, Markdown, or Fountain stage plays into typed events and emits Org, Markdown, Fountain, semantic HTML, Typst, PDF, DOCX, or ODT.
 - `folio letter`: parses Org `:letter:` sections and renders recipient-specific PDF, DOCX or ODT files.
 - `folio manuscript`: parses Markdown or Org prose manuscripts and renders Typst, PDF, DOCX or ODT.
 
@@ -58,7 +58,7 @@ same-line dialogue keeps its existing grid layout.
 
 Stage plays and manuscripts intentionally retain separate semantic models.
 
-Stage-play parsers produce typed events for metadata, acts, scenes, direct scene-introduction paragraphs, directions, speakers, dialogue, character tables, transitions, props, global intro material, and footnotes. Text emitters preserve scene introductions as semantic source content. PDF, DOCX and ODT apply `render.frontmatter` to them at the rendered-output boundary, while script PDF rendering prepares escaped template data from the event stream.
+Stage-play parsers produce typed events for metadata, acts, scenes, direct scene-introduction paragraphs, directions, speakers, dialogue, character tables, transitions, props, global intro material, and footnotes. Text emitters preserve scene introductions as semantic source content. PDF, DOCX, ODT and semantic HTML apply `render.frontmatter` to them at the rendered-output boundary, while script PDF rendering prepares escaped template data from the event stream.
 
 Manuscripts use metadata plus prose blocks such as parts, chapters, sections, paragraphs, lists, tables, code, blockquotes, links, scene breaks, and footnotes. Source-document images are not yet part of the manuscript contract; generated ISBN barcode SVGs are a separate copyright-page facility. The PDF/Typst route retains Org canonicalization through Markdown. Office output parses both source forms natively through `internal/source`, retaining the same documented manuscript semantics.
 
@@ -105,6 +105,15 @@ Monospace typography is configured once at `folio.mono.font` for script, letter 
 For manuscript mode, the shared loader records each external YAML file successfully loaded as a layer. The existing warning channel passes one resolved-path diagnostic per file, in cascade order, to both Typst/PDF and office command routes for stderr emission. Built-in presets, source frontmatter, CLI values, and other command modes do not produce load diagnostics. Warning collection does not change the merged configuration.
 
 ## Rendering
+
+Semantic HTML is a sibling event-stream emitter in `internal/play`. It returns
+one versioned `article.folio-script` fragment with stable structural classes,
+source-aware inline markup and reciprocal public-note links. The app applies
+the ordinary script filters before emission and publishes file output through
+a same-directory staged rename. The emitter owns neither a document shell nor
+CSS, JavaScript or Hugo templates; presentation remains the consuming theme's
+responsibility. Exact reviewer-attribution notes and unreachable definitions
+are omitted before serialization.
 
 DOCX is a sibling output route after script parsing, configuration and filtering.
 The `docx_*.go` adapter builds native WordprocessingML with `encoding/xml`,

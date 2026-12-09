@@ -6,7 +6,11 @@ last-updated: "2026-10-22"
 
 # Format Overview
 
-First Folio converts stage plays between three text-based formats (org-mode, Markdown, Fountain) and exports PDF, DOCX and ODT. All script conversions pass through a shared **event stream** - a sequence of typed semantic events representing the structure of a play. Input parsers and output writers consume this model; no direct format-to-format conversion paths exist.
+First Folio converts stage plays between three text-based formats (org-mode,
+Markdown, Fountain) and exports PDF, DOCX, ODT and semantic HTML. All script
+conversions pass through a shared **event stream**: a sequence of typed semantic
+events representing the structure of a play. Input parsers and output writers
+consume this model; no direct format-to-format conversion paths exist.
 
 ## Supported Formats
 
@@ -20,6 +24,7 @@ First Folio converts stage plays between three text-based formats (org-mode, Mar
 | PDF (via Typst) | - | Yes | [typst.app](https://typst.app) |
 | DOCX script | - | Yes | [Support and limitations](format-docx.md) |
 | ODT script | - | Yes | [Support and limitations](format-odt.md) |
+| Semantic HTML script | - | Yes | [Fragment contract](format-html.md) |
 
 ## The Event Stream
 
@@ -81,7 +86,7 @@ Text emitters preserve only the metadata keys they explicitly render. Org and Ma
 
 For Org input, every `folio convert` writer receives the source after complete
 level-one `:letter:` subtrees have been excluded. This boundary applies equally
-to Org, Markdown, Fountain, Typst, PDF, DOCX and ODT output; it does not alter
+to Org, Markdown, Fountain, Typst, PDF, DOCX, ODT and semantic HTML output; it does not alter
 Markdown or Fountain input.
 
 ### Rendering toggles

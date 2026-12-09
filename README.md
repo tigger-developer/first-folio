@@ -26,6 +26,9 @@ folio convert play.org play.odt
 # Convert to Fountain
 folio convert play.org play.fountain
 
+# Emit semantic HTML for a Hugo content fragment
+folio convert play.org content/plays/play/index.html
+
 # Output to stdout
 folio convert play.org --to md
 
@@ -132,6 +135,7 @@ Standalone `.typ` files still require fonts on the compiling host.
 | Org-mode | Yes | Yes | [docs/format-org.md](docs/format-org.md) |
 | Markdown | Yes | Yes | [docs/format-markdown.md](docs/format-markdown.md) |
 | Fountain | Yes | Yes | [docs/format-fountain.md](docs/format-fountain.md) |
+| Semantic HTML fragment | - | Yes | [docs/format-html.md](docs/format-html.md) |
 | PDF (via Typst) | - | Yes | - |
 | DOCX script, manuscript or letter | - | Yes | [Support and limitations](docs/format-docx.md) |
 | ODT script, manuscript or letter | - | Yes | [Support and limitations](docs/format-odt.md) |
@@ -268,6 +272,7 @@ make vulncheck # Go dependency and reachable-code vulnerability gate
 - [Architecture](docs/ARCHITECTURE.md) - Go runtime, document models, configuration, and rendering boundaries
 - [Configuration](docs/config.md) - config schema, precedence, shared keys, migration
 - [Formats](docs/formats.md) - format overview, event stream, and fidelity matrix
+	- [Semantic HTML](docs/format-html.md) - versioned script fragment for Hugo integration
   - [Org-mode](docs/format-org.md) - org-mode play format schema
   - [Markdown](docs/format-markdown.md) - Markdown play format schema
   - [Fountain](docs/format-fountain.md) - Fountain format schema and fidelity analysis
