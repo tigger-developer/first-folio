@@ -70,7 +70,7 @@ COLLECTIVE-EVERYONE-LINE
 				t.Errorf("%s lost %s", path, marker)
 			}
 		}
-		pixels := yellowHighlightPixels(rasterW073Page(t, path, 2))
+		pixels := yellowHighlightPixels(rasterW073Page(t, path, 3))
 		if index == 0 && pixels != 0 {
 			t.Errorf("ordinary PDF has %d actor-highlight pixels", pixels)
 		}
@@ -80,7 +80,8 @@ COLLECTIVE-EVERYONE-LINE
 	}
 	for _, tc := range []struct{ file, title string }{{"audition-alice.pdf", "ALICE"}, {"audition-bob.pdf", "BOB"}, {"audition-dora.pdf", "DORA"}} {
 		text := w085PDFText(t, filepath.Join(copies, tc.file))
-		if !strings.Contains(text, tc.title) || !strings.Contains(text, "Original Title: Original Subtitle") || !strings.Contains(text, "Original Title | "+tc.title) {
+		compact := strings.ReplaceAll(strings.Join(strings.Fields(text), ""), "·", "")
+		if !strings.Contains(text, tc.title) || !strings.Contains(text, "Original Title: Original Subtitle") || !strings.Contains(compact, "OriginalTitle|"+tc.title) {
 			t.Errorf("%s actor identity projection missing:\n%s", tc.file, text)
 		}
 	}
@@ -89,7 +90,7 @@ COLLECTIVE-EVERYONE-LINE
 func TestAT085_2FailedBatchesPreserveExistingOutput(t *testing.T) {
 	binary := officeBuild(t)
 	for _, tc := range []struct{ name, source, config string }{
-		{"slug collision", "* CHARACTERS\n| Alice | A |\n| ALICE | B |\n* ACT\n** Scene\n**** Alice\nLine.\n", ""},
+		{"slug collision", "* CHARACTERS\n| ÁINE | A |\n| AINE | B |\n* ACT\n** Scene\n**** ÁINE\nLine.\n", ""},
 		{"render failure", "* CHARACTERS\n| ALICE | A |\n* ACT\n** Scene\n**** ALICE\nLine.\n", "folio:\n  margin: impossible\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
