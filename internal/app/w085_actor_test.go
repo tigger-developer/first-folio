@@ -196,8 +196,11 @@ func TestRT085_4UnsupportedFormsRemainBounded(t *testing.T) {
 	}
 	var stdout, stderr bytes.Buffer
 	status := Run([]string{"convert", source, filepath.Join(dir, "supported.pdf"), "--character-pdfs", filepath.Join(dir, "supported")}, strings.NewReader(""), &stdout, &stderr)
-	if status == 0 || strings.Contains(stderr.String(), "requires an explicit PDF") {
-		t.Errorf("supported PDF form rejected at option boundary: status=%d stderr=%q", status, stderr.String())
+	if status != 0 {
+		t.Errorf("supported PDF form rejected: status=%d stderr=%q", status, stderr.String())
+	}
+	if entries, err := os.ReadDir(filepath.Join(dir, "supported")); err != nil || len(entries) != 1 {
+		t.Errorf("supported PDF form actor files=%v error=%v", entries, err)
 	}
 }
 
