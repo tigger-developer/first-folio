@@ -10,7 +10,7 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-085-1-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test ./internal/play ./internal/app -run '^TestRT085' -count=1 -v
 :EVIDENCE: Individual, compound, three-person, collective, non-speaking and undeclared-speaker cases reached the actor-planning scaffold and failed with character PDF actor planning is not implemented; the Typst assertion likewise reached the absent actor renderer.
 :END:
@@ -19,7 +19,7 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-085-2-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test ./internal/play ./internal/app -run '^TestRT085' -count=1 -v
 :EVIDENCE: Primary, alias, ALL, EVERYONE, SMALL, unnamed and two-name direction cases reached the actor-planning scaffold and failed before whole-block Typst highlighting could pass.
 :END:
@@ -28,25 +28,25 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-085-3-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test ./internal/app -run '^TestRT085' -count=1 -v
 :EVIDENCE: Missing and existing roots, Unicode slugging, empty and case-folded collisions, unsafe roots and unsafe actor targets reached the output-planning scaffold and failed with character PDF output planning is not implemented.
 :END:
 
-** GREEN RT085.4 - Existing and unsupported conversion forms remain bounded :testdef:
+** RED RT085.4 - Existing and unsupported conversion forms remain bounded :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-4-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test ./internal/app -run '^TestRT085' -count=1 -v
-:EVIDENCE: Preservation GREEN: Org, Markdown and Fountain conversions without the option succeeded; stdout, Typst, DOCX and ODT option forms failed without creating directories; the explicit PDF form crossed option validation and reached only the intentional not-implemented scaffold.
+:EVIDENCE: Org, Markdown and Fountain conversions without the option succeeded and stdout, Typst, DOCX and ODT forms were rejected safely; the corrected supported-PDF assertion reached the intentional not-implemented scaffold and failed because no actor directory or copy was produced.
 :END:
 
 ** RED RT085.5 - Actor display metadata remains separate from running metadata :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-085-5-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test ./internal/app -run '^TestRT085' -count=1 -v
 :EVIDENCE: Title plus subtitle, each single value, neither value and both title-page modes reached the actor-rendering scaffold and failed before actor display and running-token separation could pass.
 :END:
@@ -57,7 +57,7 @@
 :PROPERTIES:
 :CUSTOM_ID: at-085-1-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT085' -count=1 -timeout=20m -v
 :EVIDENCE: The newly built executable accepted the public option and explicit PDF form, then returned --character-pdfs is not implemented before the ordinary plus three actor PDFs, extracted text and raster assertions could pass.
 :END:
@@ -66,7 +66,7 @@
 :PROPERTIES:
 :CUSTOM_ID: at-085-2-result
 :TIMESTAMP: 2026-12-09T16:18:37Z
-:REVISION: a146ee7b9078e2c613495e675cbe315dc2c3e3cb
+:REVISION: 6306e200cca4954c64280b3d4a1bb6ede926a0fd
 :COMMAND: go test -tags folio_acceptance ./internal/app -run '^TestAT085' -count=1 -timeout=20m -v
 :EVIDENCE: Collision and invalid-render sentinel cases preserved both targets at the scaffold boundary; the occupied-root case remained RED because the scaffold did not yet report the responsible path.
 :END:

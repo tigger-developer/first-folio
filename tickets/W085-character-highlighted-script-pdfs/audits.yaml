@@ -173,3 +173,38 @@ reviews:
       - "Same-context author self-review; this is not independent assurance."
       - "PASS approves the written test package for implementation only; it is not delivery approval."
       - "UT085.1 remains human-only."
+  - id: test-code-c1-r2
+    timestamp: "2026-12-09T16:24:56Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "6306e200cca4954c64280b3d4a1bb6ede926a0fd"
+      delta: "a146ee7b9078e2c613495e675cbe315dc2c3e3cb..6306e200cca4954c64280b3d4a1bb6ede926a0fd"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W085 acceptance and regression definitions"
+      - "TESTING.md and REVIEW.md test-code criteria"
+    evidence:
+      - "RT085.4 now requires the explicit PDF file-target form to succeed and publish one actor copy, while retaining independent checks that Org, Markdown and Fountain remain unchanged without the option and that stdout, Typst, DOCX and ODT option forms fail before directory creation."
+      - "The exact corrected scaffold candidate was executed in a detached worktree: the supported PDF case failed at the intentional not-implemented boundary, so RT085.4 is meaningful RED rather than a false preservation GREEN."
+      - "All other round-one coverage remains present and unchanged, including five actor variants, whole-block direction selection, unsafe path types, metadata projection and built-CLI PDF plus failure-preservation acceptance boundaries."
+      - "The candidate contains no actor planning, rendering or publication behaviour beyond the approved option scaffold."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: TC085-R2-1
+        disposition: remediated
+        reason: "The supported PDF option case no longer expects a non-zero scaffold result; it now asserts eventual successful batch behaviour."
+        evidence: "6306e200cca4954c64280b3d4a1bb6ede926a0fd"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "PASS approves the corrected test package for implementation only; it is not delivery approval."
