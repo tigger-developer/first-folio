@@ -208,3 +208,43 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "PASS approves the corrected test package for implementation only; it is not delivery approval."
+  - id: test-code-c1-r3
+    timestamp: "2026-12-09T16:27:10Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "7c77132b38578bf0d2a7bac6d31443e99a2e9e67"
+      delta: "6306e200cca4954c64280b3d4a1bb6ede926a0fd..7c77132b38578bf0d2a7bac6d31443e99a2e9e67"
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Approved W085 acceptance and regression definitions"
+      - "TESTING.md and REVIEW.md test-code criteria"
+    evidence:
+      - "AT085.1 now inspects the actual body page containing speech and directions rather than a cast page, while retaining full-text, exact-file-set, cover-title, subtitle and running-matter assertions."
+      - "The running-header assertion normalizes PDF extractor glyph spacing without weakening the required Original Title plus actor identity content."
+      - "AT085.2 now uses distinct ÁINE and AINE identities that deterministically collide after approved filename sanitization; differently cased spellings would correctly collapse to one semantic identity and were not a credible collision fixture."
+      - "The exact corrected scaffold candidate was executed in a detached worktree and both acceptance groups remained meaningfully RED at the public not-implemented boundary."
+      - "No production behaviour is present in the candidate; all previously approved RT and AT coverage remains intact."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: TC085-R3-1
+        disposition: remediated
+        reason: "Raster inspection now targets the body page where actor-highlighted events occur."
+        evidence: "7c77132b38578bf0d2a7bac6d31443e99a2e9e67"
+      - finding_id: TC085-R3-2
+        disposition: remediated
+        reason: "The collision fixture now supplies two distinct semantic actors whose sanitized suffixes collide."
+        evidence: "7c77132b38578bf0d2a7bac6d31443e99a2e9e67"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "PASS approves the corrected test package for implementation only; it is not delivery approval."
