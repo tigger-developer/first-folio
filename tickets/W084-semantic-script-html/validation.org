@@ -84,10 +84,13 @@
 
 * User tests
 
-** AMBER UT084.1 - Generated script is usable in the Hugo theme :testdef:
+** GREEN UT084.1 - Generated script is usable in the Hugo theme :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ut-084-1-result
-:REASON: Requires operator inspection after automated delivery evidence passes.
+:TIMESTAMP: 2026-12-10T01:49:44Z
+:REVISION: 82c23e3b9cfc824b4ac40226316891c6a41e4bd2
+:EVIDENCE: Operator explicitly reported all three pending user tests passing on 2026-12-10 after the candidates were merged to master.
 :END:
 
 - Method :: User validation.
+- Result :: PASS reported by the operator; exact Hugo project, browser and viewing conditions were not recorded.
