@@ -3,12 +3,79 @@
 package manuscript
 
 import (
+	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/tigger-developer/first-folio/internal/office"
 )
 
+func resolveLogoGeometry(cfg Config) error {
+	layout, err := officeLayout(cfg)
+	if err != nil {
+		return err
+	}
+	a := cfg.Logo
+	size, err := office.Points(a.Size, 0, 0)
+	if err != nil {
+		return err
+	}
+	scale := size / math.Max(a.Width, a.Height)
+	a.WidthPT, a.HeightPT = a.Width*scale, a.Height*scale
+	a.GapPT, err = office.Points(a.SpaceBefore, layout.Styles["FolioBody"].Size, 0)
+	if err != nil {
+		return err
+	}
+	page := layout.Page
+	if a.WidthPT > page.Width-page.Left-page.Right-page.Gutter || a.HeightPT > page.Height-page.Top-page.Bottom {
+		return fmt.Errorf("folio.publisher-logo.size does not fit the manuscript page")
+	}
+	return nil
+}
+
+// Reserve the visible title and footer rows before handing geometry to either writer.
+func checkLogoFit(meta Metadata, cfg Config) error {
+	a := cfg.Logo
+	if a == nil {
+		return nil
+	}
+	plan, err := officeLayout(cfg)
+	if err != nil {
+		return err
+	}
+	page := plan.Page
+	width := page.Width - page.Left - page.Right - page.Gutter
+	tp := cfg.Folio.Manuscript.TitlePage
+	height := a.HeightPT
+	hasText := false
+	for _, row := range []struct {
+		role, text string
+		enabled    bool
+	}{{"Title", meta.Title, tp.IncludeTitle}, {"Subtitle", meta.Subtitle, tp.IncludeSubtitle}, {"Author", meta.Author, tp.IncludeAuthor}} {
+		if !row.enabled || row.text == "" {
+			continue
+		}
+		hasText = true
+		style := plan.Styles["Folio"+row.role]
+		for _, line := range strings.Split(row.text, "\n") {
+			lines := math.Max(1, math.Ceil(float64(len([]rune(line)))*style.Size*0.55/width))
+			height += lines * (office.CapHeight(style) + 0.65*style.Size)
+		}
+	}
+	if hasText {
+		height += a.GapPT
+	} else {
+		a.GapPT = 0
+	}
+	if tp.IncludeWordCount && meta.WordCount != "" || tp.IncludeVersion && meta.Version != "" || tp.IncludeDate && meta.Date != "" {
+		height += plan.Styles["FolioBody"].Line
+	}
+	if height > page.Height-page.Top-page.Bottom {
+		return fmt.Errorf("folio.publisher-logo does not fit the manuscript title group above the footer")
+	}
+	return nil
+}
 func officeLayout(cfg Config) (office.Prose, error) {
 	ms := cfg.Folio.Manuscript
 	p := office.Prose{Anchors: map[string]string{}, Styles: map[string]office.Style{}, Boundaries: map[string]office.Boundary{}, Placements: map[string]office.Placement{}, Images: map[string][]byte{}, InitialNumberFormat: ms.PageNumbering.FrontmatterFormat}

@@ -67,7 +67,13 @@ func (p *Prose) nativeDOCX(blocks []Node) ([]byte, error) {
 	}
 	types := []docxNode{ox("Override").attr("PartName", "/docProps/core.xml").attr("ContentType", "application/vnd.openxmlformats-package.core-properties+xml")}
 	if len(b.assets) > 0 {
-		types = append(types, ox("Default").attr("Extension", "svg").attr("ContentType", "image/svg+xml"))
+		for _, ext := range []string{"svg", "png", "jpeg"} {
+			mime := "image/" + ext
+			if ext == "svg" {
+				mime = "image/svg+xml"
+			}
+			types = append(types, ox("Default").attr("Extension", ext).attr("ContentType", mime))
+		}
 	}
 	if err = officeAppendXML(files, "[Content_Types].xml", "Types", types...); err != nil {
 		return nil, err
@@ -485,7 +491,21 @@ func (b *proseDOCX) image(c []any) ([]docxNode, error) {
 		return nil, fmt.Errorf("invalid generated image target")
 	}
 	uri, _ := target[0].(string)
+	ext := "svg"
+	label := "ISBN barcode"
+	widthEMU := int64(1440000)
+	heightEMU := int64(0)
 	prefix := "data:image/svg+xml;base64,"
+	if a := b.plan.PublisherImage; a != nil && proseAttr(c[0], "height") != "" {
+		prefix = "data:" + a.MIME + ";base64,"
+		ext = strings.TrimPrefix(a.MIME, "image/")
+		if ext == "svg+xml" {
+			ext = "svg"
+		}
+		label = "Publisher logo"
+		widthEMU = int64(math.Round(a.Width * 12700))
+		heightEMU = int64(math.Round(a.Height * 12700))
+	}
 	if !strings.HasPrefix(uri, prefix) {
 		return nil, fmt.Errorf("only generated local barcode images are supported")
 	}
@@ -493,23 +513,27 @@ func (b *proseDOCX) image(c []any) ([]docxNode, error) {
 	if err != nil {
 		return nil, err
 	}
-	var svg struct {
-		ViewBox string `xml:"viewBox,attr"`
+	if heightEMU == 0 {
+		var svg struct {
+			ViewBox string `xml:"viewBox,attr"`
+		}
+		if err := xml.Unmarshal(data, &svg); err != nil {
+			return nil, fmt.Errorf("reading generated SVG dimensions: %w", err)
+		}
+		var x, y, width, height float64
+		if n, err := fmt.Sscanf(svg.ViewBox, "%f %f %f %f", &x, &y, &width, &height); err != nil || n != 4 || width <= 0 || height <= 0 {
+			return nil, fmt.Errorf("invalid generated SVG viewBox %q", svg.ViewBox)
+		}
+		heightEMU = int64(math.Round(float64(widthEMU) * height / width))
 	}
-	if err := xml.Unmarshal(data, &svg); err != nil {
-		return nil, fmt.Errorf("reading generated SVG dimensions: %w", err)
-	}
-	var x, y, width, height float64
-	if n, err := fmt.Sscanf(svg.ViewBox, "%f %f %f %f", &x, &y, &width, &height); err != nil || n != 4 || width <= 0 || height <= 0 {
-		return nil, fmt.Errorf("invalid generated SVG viewBox %q", svg.ViewBox)
-	}
-	imageHeight := strconv.FormatInt(int64(math.Round(1440000*height/width)), 10)
+	imageWidth := strconv.FormatInt(widthEMU, 10)
+	imageHeight := strconv.FormatInt(heightEMU, 10)
 	id := "proseImage" + dxInt(len(b.assets)+1)
-	name := "media/" + id + ".svg"
+	name := "media/" + id + "." + ext
 	b.assets["word/"+name] = data
 	b.relationships = append(b.relationships, docxRelationship(id, "image", name))
 	// DrawingML remains a packaged image, separate from editable body text.
-	pic := ox("pic:pic", ox("pic:nvPicPr", ox("pic:cNvPr").attr("id", "0").attr("name", "ISBN barcode"), ox("pic:cNvPicPr")), ox("pic:blipFill", ox("a:blip").attr("r:embed", id), ox("a:stretch", ox("a:fillRect"))), ox("pic:spPr", ox("a:xfrm", ox("a:off").attr("x", "0").attr("y", "0"), ox("a:ext").attr("cx", "1440000").attr("cy", imageHeight)), ox("a:prstGeom", ox("a:avLst")).attr("prst", "rect"))).attr("xmlns:pic", "http://schemas.openxmlformats.org/drawingml/2006/picture")
-	drawing := dx("drawing", ox("wp:inline", ox("wp:extent").attr("cx", "1440000").attr("cy", imageHeight), ox("wp:docPr").attr("id", dxInt(len(b.assets))).attr("name", "ISBN barcode"), ox("a:graphic", ox("a:graphicData", pic).attr("uri", "http://schemas.openxmlformats.org/drawingml/2006/picture")).attr("xmlns:a", "http://schemas.openxmlformats.org/drawingml/2006/main")).attr("xmlns:wp", "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"))
+	pic := ox("pic:pic", ox("pic:nvPicPr", ox("pic:cNvPr").attr("id", "0").attr("name", label).attr("descr", label), ox("pic:cNvPicPr")), ox("pic:blipFill", ox("a:blip").attr("r:embed", id), ox("a:stretch", ox("a:fillRect"))), ox("pic:spPr", ox("a:xfrm", ox("a:off").attr("x", "0").attr("y", "0"), ox("a:ext").attr("cx", imageWidth).attr("cy", imageHeight)), ox("a:prstGeom", ox("a:avLst")).attr("prst", "rect"))).attr("xmlns:pic", "http://schemas.openxmlformats.org/drawingml/2006/picture")
+	drawing := dx("drawing", ox("wp:inline", ox("wp:extent").attr("cx", imageWidth).attr("cy", imageHeight), ox("wp:docPr").attr("id", dxInt(len(b.assets))).attr("name", label).attr("descr", label), ox("a:graphic", ox("a:graphicData", pic).attr("uri", "http://schemas.openxmlformats.org/drawingml/2006/picture")).attr("xmlns:a", "http://schemas.openxmlformats.org/drawingml/2006/main")).attr("xmlns:wp", "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"))
 	return []docxNode{dx("r", drawing)}, nil
 }

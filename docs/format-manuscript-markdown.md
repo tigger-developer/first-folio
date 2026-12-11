@@ -105,3 +105,7 @@ described in the table; the example no longer embeds HTML-comment syntax.
 - 0.4, 2026-09-17: Record that fenced code blocks take their typography from the monospace font role, that configured stretch scales them proportionally, and that `code-block` carries layout only.
 - 0.3, 2026-09-10: Add the manuscript schema declaration, use YAML document-version metadata, and describe private-section syntax without embedding HTML comments.
 - 0.2, 2026-08-10: Previous manuscript-reference revision.
+
+## Publisher logo
+
+Set `folio.publisher-logo.path` in the first Markdown input's YAML frontmatter to select its publisher mark. Other logo settings inherit through the usual manuscript cascade.

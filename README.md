@@ -342,3 +342,7 @@ MIT - Copyright Tadhg O'Brien
 ## Acknowledgements
 
 - Historical dependency: [YAML::Tiny](https://metacpan.org/pod/YAML::Tiny) v1.76 was embedded before the Go migration and was removed with the Perl runtime in issue #10.
+
+## Publisher logo
+
+Manuscript title pages can include a centred publisher logo in PDF, DOCX and ODT. See [manuscript configuration](docs/folio-manuscript-help.md#publisher-logo).

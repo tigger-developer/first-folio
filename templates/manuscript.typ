@@ -416,6 +416,7 @@
     #v(2em)
     #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
   ]{{end}}
+  {{with .Config.Logo}}#block(width: 100%, above: {{.GapPT}}pt, below: 0pt)[#align(center, image("publisher.{{.Format}}", width: {{.WidthPT}}pt, height: {{.HeightPT}}pt))]{{end}}
 ]
 
 {{if .IsUS}}

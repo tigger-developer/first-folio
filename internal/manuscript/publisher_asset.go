@@ -21,9 +21,10 @@ import (
 
 type publisherAsset struct {
 	sharedconfig.PublisherLogo
-	Data          []byte
-	Format        string
-	Width, Height float64
+	WidthPT, HeightPT, GapPT float64
+	Data                     []byte
+	Format                   string
+	Width, Height            float64
 }
 
 func readPublisherAsset(dir string, settings sharedconfig.PublisherLogo) (*publisherAsset, error) {

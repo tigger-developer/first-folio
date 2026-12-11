@@ -58,6 +58,9 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 	if err = applyAutomaticWordCount(inputs.Format, text, &meta, cfg); err != nil {
 		return err
 	}
+	if err := checkLogoFit(meta, cfg); err != nil {
+		return err
+	}
 	format := strings.ToLower(strings.TrimPrefix(filepath.Ext(opts.Output), "."))
 	if opts.DryRun {
 		printDryRun(stdout, inputs, opts, cfg)

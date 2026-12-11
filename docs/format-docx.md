@@ -197,3 +197,7 @@ the product ODT route. The native DOCX writer serves scripts, manuscripts and le
 - 1.1 (2026-10-11): Link the separate configured ODT exporter; retain DOCX behaviour.
 
 - 1.0 (2026-10-11): Document native DOCX adoption and its supported subset.
+
+## Publisher logo
+
+Manuscript DOCX packages the original publisher artwork as an inline drawing under the author. The title and footer metadata remain editable paragraphs.

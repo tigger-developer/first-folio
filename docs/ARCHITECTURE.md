@@ -338,3 +338,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 - 0.3 (2026-08-10): Previous architecture baseline.
 
 - 0.10 (2026-10-11): Add ODT JSON projection and generated ODF reference.
+
+## Publisher logo
+
+The manuscript configuration loader resolves and validates the publisher image once. The PDF and Office projections consume the same original bytes, aspect ratio and physical dimensions. Word and OpenDocument package the image alongside editable title matter.

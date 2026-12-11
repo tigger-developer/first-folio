@@ -51,6 +51,36 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 			p.Styles[role] = style
 			title = append(title, office.Paragraph(role, officeTextLines(item.text)))
 		}
+		if logo := cfg.Logo; logo != nil {
+			role := "FolioPublisherLogo"
+			mime := "image/" + logo.Format
+			if logo.Format == "svg" {
+				mime = "image/svg+xml"
+			}
+			p.PublisherImage = &office.GeneratedImage{Data: logo.Data, MIME: mime, Width: logo.WidthPT, Height: logo.HeightPT}
+			placement := officeTitlePlacement("Author", "group", tp)
+			placement.Horizontal = "center"
+			p.Placements[role] = placement
+			style := p.Styles["FolioBody"]
+			style.Align = "center"
+			style.Line = 0
+			style.First = 0
+			style.After = 0
+			idx := len(title)
+			for i, node := range title {
+				if p.Placements[officeBlockRole(node)].Group == "footer" {
+					idx = i
+					break
+				}
+			}
+			if idx > 0 {
+				style.Before = logo.GapPT
+			}
+			p.Styles[role] = style
+			title = append(title, office.Node{})
+			copy(title[idx+1:], title[idx:])
+			title[idx] = office.Paragraph(role, nil)
+		}
 		if len(title) > 0 {
 			first := title[0].Content.([]any)[0].([]any)[2].([][]string)[0][1]
 			p.Boundaries[first] = office.Boundary{Title: true, TitleNumber: tp.PageNumber, SkipHeader: true, SkipFooter: !tp.PageNumber, NumberFormat: ms.PageNumbering.FrontmatterFormat}

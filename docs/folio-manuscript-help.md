@@ -86,3 +86,16 @@ External ISBN barcode SVG:
   This writes manuscript.barcode.svg beside manuscript.pdf.
   Use render-and-file instead of file to embed the barcode in the
   manuscript and write the external SVG.
+
+## Publisher logo
+
+PDF, DOCX and ODT place the publisher logo horizontally centred beneath the author. The word count retains its independent footer position. The first input determines the directory for relative paths. Omitting the path, disabling the logo or disabling the manuscript title page skips artwork loading.
+
+```yaml
+folio:
+  publisher-logo:
+    enabled: true
+    path: art/publisher.svg  # Local PNG, JPEG or static SVG
+    size: 30mm               # Longest axis, with proportions preserved
+    space-before: 1.5em      # Non-negative body-font em or mm
+```
