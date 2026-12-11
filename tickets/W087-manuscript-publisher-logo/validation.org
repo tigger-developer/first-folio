@@ -9,7 +9,7 @@
 ** RED AT087.1 - All manuscript formats render the configured logo :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-1-result
-:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
+:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: DOCX, ODT: zero matching original media parts. PDF: zero painted logo bounds.
 :END:
@@ -17,7 +17,7 @@
 ** RED AT087.2 - Invalid publication preserves existing targets :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-2-result
-:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
+:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Invalid active artwork and layout configuration accepted and sentinel targets replaced.
 :END:
@@ -27,7 +27,7 @@
 ** RED RT087.1 - Asset validation preserves supported image facts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-1-result
-:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
+:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Original media missing and malformed/unsafe inputs accepted.
 :END:
@@ -37,7 +37,7 @@
 ** RED RT087.2 - Shared placement and geometry are deterministic :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-2-result
-:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
+:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: No matching native extent for portrait, square or landscape.
 :END:
@@ -45,7 +45,7 @@
 ** RED RT087.3 - Cascade and disabled states preserve compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-3-result
-:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
+:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Winning source artwork absent and active script and letter exports published.
 :END:
@@ -57,3 +57,7 @@
 :CUSTOM_ID: ut-087-1-result
 :REASON: Operator inspection of the rendered candidates required.
 :END:
+
+* Execution history
+- 2026-12-11 :: Commit 8151a76 exercised all automated cases in 142.370 seconds. Real LibreOffice exports of DOCX and ODT showed empty logo bounds on page one. The underlying packages also lacked the original artwork. Oversized title artwork replaced sentinel targets. Global size inheritance and raster geometry rejection were absent.
+- Earlier candidates :: 535fa65 and 05eff1d reproduced the initial missing artwork and validation failures. The canonical audit record identifies the first test-code assessment and its candidate.
