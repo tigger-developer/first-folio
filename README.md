@@ -346,3 +346,7 @@ MIT - Copyright Tadhg O'Brien
 ## Publisher logo
 
 Manuscript title pages can include a centred publisher logo in PDF, DOCX and ODT. See [manuscript configuration](docs/folio-manuscript-help.md#publisher-logo).
+
+## EPUB publication
+
+Publish a reflowable EPUB 3 book from Org or Markdown with `folio manuscript 1.md 1.epub`. Supply a title and an ebook ISBN or stable identifier. See [EPUB metadata and artwork](docs/folio-manuscript-help.md#epub-publication).

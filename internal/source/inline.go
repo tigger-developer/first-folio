@@ -10,6 +10,7 @@ import (
 )
 
 type parser struct {
+	imageSource                       func(string) (string, error)
 	format                            string
 	script, literalTypography, breaks bool
 	notes                             map[string][]string
@@ -109,6 +110,23 @@ func (p *parser) inline(text string, depth int) ([]Node, error) {
 				if !hasLabel {
 					label = target
 				}
+				if p.imageSource != nil && imageTarget(target) && (!hasLabel || strings.HasPrefix(target, "file:")) {
+					src, err := p.imageSource(strings.TrimPrefix(target, "file:"))
+					if err != nil {
+						return nil, err
+					}
+					if err = flush(); err != nil {
+						return nil, err
+					}
+					if !hasLabel {
+						label = ""
+					}
+					if err = p.addInline(&out, node("Image", []any{attr(), []Node{node("Str", label)}, []string{src, ""}})); err != nil {
+						return nil, err
+					}
+					i += end + 4
+					continue
+				}
 				if !hasLabel && imageTarget(target) {
 					return nil, fmt.Errorf("source images are unsupported")
 				}
@@ -124,6 +142,29 @@ func (p *parser) inline(text string, depth int) ([]Node, error) {
 				}
 				i += end + 4
 				continue
+			}
+		}
+		if p.imageSource != nil && p.format == "markdown" && strings.HasPrefix(text[i:], "![") {
+			end := strings.Index(text[i+2:], "](")
+			if end >= 0 {
+				start := i + end + 4
+				close := strings.IndexByte(text[start:], ')')
+				if close >= 0 {
+					dest := strings.TrimSpace(text[start : start+close])
+					dest, _, _ = strings.Cut(dest, " \"")
+					src, err := p.imageSource(strings.Trim(dest, "<>"))
+					if err != nil {
+						return nil, err
+					}
+					if err = flush(); err != nil {
+						return nil, err
+					}
+					if err = p.addInline(&out, node("Image", []any{attr(), []Node{node("Str", text[i+2:i+2+end])}, []string{src, ""}})); err != nil {
+						return nil, err
+					}
+					i = start + close + 1
+					continue
+				}
 			}
 		}
 		if text[i] == '[' {

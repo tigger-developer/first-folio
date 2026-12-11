@@ -51,7 +51,7 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	extension := strings.ToLower(filepath.Ext(opts.Output))
-	if extension == ".docx" || extension == ".odt" {
+	if extension == ".epub" || extension == ".docx" || extension == ".odt" {
 		return runOffice(inputSet, opts, stdout, stderr)
 	}
 
@@ -122,7 +122,7 @@ func writeManuscriptOutput(typst string, output string, cfg Config) error {
 			return err
 		}
 	default:
-		return fmt.Errorf("manuscript output must end in .pdf, .typ, .docx or .odt")
+		return fmt.Errorf("manuscript output must end in .pdf, .typ, .docx, .odt or .epub")
 	}
 	return writeBarcodeSidecar(output, cfg.Folio.Manuscript.Copyright)
 }

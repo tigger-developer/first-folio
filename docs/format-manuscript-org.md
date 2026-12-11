@@ -118,3 +118,7 @@ This planning note is excluded.
 ## Publisher logo
 
 An Org manuscript can use `folio.publisher-logo` in its accompanying YAML configuration. Resolve the artwork path relative to the first manuscript file.
+
+## EPUB publication
+
+Use `#+LANGUAGE: en-IE`, `#+IDENTIFIER: urn:example:my-book` and optional `#+RIGHTS:` in the Org manuscript. EPUB embeds source-relative local artwork, including a labelled image such as `[[file:art/apple.png][An apple]]`.

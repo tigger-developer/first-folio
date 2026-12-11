@@ -725,6 +725,12 @@ func applyMarkdownFrontmatter(meta *Metadata, values map[string]any) {
 		switch strings.ToLower(strings.TrimSpace(key)) {
 		case "title":
 			meta.Title = frontmatterString(value)
+		case "language":
+			meta.Language = frontmatterString(value)
+		case "identifier":
+			meta.Identifier = frontmatterString(value)
+		case "rights":
+			meta.Rights = frontmatterString(value)
 		case "subtitle":
 			meta.Subtitle = frontmatterString(value)
 		case "author":
@@ -791,6 +797,12 @@ func parseOrgMetadata(meta *Metadata, line string) bool {
 	switch key {
 	case "title":
 		meta.Title = value
+	case "language":
+		meta.Language = value
+	case "identifier":
+		meta.Identifier = value
+	case "rights":
+		meta.Rights = value
 	case "subtitle":
 		meta.Subtitle = value
 	case "author":

@@ -3,18 +3,19 @@
 package manuscript
 
 type Metadata struct {
-	Title             string
-	Subtitle          string
-	Author            string
-	AuthorAttribution string
-	Date              string
-	Version           string
-	WordCount         string
-	ContactName       string
-	Address           string
-	Phone             string
-	Email             string
-	Website           string
+	Language, Identifier, Rights string
+	Title                        string
+	Subtitle                     string
+	Author                       string
+	AuthorAttribution            string
+	Date                         string
+	Version                      string
+	WordCount                    string
+	ContactName                  string
+	Address                      string
+	Phone                        string
+	Email                        string
+	Website                      string
 }
 
 type Block struct {

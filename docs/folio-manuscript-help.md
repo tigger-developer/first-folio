@@ -1,6 +1,6 @@
 Usage: folio manuscript <input>... <target> [options]
 
-Render Markdown or org-mode prose manuscript chapters to .typ, .pdf, .docx or .odt.
+Render Markdown or org-mode prose manuscript chapters to .typ, .pdf, .docx, .odt or .epub.
 
 Options:
   --style british|us          Manuscript preset, default british
@@ -99,3 +99,31 @@ folio:
     size: 30mm               # Longest axis, with proportions preserved
     bottom-offset: 20mm      # Raise the logo 20mm to clear a centred word count
 ```
+
+## EPUB publication
+
+Run a single file or supply several chapters in reading order.
+
+```sh
+folio manuscript 1.md 1.epub
+folio manuscript part-one.org part-two.org novel.epub
+```
+
+Include the title and either a stable identifier or the ebook edition's ISBN. The ISBN takes precedence. Give each edition its own identifier. Language defaults to English.
+
+```yaml
+title: The Orchard
+language: en-IE
+identifier: urn:example:the-orchard-ebook
+folio:
+  cover-image:
+    enabled: true
+    path: art/cover.jpg
+    alt: An apple tree in winter
+```
+
+The optional cover uses the original PNG or JPEG relative to the first input. Its default description is "Cover of" followed by the resolved title. The interior publisher logo follows its own switch. Within the EPUB it appears in the reflowable title matter. The bottom offset applies to printed pages.
+
+Visible contents follow the manuscript TOC setting. Reader navigation remains available. Part and chapter labels follow manuscript numbering. Reader settings control text size and page breaks. Running headers, footers, print page numbers and blank pages are omitted.
+
+For reader validation, check the library cover, chapter navigation and footnote return links at two text sizes in Apple Books and a second reader. Use a KDP draft preview for Amazon import validation.

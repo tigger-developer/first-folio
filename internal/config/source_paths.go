@@ -18,7 +18,7 @@ func ScriptSourcePaths() (map[string]struct{}, error) {
 	}
 	for _, path := range []string{
 		"folio.cover-image.enabled",
-		"folio.cover-image.path",
+		"folio.cover-image.path", "folio.cover-image.alt",
 		"folio.cover-image.mode",
 		"folio.cover-image.placement",
 		"folio.cover-image.size",

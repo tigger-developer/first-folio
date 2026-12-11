@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -82,7 +83,11 @@ func (b BlankPageMode) TypstDirective() string {
 }
 
 type Config struct {
-	Logo *publisherAsset `yaml:"-"`
+	Language            string          `yaml:"language"`
+	Identifier          string          `yaml:"identifier"`
+	Rights              string          `yaml:"rights"`
+	CoverPath, CoverAlt string          `yaml:"-"`
+	Logo                *publisherAsset `yaml:"-"`
 	// Warnings contains user configuration migration diagnostics for the caller to emit.
 	Warnings          []string `yaml:"-"`
 	Title             string   `yaml:"title"`
@@ -372,14 +377,36 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 	if err != nil {
 		return Config{}, err
 	}
-	if _, enabled, err := merged.CoverImage(); err != nil {
-		return Config{}, err
-	} else if enabled {
-		return Config{}, fmt.Errorf("folio.cover-image is not supported by folio manuscript")
-	}
+
 	var cfg Config
 	if err := merged.Decode(&cfg); err != nil {
 		return Config{}, err
+	}
+	if strings.EqualFold(filepath.Ext(opts.Output), ".epub") {
+		if raw, ok := merged.Get("folio.cover-image"); ok && raw != nil {
+			block, ok := raw.(map[string]any)
+			if !ok {
+				return Config{}, fmt.Errorf("folio.cover-image must be a mapping")
+			}
+			active := true
+			if v, exists := block["enabled"]; exists {
+				active, ok = v.(bool)
+				if !ok {
+					return Config{}, fmt.Errorf("folio.cover-image.enabled must be boolean")
+				}
+			}
+			if active {
+				for k, dest := range map[string]*string{"path": &cfg.CoverPath, "alt": &cfg.CoverAlt} {
+					if v := block[k]; v != nil {
+						str, ok := v.(string)
+						if !ok {
+							return Config{}, fmt.Errorf("folio.cover-image.%s must be text", k)
+						}
+						*dest = str
+					}
+				}
+			}
+		}
 	}
 	settings, err := merged.PublisherLogo(sharedconfig.ModeManuscript)
 	if err != nil {

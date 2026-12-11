@@ -119,3 +119,7 @@ PDF, DOCX or ODT rendering.
 - 0.2, 2026-08-10: Previous format-overview revision.
 
 - 0.5, 2026-10-11: Add configured Pandoc ODT export alongside DOCX.
+
+## EPUB publication
+
+The `.epub` manuscript target publishes reflowable EPUB 3 with a navigation document and legacy NCX. Readers control font size and pagination.
