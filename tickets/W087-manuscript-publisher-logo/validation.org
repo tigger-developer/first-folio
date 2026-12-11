@@ -6,6 +6,37 @@
 
 * Automated tests
 
+** AT087.1 - All manuscript formats render the configured logo :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-087-1-result
+:END:
+
+** AT087.2 - Invalid publication preserves existing targets :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-087-2-result
+:END:
+
 * Automated regression
 
+** RT087.1 - Asset validation preserves supported image facts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-087-1-result
+:END:
+
+** RT087.2 - Shared placement and geometry are deterministic :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-087-2-result
+:END:
+
+** RT087.3 - Cascade and disabled states preserve compatibility :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-087-3-result
+:END:
+
 * User tests
+
+** AMBER UT087.1 - Publisher identity is usable in real documents :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-087-1-result
+:REASON: Operator inspection of the rendered candidates required.
+:END:
