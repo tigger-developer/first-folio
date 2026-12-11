@@ -288,6 +288,11 @@ func TestRT087Cascade(t *testing.T) {
 	dir := t.TempDir()
 	src := logoSource(t, dir, "md")
 	raw := logoFixture(t, "png")
+	global := filepath.Join(dir, "empty-home", ".config", "first-folio")
+	if err := os.MkdirAll(global, 0700); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(global, "script.yaml"), "folio:\n  publisher-logo:\n    path: global-missing.png\n    size: 42mm\n")
 	writeFile(t, filepath.Join(dir, "art.png"), string(raw))
 	writeFile(t, src, "---\ntitle: SourceProbe\nfolio:\n  publisher-logo:\n    path: art.png\n---\nBody.\n")
 	logoConfig(t, dir, "missing.png", "")
@@ -301,6 +306,9 @@ func TestRT087Cascade(t *testing.T) {
 	}
 	if !found {
 		t.Error("winning source artwork absent")
+	}
+	if !bytes.Contains(logoMembers(t, out)["word/document.xml"], []byte(`cx="1512000"`)) {
+		t.Error("42mm user size lost when local/source path merged")
 	}
 	src = logoSource(t, dir, "org")
 	for _, c := range []string{"    enabled: false\n", "  manuscript:\n    title-page:\n      enabled: false\n"} {
