@@ -1,0 +1,145 @@
+#+TITLE: W088 - Publish reflowable manuscript EPUBs
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+** Outcome
+- Publish a *reflowable EPUB 3* from the same manuscript sources used for print.
+** Before
+- The manuscript command selects print and editable formats by target extension.
+** After
+- Readers can navigate numbered parts, chapters and linked notes and resize text. The book carries publication metadata, optional cover and publisher mark.
+** Changes
+- The =.epub= extension selects Pandoc's EPUB 3 writer. *Folio owns the reading order*, display labels and resource selection.
+** Unchanged
+- Script title-page design retains its existing controls. The EPUB book cover and interior publisher logo have independent roles.
+** Edge cases
+- *Print outputs skip the cover asset.* A missing active EPUB asset or missing book identity fails before publication.
+** Decisions
+- Use =folio.cover-image= for artwork. Supply EPUB navigation and legacy NCX in one publication. Reading systems control pagination.
+** Next step
+- Review this definition. Delivery depends on W087 manuscript publisher logos.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+** Authority and dependencies
+- Product :: [[file:../../docs/folio-manuscript-help.md][Manuscript invocation and cascade]], [[file:../../docs/config.md][configuration reference]] and [[file:../../docs/ARCHITECTURE.md][architecture]].
+- Prerequisite :: Before delivery, verify [[file:../W087-manuscript-publisher-logo/spec.org][W087 manuscript publisher logos]] is delivered on the integration base. Consume its resolved logo and title-group rules.
+- Writer contract :: [[https://pandoc.org/MANUAL.html][Pandoc manual]], [[https://www.w3.org/TR/epub-33/][EPUB 3.3]] and [[https://kdp.amazon.com/en_US/help/topic/G200634390][KDP supported inputs]]. A local Pandoc 3.9.0.2 probe with explicit language produced OPF, XHTML navigation, NCX and a spine. EPUBCheck reported zero errors and warnings against 3.3. This establishes writer capability. Store acceptance requires human validation.
+- Scope :: Reflowable books from existing Org and Markdown manuscript inputs, including ordered multi-file input. Fixed layout, EPUB 2 export, Kindle binaries and store submission are outside delivery.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+** AC088.1 - Publish a conforming navigable book :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-088-1
+:END:
+- Criterion :: The extension selects a valid EPUB 3 package with *ordered reading content*, hierarchical linked navigation and matching NCX destinations. Visible contents follow the manuscript TOC switch.
+- Proven by :: [[#at-088-1][Rendered book and navigation]] and [[#ut-088-1][Reader and Kindle inspection]].
+** AC088.2 - Preserve manuscript content through reflow :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-088-2
+:END:
+- Criterion :: Part and chapter labels match existing manuscript numbering, case and formatting choices in content and navigation. Compatible manuscript features follow the projection below. Text reflows with reader font changes.
+- Proven by :: [[#rt-088-1][Semantic projection]], [[#at-088-1][Rendered book and navigation]] and [[#ut-088-1][Reader and Kindle inspection]].
+** AC088.3 - Select the shared cover independently of interior matter :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-088-3
+:END:
+- Criterion :: A configured active cover becomes one designated EPUB cover with accessible text. It can coexist with W087's publisher mark. Cover-only settings cause no asset access in manuscript PDF, DOCX and ODT.
+- Proven by :: [[#rt-088-2][Shared configuration and asset isolation]] and [[#at-088-1][Rendered book and navigation]].
+** AC088.4 - Identify the publication and preserve existing targets :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-088-4
+:END:
+- Criterion :: The package identifies the book with its resolved title, language and stable identifier across builds. Invalid required metadata, invalid active assets and writer failures produce an actionable diagnostic and preserve existing output.
+- Proven by :: [[#rt-088-2][Shared configuration and asset isolation]] and [[#at-088-1][Rendered book and navigation]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+** RT088.1 - Semantic projection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-088-1
+:END:
+- Covers :: [[#ac-088-1][Navigable book]] and [[#ac-088-2][Manuscript content]].
+- Procedure :: Use equivalent native Org and Markdown fixtures with two parts, repeated chapter names, custom numbering, accented text, private material, rich inline content and a multi-paragraph note. Compare the projected heading labels against the existing manuscript formatter. Assert unique anchor targets, note text and paragraph boundaries, included matter order and absence of private text and running furniture.
+- Retention :: Persistent Go regression.
+** RT088.2 - Shared configuration and asset isolation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-088-2
+:END:
+- Covers :: [[#ac-088-3][Shared cover]] and [[#ac-088-4][Publication identity and failures]].
+- Procedure :: Through the CLI use conflicting source and local cover paths from a different working directory. Exercise PNG and JPEG, explicit and default alt, disabled cover with a missing path, enabled cover with interior title disabled, and logo plus cover. Inspect package declarations and XHTML. Render PDF, DOCX and ODT with a missing active cover and check ordinary content and absence of cover. Retain existing script background/inset fixtures and exercise shared alt with a valid script layout.
+- Failures :: Test absent identity, invalid language, missing or malformed active artwork and writer failure against sentinel target bytes. Require non-zero status, field or writer diagnostic, preserved bytes and clean staging. Test ISBN precedence and explicit identifier fallback on repeated exports.
+- Retention :: Persistent Go regressions using existing CLI/package helpers.
+** AT088.1 - Rendered book and navigation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-088-1
+:END:
+- Covers :: [[#ac-088-1][Navigable book]], [[#ac-088-2][Manuscript content]], [[#ac-088-3][Shared cover]] and [[#ac-088-4][Publication identity]].
+- Procedure :: Invoke the built CLI on multi-file Org and Markdown books with real Pandoc. Run EPUBCheck locally on both. Resolve the OPF via container.xml and follow manifest, spine, nav, NCX, note links and backlinks. Compare chapter display text and nesting to expected formatted labels and order. Check title, language, stable identity, contributor, optional rights, cover media bytes, alt, colophon, logo, copyright, TOC switch and visible word count against fixtures.
+- Expected :: Zero validation errors or warnings, every local reference resolves, every intended chapter and note occurs once in reading order, artwork is embedded and the book is readable offline.
+- Retention :: Ticket-specific repeatable acceptance test.
+** UT088.1 - Reader and Kindle inspection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-088-1
+:END:
+- Covers :: [[#ac-088-1][Navigable book]], [[#ac-088-2][Manuscript content]] and [[#ac-088-3][Shared cover]].
+- Procedure :: Open a representative book in Apple Books and a second independent reader. Check library cover, first pages, navigation, notes and return links at two text sizes. In an operator-controlled KDP draft, import the EPUB and inspect the preview including its cover and chapter navigation. Record reader versions, import result and any conversion warnings separately.
+- Expected :: Text remains legible and reflows, headings retain their names, links reach the intended paragraphs, the cover appears once and KDP's draft preview opens successfully. Human control ends at preview.
+- Record :: Record dated observations in validation.org. EPUBCheck and local readers cannot establish KDP acceptance. No separate OT is required.
+
+* Edge Cases
+- With visible contents disabled, maintain reader navigation. With chapters but no parts, use a flat chapter list. Duplicate display labels receive distinct internal IDs.
+- Missing cover path disables artwork. Explicitly disabled cover bypasses file lookup. With the interior title page hidden, an active cover still opens the book.
+- ISBN identifies the *ebook edition*. Document that a print edition's ISBN must not be copied into an ebook configuration. A valid explicit identifier supports books without ISBNs.
+
+* Solution Design
+** Invocation and configuration
+#+begin_example
+folio manuscript chapters/01.md chapters/02.md book.epub
+folio manuscript book.org book.epub --dry-run
+#+end_example
+#+begin_src yaml
+language: en-IE
+identifier: urn:uuid:3827b68b-e8be-46ff-a58c-31134aff19eb
+folio:
+  cover-image:
+    enabled: true
+    path: artwork/cover.jpg
+    alt: "The Glass Orchard, illustrated by a tree in winter"
+#+end_src
+- Merge :: Use the existing manuscript cascade: presets, global files, supported first-input source layer, local files, then applicable CLI overrides. Introduce language and identifier as reusable document metadata in YAML, first Markdown frontmatter and Org metadata keywords. No new CLI flag. Resolve final cover path relative to the first resolved manuscript source.
+- Metadata :: Require a non-empty title. Use explicit BCP 47 language, default =en= independent of process locale. Emit a normalized ISBN URN for a valid configured ebook ISBN, otherwise use a non-empty explicit stable identifier. Reject malformed configured ISBNs. Map author, subtitle, publisher, rights and publication date when supplied. Omit an unparseable display date from publication metadata. Emit a UTC modification timestamp. Keep private contact details out of OPF metadata.
+- Cover :: Share =enabled= and =path= with scripts and accept optional =alt=, defaulting to “Cover of [resolved title]”. Load bounded PNG/JPEG via existing cover-asset conventions. Separate common selection from script-only mode, layout, treatment and title-page visibility checks. EPUB consumes the whole original image. Print manuscript targets bypass cover validation and I/O. Script layout continues through its own validator.
+** Manuscript projection
+- Source :: Feed the native manuscript semantic tree into a Pandoc JSON writer input after normal private/embedded-letter exclusion and metadata resolution. Reuse existing heading-label calculation, including resets, prefixes and case. Set anchor IDs once from structure. Use final heading text for navigation and disable Pandoc's own numbering.
+- Reading order :: Optional cover first, configured title page with publisher mark and title metadata, copyright and visible contents in configured order, then body and back matter. Preserve a supplied dedication or colophon in source order. W087 supplies the interior mark. Suppress Pandoc's duplicate generated title page.
+- Reflow :: Retain semantic paragraphs, emphasis, links, lists, tables, quotations, scene breaks, code, images with available descriptions and notes with return links. Preserve configured title-page word count, including automatic counting, when visible. Respect logical heading levels and textual labels. Use relative CSS and responsive images. Discard print-only blank pages, running bands, page numbers, absolute placements and TOC page references.
+- Navigation :: Provide EPUB 3 nav and NCX with valid relative destinations, spine order and landmarks for present cover, title, contents and body. Preserve configured TOC depth and inclusion where possible. If filters remove all entries, provide a link to the start of reading content. Split on logical chapter boundaries while retaining part introductions.
+** Packaging and security impact
+- Invoke the configured local Pandoc through the existing process wrapper using argument vectors, staged validated media and conversion-local working files. Render offline using explicit local resources. Keep ordinary external hyperlinks as links. Reject remote image retrieval, raw active markup and unexpected resource paths. Pass manuscript data as data, and reuse existing byte, process and archive limits. Handle cancellation and failed validation before atomic publication.
+- Validate links, package identity and required members before publishing. Use EPUBCheck for delivery acceptance. Dry-run validates inputs, metadata and active local assets and reports the target without publishing.
+- External evidence :: EPUBCheck establishes conformance for tested books. Accessibility and reader behaviour also require human observation. Preserve only supportable accessibility metadata.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+- Entry :: Operator definition sign-off, separate delivery authority and delivered W087 logo support on the selected base. Verify the actual W087 interface at admission.
+- Implementation :: Start with both RTs and the AT. Record meaningful RED or justified preservation GREEN before the test-code audit. Reuse existing Go CLI fixtures, XML/ZIP inspection and real Pandoc. Record execution in validation.org and reviews in audits.yaml.
+- Documentation :: Update README.md, docs/ARCHITECTURE.md, docs/config.md, docs/folio-manuscript-help.md, manuscript format guides, schema/manuscript.md and presets/british.yaml. Show the CLI invocation, shared annotated cover fields, language default, stable identity, renderer boundaries and reader/KDP validation procedure.
