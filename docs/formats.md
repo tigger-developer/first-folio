@@ -109,7 +109,7 @@ Suppression is applied between the parser and emitter - the parser always emits 
 
 Org manuscript inputs use the same letter-subtree boundary as Org scripts.
 Each resolved file is filtered independently before concatenation for Typst,
-PDF, DOCX or ODT rendering.
+PDF, DOCX, ODT or EPUB rendering.
 
 ## Revision History
 

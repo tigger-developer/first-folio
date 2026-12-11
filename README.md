@@ -132,7 +132,7 @@ go run ./cmd/update-homebrew --publish-tap /path/to/homebrew-tap 0.4.16
 
 - **Go 1.26+** (build only; Homebrew installs a compiled binary)
 - **Typst** (required only for PDF output)
-- **Pandoc** (required for ODT writing and the existing manuscript PDF/Typst route; every DOCX route is native)
+- **Pandoc** supplies the EPUB 3 and ODT writers and supports the manuscript PDF/Typst route. DOCX uses the native writer.
 
 Iosevka Publish, a customized Iosevka family, is bundled with the executable
 under the [SIL Open Font Licence](fonts/iosevka-publish/LICENSE.md). US script
