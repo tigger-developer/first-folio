@@ -308,24 +308,19 @@ func TestAT073_2InvalidAndUnsupportedCoverInputFailsAtomically(t *testing.T) {
 		}
 	})
 
-	for _, command := range []string{"manuscript"} {
-		t.Run("unsupported "+command+" consumer", func(t *testing.T) {
-			dir, home := t.TempDir(), t.TempDir()
-			source, target := filepath.Join(dir, "source.md"), filepath.Join(dir, command+".pdf")
-			writeAppFile(t, source, "---\ntitle: Unsupported cover\n---\n\n## Section\n\nBody.\n")
-			writeW073PNG(t, filepath.Join(dir, "cover.png"), 100, 50, color.RGBA{R: 230, G: 20, B: 150, A: 255})
-			writeAppFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: cover.png\n    mode: background\n")
-			const sentinel = "existing target sentinel"
-			writeAppFile(t, target, sentinel)
-			_, diagnostic, err := officeRun(t, binary, t.TempDir(), officeEnv(t, home, nil), command, source, target)
-			if err == nil || !strings.Contains(diagnostic, "cover") {
-				t.Fatalf("expected unsupported cover failure, err=%v diagnostic=%s", err, diagnostic)
-			}
-			if got := readAppFile(t, target); got != sentinel {
-				t.Fatalf("target changed: %q", got)
-			}
-		})
-	}
+	t.Run("manuscript print skips shared cover", func(t *testing.T) {
+		dir, home := t.TempDir(), t.TempDir()
+		source, target := filepath.Join(dir, "source.md"), filepath.Join(dir, "manuscript.pdf")
+		writeAppFile(t, source, "---\ntitle: Print manuscript\n---\n\n## Section\n\nBody.\n")
+		writeAppFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: absent.png\n    mode: background\n")
+		_, diagnostic, err := officeRun(t, binary, t.TempDir(), officeEnv(t, home, nil), "manuscript", source, target)
+		if err != nil {
+			t.Fatalf("print manuscript accessed cover: %v %s", err, diagnostic)
+		}
+		if !strings.HasPrefix(readAppFile(t, target), "%PDF-") {
+			t.Error("expected a PDF manuscript")
+		}
+	})
 
 	t.Run("unsupported letter consumer", func(t *testing.T) {
 		dir, home := t.TempDir(), t.TempDir()
