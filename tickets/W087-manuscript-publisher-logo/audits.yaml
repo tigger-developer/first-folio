@@ -149,3 +149,22 @@ reviews:
       - {finding_id: TC3, disposition: resolved, reason: "Failure tests compare output-directory inventory and reject disclosure of a unique artwork marker.", evidence: "TestAT087FailurePreservesOutput at 8151a76"}
     provisional_conditions: []
     limitations: ["Same-context test-code review. Physical placement in Microsoft Word and save/reopen behaviour require user validation."]
+  - id: test-code-c2-r1
+    timestamp: "2026-12-11T11:12:42Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 2
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate: {commit: "c926a1f3d653dff797501c68623b9a8e98e25034", delta: null}
+    live_operator_supervision: {requester_confirmed: false, reviewer_confirmed: false}
+    verdict: PASS
+    criteria: ["Approved bottom-margin amendment and word-count collision rule", "REVIEW.md test-code criteria"]
+    evidence: ["Rendered-page assertions measure the lower edge against the configured physical margin and offset. A CLI matrix checks intersecting word count, sentinel preservation and zero offset with no count in all three formats. The new collision test reproduced the missing key at the real configuration boundary."]
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations: ["Human Word and Writer inspection remains pending."]

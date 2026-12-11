@@ -34,12 +34,12 @@
 
 - 2026-12-11 :: Directories and oversized raster and SVG files were accepted. A valid same-document fragment SVG was absent from the package.
 
-** GREEN RT087.2 - Shared placement and geometry are deterministic :testdef:
+** RED RT087.2 - Shared placement and geometry are deterministic :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-2-result
-:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
+:REVISION: c926a1f3d653dff797501c68623b9a8e98e25034
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: Portrait, square, landscape, disabled title fields and overflow checks passed.
+:EVIDENCE: The new overlap and zero-offset checks failed for all three formats because bottom-offset was unrecognised.
 :END:
 
 ** GREEN RT087.3 - Cascade and disabled states preserve compatibility :testdef:
