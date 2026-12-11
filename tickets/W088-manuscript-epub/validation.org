@@ -8,7 +8,7 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-088-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
-:REVISION: 4f8b93af763b82a10f274ced5b4259fd0dc92c1a
+:REVISION: 45329d0c279d01c8d579827caf4816a7428fb0b0
 :EVIDENCE: Both native inputs retained numbered headings, prose and multi-paragraph notes with stable package identity.
 :END:
 
@@ -16,7 +16,7 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-088-2-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
-:REVISION: 4f8b93af763b82a10f274ced5b4259fd0dc92c1a
+:REVISION: 45329d0c279d01c8d579827caf4816a7428fb0b0
 :EVIDENCE: Real CLI tests passed for source cover precedence, print isolation, separate title visibility, ISBN priority, invalid language and sentinel targets.
 :END:
 
@@ -24,7 +24,7 @@
 :PROPERTIES:
 :CUSTOM_ID: at-088-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
-:REVISION: 4f8b93af763b82a10f274ced5b4259fd0dc92c1a
+:REVISION: 45329d0c279d01c8d579827caf4816a7428fb0b0
 :EVIDENCE: EPUBCheck accepted both multi-file packages with warnings treated as failures; manifest, spine, navigation and original artwork checks passed.
 :END:
 
@@ -38,3 +38,5 @@
 - At 942c6ba the unsupported EPUB extension and script-only cover validation blocked publication.
 
 - 4f8b93af763b82a10f274ced5b4259fd0dc92c1a :: The real multi-file Org and Markdown EPUB cases, publication metadata checks, asset isolation matrix, navigation and EPUBCheck passed in 10.298 seconds.
+
+- Integrated candidates :: The combined render matrix on master passed in 230.929 seconds. Both full branch regressions and the final affected-package checks passed. User testing remains AMBER.

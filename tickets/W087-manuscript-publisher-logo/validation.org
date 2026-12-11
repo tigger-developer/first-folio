@@ -9,7 +9,7 @@
 ** GREEN AT087.1 - All manuscript formats render the configured logo :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-1-result
-:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
+:REVISION: 1d418cbb00f8bbef2c222fe8596a19540c210f4c
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: The complete Org and Markdown matrix passed package and rendered-page geometry checks across PDF, DOCX and ODT.
 :END:
@@ -17,7 +17,7 @@
 ** GREEN AT087.2 - Invalid publication preserves existing targets :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-2-result
-:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
+:REVISION: 1d418cbb00f8bbef2c222fe8596a19540c210f4c
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Invalid assets and settings preserved sentinel outputs.
 :END:
@@ -27,7 +27,7 @@
 ** GREEN RT087.1 - Asset validation preserves supported image facts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-1-result
-:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
+:REVISION: 1d418cbb00f8bbef2c222fe8596a19540c210f4c
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Original bytes, format bounds and static SVG checks passed.
 :END:
@@ -37,7 +37,7 @@
 ** GREEN RT087.2 - Shared placement and geometry are deterministic :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-2-result
-:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
+:REVISION: 1d418cbb00f8bbef2c222fe8596a19540c210f4c
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Centred physical lower edge, raised offset, preserved word count, overlap diagnostics and prior target bytes passed across all three outputs.
 :END:
@@ -45,7 +45,7 @@
 ** GREEN RT087.3 - Cascade and disabled states preserve compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-3-result
-:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
+:REVISION: 1d418cbb00f8bbef2c222fe8596a19540c210f4c
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Source overrides, disabled paths, independent footer visibility and mode guards passed.
 :END:
@@ -65,3 +65,5 @@
 - Candidate 7a32364383a6182b9154d08f2e9fe734059166c2 :: All five automated inventory items passed in 141.855 seconds. Office reader checks used LibreOffice headlessly. User validation remains pending.
 
 - cdfa03f64bee6eac4a25e014ba88bc294397d3be :: The revised local placement suite passed in 134.822 seconds. It measured rendered page bounds across all targets and exercised intersecting word-count text with sentinel preservation.
+
+- Integrated candidates :: The combined render matrix on master passed in 230.929 seconds. Both full branch regressions and the final affected-package checks passed. User testing remains AMBER.

@@ -51,3 +51,43 @@ reviews:
     prior_finding_dispositions: []
     provisional_conditions: []
     limitations: ["Reader rendering and KDP preview require operator testing."]
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-11T11:35:00Z'
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate:
+      commit: 45329d0c279d01c8d579827caf4816a7428fb0b0
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - Reflowable EPUB, stable identity, offline assets, reading order, notes and reader
+      navigation
+    - Approved specification, REVIEW.md, TESTING.md and product documentation
+    evidence:
+    - Reviewed the native Org and Markdown projection, heading formatter reuse, source-relative
+      image staging, bounds, OPF identity, manifest and spine, cover descriptions, note
+      return links, navigation, atomic publication and the documented CLI invocation.
+    - The final writer checks the declared OPF, publication identifier, required navigation
+      and spine references. The earlier script-cover acceptance case now verifies manuscript
+      print isolation while preserving its letter expectation.
+    - Full branch regression passed. The merged ticket-specific AT/RT matrix passed
+      in 230.929 seconds. The final affected packages passed on merged master, as did
+      go vet. The vulnerability scan passed with Go 1.27.5. Delivery-code readiness
+      returned true.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - EPUBCheck and package inspection establish conformance for the fixtures. Apple
+      Books, a second reader and KDP preview remain operator-owned.
+    - Same-context author review. The workstation Go 1.27.4 scanner reported four standard-library
+      advisories corrected in Go 1.27.5.

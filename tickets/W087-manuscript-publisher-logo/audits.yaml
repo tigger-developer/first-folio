@@ -168,3 +168,44 @@ reviews:
     prior_finding_dispositions: []
     provisional_conditions: []
     limitations: ["Human Word and Writer inspection remains pending."]
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-11T11:35:00Z'
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate:
+      commit: 1d418cbb00f8bbef2c222fe8596a19540c210f4c
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - Publisher artwork, bottom-margin geometry, physical image bounds and word-count
+      overlap
+    - Approved specification, REVIEW.md, TESTING.md and product documentation
+    evidence:
+    - Reviewed configuration precedence, inactive paths, SVG and raster bounds, page
+      positioning, office media relationships, atomic failure, the active British defaults
+      and the rendered-page assertions.
+    - Static SVG style declarations were initially rejected with the stylesheet element.
+      The published correction accepts local colour styles and rejects resource-loading
+      and active constructs. The DOCX and ODT page anchors now target the physical bottom
+      margin independently of running-band margins.
+    - Full branch regression passed. The merged ticket-specific AT/RT matrix passed
+      in 230.929 seconds. The final affected packages passed on merged master, as did
+      go vet. The vulnerability scan passed with Go 1.27.5. Delivery-code readiness
+      returned true.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - LibreOffice and the PDF renderer were exercised. Microsoft Word and application
+      save/reopen inspection remain operator-owned.
+    - Same-context author review. The workstation Go 1.27.4 scanner reported four standard-library
+      advisories corrected in Go 1.27.5.
