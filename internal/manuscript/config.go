@@ -82,6 +82,7 @@ func (b BlankPageMode) TypstDirective() string {
 }
 
 type Config struct {
+	Logo *publisherAsset `yaml:"-"`
 	// Warnings contains user configuration migration diagnostics for the caller to emit.
 	Warnings          []string `yaml:"-"`
 	Title             string   `yaml:"title"`
@@ -379,6 +380,16 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 	var cfg Config
 	if err := merged.Decode(&cfg); err != nil {
 		return Config{}, err
+	}
+	settings, err := merged.PublisherLogo(sharedconfig.ModeManuscript)
+	if err != nil {
+		return Config{}, err
+	}
+	if settings != nil {
+		cfg.Logo, err = readPublisherAsset(sourceDir, *settings)
+		if err != nil {
+			return Config{}, fmt.Errorf("folio.publisher-logo.path: %w", err)
+		}
 	}
 	cfg.Warnings = merged.Warnings()
 	normalizeConfig(&cfg)

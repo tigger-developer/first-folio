@@ -147,6 +147,11 @@ func Load(opts Options) (Config, error) {
 			}
 		}
 	}
+	if opts.Mode != ModeManuscript {
+		if _, err := (Config{data: base}).PublisherLogo(opts.Mode); err != nil {
+			return Config{}, err
+		}
+	}
 	if _, _, err := (Config{data: base}).CoverImage(); err != nil {
 		return Config{}, err
 	}
