@@ -134,6 +134,9 @@ func Load(opts Options) (Config, error) {
 	// CLI values remain the final and highest-priority layer.
 	mergeLayer(opts.Source)
 	mergeLayer(cliLayer(base, opts.CLI))
+	if _, ok := (Config{data: base}).Get("folio.folio"); ok {
+		warnings = append(warnings, "unrecognised block folio.folio; move its fields directly under folio")
+	}
 	setPath(base, "folio.style", style)
 	if opts.Mode == ModeManuscript {
 		setPath(base, "folio.manuscript.style", style)

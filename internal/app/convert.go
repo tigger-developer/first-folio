@@ -248,9 +248,10 @@ func parseConvertOptions(args []string) (convertOptions, error) {
 	if len(positional) > 2 {
 		return opts, fmt.Errorf("too many positional arguments")
 	}
-	opts.source = positional[0]
+	opts.source = config.ExpandPath(positional[0])
+	opts.characterPDFs = config.ExpandPath(opts.characterPDFs)
 	if len(positional) == 2 {
-		opts.target = positional[1]
+		opts.target = config.ExpandPath(positional[1])
 	}
 	return opts, nil
 }

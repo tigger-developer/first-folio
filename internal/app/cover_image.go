@@ -68,7 +68,7 @@ func planCoverImage(cfg config.Config, sourceDocument string) (*coverImagePlan, 
 	if sourceDocument == "" || sourceDocument == "-" {
 		return nil, fmt.Errorf("folio.cover-image.path cannot be resolved for relative input without a source document path")
 	}
-	path := cover.Path
+	path := config.ExpandPath(cover.Path)
 	if !filepath.IsAbs(path) {
 		path = filepath.Join(filepath.Dir(sourceDocument), path)
 	}

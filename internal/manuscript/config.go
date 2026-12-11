@@ -396,6 +396,9 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 				}
 			}
 			if active {
+				if e := sharedconfig.CoverImageKeys(block); e != nil {
+					cfg.Warnings = append(cfg.Warnings, e.Error())
+				}
 				for k, dest := range map[string]*string{"path": &cfg.CoverPath, "alt": &cfg.CoverAlt} {
 					if v := block[k]; v != nil {
 						str, ok := v.(string)
@@ -413,12 +416,13 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 		return Config{}, err
 	}
 	if settings != nil {
+		settings.Path = sharedconfig.ExpandPath(settings.Path)
 		cfg.Logo, err = readPublisherAsset(sourceDir, *settings)
 		if err != nil {
 			return Config{}, fmt.Errorf("folio.publisher-logo.path: %w", err)
 		}
 	}
-	cfg.Warnings = merged.Warnings()
+	cfg.Warnings = append(merged.Warnings(), cfg.Warnings...)
 	normalizeConfig(&cfg)
 	if err := validateConfig(&cfg); err != nil {
 		return Config{}, err

@@ -27,7 +27,7 @@ func epubBook(t *testing.T, ext, dir string) []string {
 	t.Helper()
 	src := filepath.Join(dir, "first."+ext)
 	next := filepath.Join(dir, "second."+ext)
-	a := "---\ntitle: Orchard\nauthor: Nóra\nlanguage: en-IE\nidentifier: urn:example:orchard\nwordcount: 521 words\n---\n# First\n## Arrival\nAn *apple*.[^fruit]\n\n[^fruit]: First note paragraph.\n\n    Second note paragraph.\n\n## Hidden <!-- noexport -->\nPrivateProbe\n"
+	a := "---\ntitle: Orchard\nauthor: Nóra\nlanguage: en-IE\nidentifier: urn:example:orchard\nwordcount: 521 words\n---\n# First\n## Arrival\n“_This italic markup_,” she said. snake_case stays. An *apple*.[^fruit]\n\n[^fruit]: First note paragraph.\n\n    Second note paragraph.\n\n## Hidden <!-- noexport -->\nPrivateProbe\n"
 	b := "# Second\n## Arrival\nColophonProbe.\n"
 	if ext == "org" {
 		a = "#+TITLE: Orchard\n#+AUTHOR: Nóra\n#+LANGUAGE: en-IE\n#+IDENTIFIER: urn:example:orchard\n#+WORDCOUNT: 521 words\n* First\n** Arrival\nAn /apple/.[fn:fruit]\n\n[fn:fruit] First note paragraph.\n\nSecond note paragraph.\n\n** Hidden :noexport:\nPrivateProbe\n"
@@ -110,6 +110,9 @@ func TestRT088ManuscriptSemantics(t *testing.T) {
 				t.Fatal(err, msg)
 			}
 			op, body, nav, ncx := inspectEpub(t, out)
+			if ext == "md" && (!strings.Contains(body, "<em>This italic markup</em>") || !strings.Contains(body, "snake_case")) {
+				t.Fatal("Markdown dialogue emphasis or literal underscore lost in published XHTML")
+			}
 			if !strings.HasPrefix(op.Version, "3") || op.ID != "urn:example:orchard" || op.Language != "en-IE" || op.Title != "Orchard" || op.Creator != "Nóra" {
 				t.Errorf("publication metadata: %+v", op)
 			}
@@ -127,6 +130,36 @@ func TestRT088ManuscriptSemantics(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestEPUBArtworkPathsAndNestedConfig(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "book.md"), "---\ntitle: Test\n---\n## Chapter\nDialogue.\n")
+	writeFile(t, filepath.Join(dir, "art.png"), string(logoFixture(t, "png")))
+	cfg := filepath.Join(dir, "script.yaml")
+	run := func() string {
+		t.Helper()
+		cmd := exec.Command(bin, "manuscript", "$HOME/book.md", "${TMPDIR}/book.epub")
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "HOME="+dir, "TMPDIR="+dir)
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+		return string(out)
+	}
+	writeFile(t, cfg, "folio:\n  cover-image:\n    path: ~/art.png\n  publisher-logo:\n    enabled: true\n    path: $TMPDIR/art.png\n")
+	run()
+	_, body, _, _ := inspectEpub(t, filepath.Join(dir, "book.epub"))
+	if !strings.Contains(body, "Publisher logo") || !strings.Contains(body, "Cover of Test") {
+		t.Fatal("missing cover or publisher logo")
+	}
+	writeFile(t, cfg, "unrelated: value\nfolio:\n  folio:\n    cover-image:\n      path: missing.png\n")
+	msg := run()
+	if !strings.Contains(msg, "folio.folio") || strings.Contains(msg, "unrelated") {
+		t.Fatal(msg)
 	}
 }
 

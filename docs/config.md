@@ -27,6 +27,8 @@ or the running-band page-field structure changes. See the
 
 ## File locations
 
+Folio expands a leading `~/`, `$HOME` and `$TMPDIR` in filesystem paths. The braced forms `${HOME}` and `${TMPDIR}` also work. Inline EPUB illustrations must resolve inside the first manuscript source directory. Define `cover-image` and `publisher-logo` directly under `folio`. An extra `folio` level produces a warning.
+
 | Location | Purpose |
 |----------|---------|
 | `~/.config/first-folio/script.yaml` | Global user defaults |

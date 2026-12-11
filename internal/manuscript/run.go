@@ -12,6 +12,7 @@ import (
 	"time"
 
 	folio "github.com/tigger-developer/first-folio"
+	"github.com/tigger-developer/first-folio/internal/config"
 	typstutil "github.com/tigger-developer/first-folio/internal/typst"
 )
 
@@ -213,7 +214,7 @@ func parseArgs(args []string) (Options, []string, error) {
 	if len(positional) < 2 {
 		return opts, nil, fmt.Errorf("usage: folio manuscript <input>... <target>")
 	}
-	opts.Output = positional[len(positional)-1]
+	opts.Output = config.ExpandPath(positional[len(positional)-1])
 	return opts, positional[:len(positional)-1], nil
 }
 

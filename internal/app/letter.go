@@ -230,5 +230,5 @@ func parseLetterOptions(args []string) (string, string, string, string, bool, er
 	if len(positional) > 1 {
 		return "", "", "", "", false, fmt.Errorf("too many letter source files")
 	}
-	return values["to"], values["dir"], values["prefix"], positional[0], preserveFootnotes, nil
+	return values["to"], config.ExpandPath(values["dir"]), values["prefix"], config.ExpandPath(positional[0]), preserveFootnotes, nil
 }

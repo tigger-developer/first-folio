@@ -22,7 +22,19 @@ var epubAssumedMetadata = regexp.MustCompile(`(?m)^\s*<meta property="schema:(?:
 var epubGeneratedDate = regexp.MustCompile(`(?m)^\s*<dc:date(?: [^>]*)?>[^<]*</dc:date>\s*$`)
 var epubAlt = regexp.MustCompile(`\s+alt="[^"]*"`)
 
-func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string) ([]byte, error) {
+type epubArtwork struct{ cover, logo *publisherAsset }
+
+func verifyArtworkMember(r *zip.Reader, member, ref string, asset *publisherAsset) bool {
+	file, err := r.Open(path.Join(path.Dir(member), ref))
+	if err != nil {
+		return false
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, int64(len(asset.Data))+1))
+	return err == nil && bytes.Equal(data, asset.Data)
+}
+
+func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwork epubArtwork) ([]byte, error) {
 	r, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 	if err != nil {
 		return nil, err
@@ -47,6 +59,7 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string) ([]by
 	if err != nil {
 		return nil, err
 	}
+	coverFound, logoFound := artwork.cover == nil, artwork.logo == nil
 	var dst bytes.Buffer
 	writer := zip.NewWriter(&dst)
 	var total uint64
@@ -114,6 +127,18 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string) ([]by
 				el, ok := tok.(xml.StartElement)
 				if !ok {
 					continue
+				}
+				if (!coverFound && el.Name.Local == "item") || (!logoFound && el.Name.Local == "img") {
+					attrs := map[string]string{}
+					for _, a := range el.Attr {
+						attrs[a.Name.Local] = a.Value
+					}
+					if el.Name.Local == "item" && strings.Contains(" "+attrs["properties"]+" ", " cover-image ") {
+						coverFound = verifyArtworkMember(r, f.Name, attrs["href"], artwork.cover)
+					}
+					if el.Name.Local == "img" && attrs["alt"] == "Publisher logo" {
+						logoFound = verifyArtworkMember(r, f.Name, attrs["src"], artwork.logo)
+					}
 				}
 				for _, a := range el.Attr {
 					switch a.Name.Local {
@@ -200,6 +225,12 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string) ([]by
 	}
 	if err = writer.Close(); err != nil {
 		return nil, err
+	}
+	if !coverFound {
+		return nil, fmt.Errorf("configured EPUB cover missing from publication")
+	}
+	if !logoFound {
+		return nil, fmt.Errorf("configured publisher logo missing from publication")
 	}
 	return dst.Bytes(), nil
 }

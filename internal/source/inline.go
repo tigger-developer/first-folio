@@ -234,7 +234,7 @@ func (p *parser) inline(text string, depth int) ([]Node, error) {
 				}
 			}
 		}
-		delimiters := []struct{ mark, kind string }{{"***", "StrongEmph"}, {"**", "Strong"}, {"~~", "Strikeout"}, {"*", "Emph"}}
+		delimiters := []struct{ mark, kind string }{{"***", "StrongEmph"}, {"**", "Strong"}, {"~~", "Strikeout"}, {"*", "Emph"}, {"___", "StrongEmph"}, {"__", "Strong"}, {"_", "Emph"}}
 		if p.format == "org" {
 			delimiters = []struct{ mark, kind string }{{"*", "Strong"}, {"/", "Emph"}, {"_", "Underline"}, {"+", "Strikeout"}}
 		}
@@ -268,6 +268,20 @@ func (p *parser) inline(text string, depth int) ([]Node, error) {
 				}
 			}
 			end := findClosing(text, i+len(d.mark), d.mark)
+			if !p.script && p.format == "markdown" && d.mark[0] == '_' {
+				prev, _ := utf8.DecodeLastRuneInString(text[:i])
+				next, _ := utf8.DecodeRuneInString(text[i+len(d.mark):])
+				if unicode.IsLetter(prev) || unicode.IsDigit(prev) || prev == '_' || unicode.IsSpace(next) || next == '_' {
+					continue
+				}
+				for end >= 0 {
+					after, _ := utf8.DecodeRuneInString(text[end+len(d.mark):])
+					if !unicode.IsLetter(after) && !unicode.IsDigit(after) && after != '_' {
+						break
+					}
+					end = findClosing(text, end+len(d.mark), d.mark)
+				}
+			}
 			if end < 0 {
 				continue
 			}

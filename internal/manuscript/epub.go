@@ -80,7 +80,12 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 	}
 	defer os.RemoveAll(dir)
 	args := []string{"-f", "json", "-t", "epub3", "--epub-title-page=false", "--split-level=2", "--toc-depth=6"}
+	var artwork epubArtwork
+	if cfg.Folio.Manuscript.TitlePage.Enabled {
+		artwork.logo = cfg.Logo
+	}
 	if cfg.CoverPath != "" {
+		cfg.CoverPath = sharedconfig.ExpandPath(cfg.CoverPath)
 		ext := strings.ToLower(filepath.Ext(cfg.CoverPath))
 		if ext != ".jpeg" && ext != ".jpg" && ext != ".png" {
 			return fmt.Errorf("folio.cover-image.path requires a local PNG or JPEG")
@@ -89,6 +94,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		if err != nil {
 			return fmt.Errorf("folio.cover-image.path: %w", err)
 		}
+		artwork.cover = asset
 		name := filepath.Join(dir, "cover."+asset.Format)
 		if err = os.WriteFile(name, asset.Data, 0600); err != nil {
 			return err
@@ -114,16 +120,21 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		return err
 	}
 	args = append(args, "--css="+css)
-	raw, _, err := office.Pandoc(encoded, args...)
+	raw, diagnostic, err := office.Pandoc(encoded, args...)
 	if err != nil {
 		return err
+	}
+	if msg := strings.TrimSpace(diagnostic); msg != "" {
+		if _, err = fmt.Fprintln(stderr, "Warning:", msg); err != nil {
+			return err
+		}
 	}
 	alt := cfg.CoverAlt
 	if alt == "" {
 		alt = "Cover of " + meta.Title
 	}
 	_, hasDate := md["date"]
-	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string))
+	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string), artwork)
 	if err != nil {
 		return err
 	}
@@ -256,6 +267,18 @@ func epubImageLoader(root, staging string) func(string) (string, error) {
 	cache := map[string]string{}
 	var total int
 	return func(name string) (string, error) {
+		expanded := sharedconfig.ExpandPath(name)
+		if filepath.IsAbs(expanded) && expanded != name {
+			absRoot, err := filepath.Abs(root)
+			if err != nil {
+				return "", err
+			}
+			expanded, err = filepath.Rel(absRoot, expanded)
+			if err != nil {
+				return "", err
+			}
+		}
+		name = expanded
 		if !filepath.IsLocal(name) || strings.Contains(name, ":") {
 			return "", fmt.Errorf("EPUB image requires a source-relative local path")
 		}

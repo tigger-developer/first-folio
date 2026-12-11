@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/tigger-developer/first-folio/internal/config"
 	nativesource "github.com/tigger-developer/first-folio/internal/source"
 )
 
@@ -60,7 +61,7 @@ func ResolveInputs(patterns []string) (InputSet, error) {
 }
 
 func expandInput(pattern string) ([]string, error) {
-	pattern = expandHome(pattern)
+	pattern = config.ExpandPath(pattern)
 	if hasGlob(pattern) {
 		matches, err := filepath.Glob(pattern)
 		if err != nil {
@@ -75,20 +76,6 @@ func expandInput(pattern string) ([]string, error) {
 		return nil, fmt.Errorf("input not found: %s", pattern)
 	}
 	return []string{pattern}, nil
-}
-
-func expandHome(path string) string {
-	if path == "~" {
-		if home, err := os.UserHomeDir(); err == nil {
-			return home
-		}
-	}
-	if strings.HasPrefix(path, "~/") {
-		if home, err := os.UserHomeDir(); err == nil {
-			return filepath.Join(home, strings.TrimPrefix(path, "~/"))
-		}
-	}
-	return path
 }
 
 func hasGlob(path string) bool {
