@@ -9,7 +9,7 @@
 ** RED AT087.1 - All manuscript formats render the configured logo :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-1-result
-:REVISION: 535fa6587428551536f35e7187bbd3d321fd1e20
+:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: DOCX, ODT: zero matching original media parts. PDF: zero painted logo bounds.
 :END:
@@ -17,7 +17,7 @@
 ** RED AT087.2 - Invalid publication preserves existing targets :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-2-result
-:REVISION: 535fa6587428551536f35e7187bbd3d321fd1e20
+:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Invalid active artwork and layout configuration accepted and sentinel targets replaced.
 :END:
@@ -27,15 +27,17 @@
 ** RED RT087.1 - Asset validation preserves supported image facts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-1-result
-:REVISION: 535fa6587428551536f35e7187bbd3d321fd1e20
+:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Original media missing and malformed/unsafe inputs accepted.
 :END:
 
+- 2026-12-11 :: Directories and oversized raster and SVG files were accepted. A valid same-document fragment SVG was absent from the package.
+
 ** RED RT087.2 - Shared placement and geometry are deterministic :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-2-result
-:REVISION: 535fa6587428551536f35e7187bbd3d321fd1e20
+:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: No matching native extent for portrait, square or landscape.
 :END:
@@ -43,7 +45,7 @@
 ** RED RT087.3 - Cascade and disabled states preserve compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-3-result
-:REVISION: 535fa6587428551536f35e7187bbd3d321fd1e20
+:REVISION: 05eff1d00fbb0e3ac04a0f2ab27d3914768630e0
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Winning source artwork absent and active script and letter exports published.
 :END:
