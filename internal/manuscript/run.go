@@ -318,6 +318,17 @@ func compileTypst(source string, output string, logo *publisherAsset) error {
 		return fmt.Errorf("closing temporary Typst source: %w", err)
 	}
 
+	if logo != nil {
+		pdf := filepath.Join(dir, "book.pdf")
+		if err := typstutil.Compile(tmpPath, pdf); err != nil {
+			return err
+		}
+		raw, err := os.ReadFile(pdf)
+		if err != nil {
+			return err
+		}
+		return writeFileAtomic(output, raw)
+	}
 	if err := typstutil.Compile(tmpPath, output); err != nil {
 		return err
 	}

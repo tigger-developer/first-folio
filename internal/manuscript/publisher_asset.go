@@ -162,6 +162,9 @@ func publisherSVG(data []byte) (float64, float64, error) {
 			for _, a := range t.Attr {
 				name := strings.ToLower(a.Name.Local)
 				value := strings.ToLower(strings.TrimSpace(a.Value))
+				if name == "style" && (strings.Contains(value, "url(") || strings.Contains(value, "expression(")) {
+					return 0, 0, fmt.Errorf("unsafe SVG style")
+				}
 				if strings.HasPrefix(name, "on") || name == "base" || (name == "href" && !strings.HasPrefix(value, "#")) || strings.ContainsAny(value, "\\@") || strings.Contains(value, "/*") {
 					return 0, 0, fmt.Errorf("unsupported SVG attribute %s", name)
 				}

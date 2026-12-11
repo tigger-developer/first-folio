@@ -59,7 +59,7 @@ func checkLogoFit(meta Metadata, cfg Config) error {
 		hasText = true
 		style := plan.Styles["Folio"+row.role]
 		for _, line := range strings.Split(row.text, "\n") {
-			lines := math.Max(1, math.Ceil(float64(len([]rune(line)))*style.Size*0.55/width))
+			lines := math.Max(1, math.Ceil(office.TextWidth(line, style)/width))
 			height += lines * (office.CapHeight(style) + 0.65*style.Size)
 		}
 	}
