@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -95,9 +96,17 @@ func TestAT087RenderedLogo(t *testing.T) {
 					} else {
 						parts := logoMembers(t, out)
 						matches := 0
-						for _, p := range parts {
+						for member, p := range parts {
 							if bytes.Equal(p, raw) {
 								matches++
+								mediaType := map[string]string{"jpg": "image/jpeg", "png": "image/png", "svg": "image/svg+xml"}[assetExt]
+								if ext == "odt" {
+									if !bytes.Contains(parts["META-INF/manifest.xml"], []byte(member)) || !bytes.Contains(parts["META-INF/manifest.xml"], []byte(mediaType)) || !bytes.Contains(parts["content.xml"], []byte(member)) {
+										t.Errorf("ODT resource %s missing from manifest or frame", member)
+									}
+								} else if !bytes.Contains(parts["[Content_Types].xml"], []byte(mediaType)) || !bytes.Contains(parts["word/_rels/document.xml.rels"], []byte(path.Base(member))) {
+									t.Errorf("DOCX media %s missing relationship or media type", member)
+								}
 							}
 						}
 						if matches != 1 {
