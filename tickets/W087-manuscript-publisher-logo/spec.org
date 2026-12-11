@@ -1,0 +1,422 @@
+#+TITLE: W087 - Add publisher logos to manuscript title pages
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- Manuscript PDF, DOCX and ODT title pages can show an optional *publisher logo centred beneath the author*.
+
+** Before
+
+- Manuscript title pages render live metadata but provide *no publisher-logo role*.
+
+** After
+
+- =folio.publisher-logo= accepts a *source-relative PNG, JPEG or self-contained SVG*, a longest-axis size and a gap beneath the author.
+- All three rendered manuscript formats preserve the logo's *aspect ratio, colour and transparency* while retaining editable title-page text.
+
+** Changes
+
+- The shared manuscript plan gains one validated publisher-logo asset and placement; PDF, DOCX and ODT writers embed it using their native image mechanisms.
+- The shipped British preset and manuscript documentation show *commented defaults and activation examples*.
+
+** Unchanged
+
+- Publisher logos and manuscript word counts are *independent*: either, both or neither may render under their existing controls.
+- Script cover images, copyright-page publisher text, title-page typography and manuscript pagination keep their existing behaviour.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- A missing, unsupported, unsafe or unmeasurable logo *fails before output publication*; a disabled manuscript title page does not load or validate the logo.
+- A configured logo in a non-manuscript command is rejected rather than ignored.
+
+** Decisions
+
+- The image is *centred after the author in the title group*; it is not a background, crop, wash, treatment or automatic monochrome operation.
+- =size= controls the *longest rendered axis* and preserves intrinsic proportions.
+
+** Next step
+
+- Definition review, then operator sign-off as described in [[#delivery-handoff][Delivery Handoff]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+Manuscript title pages cannot currently display a publisher identity mark. The script cover-image feature proves local image loading and rendered-image geometry, but its background, overlay and treatment model does not describe a small publisher logo and is not supported by the manuscript pipeline.
+
+** Outcome
+
+A manuscript can declare one publisher logo once and obtain equivalent, proportionate title-page placement in PDF, DOCX and ODT without rasterizing or flattening the surrounding title text.
+
+** Scope
+
+*** In scope
+
+- Top-level =folio.publisher-logo= configuration for manuscript conversion.
+- PNG, JPEG and SVG input with source-relative path resolution.
+- Centred placement beneath the author in the manuscript title group.
+- Shared validation and geometry with native PDF, DOCX and ODT embedding.
+- Preset, schema, help, format and architecture documentation.
+
+*** Out of scope
+
+- Script, letter or copyright-page rendering of the publisher logo.
+- Image backgrounds, cropping, recolouring, monochrome conversion, opacity, blur, wash, Superscale or other treatment.
+- Multiple logos, hyperlinks, captions, arbitrary alignment or independent page coordinates.
+- Converting SVG to a raster fallback for legacy office readers.
+
+*** Unchanged
+
+- =folio.manuscript.copyright.publisher= remains copyright-page text and is not inferred from the image.
+- =folio.manuscript.title-page.include-wordcount= alone controls word-count visibility; configuring a logo neither enables nor suppresses it.
+- The existing manuscript metadata and configuration cascade determines the final logo fields.
+
+** Authority and starting point
+
+- Project profile :: [[file:../../.sdlc/project.yaml][=.sdlc/project.yaml=]]
+- Product authority :: [[file:../../docs/vision.md][=docs/vision.md=]] and [[file:../../docs/config.md][=docs/config.md=]]
+- Architecture authority :: [[file:../../docs/ARCHITECTURE.md][=docs/ARCHITECTURE.md=]]
+- Historical pattern :: [[file:../073-script-title-image-pdf/spec.org][W073 script title-page image specification]] for source-relative assets and longest-axis geometry; its decorative treatments are explicitly excluded.
+- Current implementation fact :: [[file:../../internal/manuscript/office_matter.go][=internal/manuscript/office_matter.go=]] composes editable title matter, while [[file:../../internal/office/prose_package.go][=internal/office/prose_package.go=]] currently specializes generated images to SVG barcodes.
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- Delivery must preserve the existing configuration cascade: shipped preset, user configuration, local =script.yaml=, first manuscript source configuration and command-line metadata where applicable, with later layers retaining their documented precedence.
+- Real PDF compilation and package inspection establish generated structure; current Word-compatible and LibreOffice-compatible readers remain human validation boundaries.
+- No new image-processing library, converter, network access or external process is justified.
+
+** Decisions
+
+- The public block is top-level =folio.publisher-logo= so later separately approved work can reuse the concept without nesting it under manuscript.
+- Absence of =path= disables the feature. =enabled: false= explicitly disables the whole block before path validation or file access.
+- Defaults are =enabled: true=, =size: 30mm= and =space-before: 1.5em=; the preset keeps the entire example commented, so existing documents remain unchanged.
+- =space-before= accepts one non-negative =em= or =mm= length and is resolved against the manuscript body font for consistent shared geometry.
+
+** Unresolved blockers
+
+- None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC087.1 - Render one publisher logo across manuscript formats :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-087-1
+:END:
+
+- Criterion :: Given an enabled manuscript title page and valid publisher-logo configuration, PDF, DOCX and ODT each contain *one centred logo after the author* in the title group, with the configured gap and longest-axis size.
+- Proven by :: [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]], [[#at-087-1][AT087.1 - All manuscript formats render the configured logo]] and [[#ut-087-1][UT087.1 - Publisher identity is usable in real documents]].
+
+** AC087.2 - Preserve supported source artwork :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-087-2
+:END:
+
+- Criterion :: Given a valid PNG, JPEG or self-contained SVG, each output preserves the *original aspect ratio and visible colour*, and preserves transparency where the source format provides it and the target reader supports it.
+- Proven by :: [[#rt-087-1][RT087.1 - Asset validation preserves supported image facts]], [[#at-087-1][AT087.1 - All manuscript formats render the configured logo]] and [[#ut-087-1][UT087.1 - Publisher identity is usable in real documents]].
+
+** AC087.3 - Follow the manuscript cascade and compatibility controls :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-087-3
+:END:
+
+- Criterion :: Given publisher-logo values in supported configuration layers, the winning fields follow the *existing manuscript YAML cascade*; absent path, =enabled: false= or a disabled manuscript title page produces no logo and no image access; logo and word-count visibility remain independent.
+- Proven by :: [[#rt-087-3][RT087.3 - Cascade and disabled states preserve compatibility]] and [[#at-087-2][AT087.2 - Invalid publication preserves existing targets]].
+
+** AC087.4 - Reject invalid or unsafe assets before publication :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-087-4
+:END:
+
+- Criterion :: Given an active missing, non-regular, empty, oversized, unsupported, malformed, externally referential, executable or dimensionless asset, conversion *fails with a =folio.publisher-logo= diagnostic before replacing the target*.
+- Proven by :: [[#rt-087-1][RT087.1 - Asset validation preserves supported image facts]] and [[#at-087-2][AT087.2 - Invalid publication preserves existing targets]].
+
+** AC087.5 - Keep the feature manuscript-only :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-087-5
+:END:
+
+- Criterion :: Given active =folio.publisher-logo= configuration in a script or letter command, the command rejects it as *unsupported for that mode* and does not publish an output.
+- Proven by :: [[#rt-087-3][RT087.3 - Cascade and disabled states preserve compatibility]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT087.1 - Asset validation preserves supported image facts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-087-1
+:END:
+
+- Covers :: [[#ac-087-2][AC087.2 - Preserve supported source artwork]] and [[#ac-087-4][AC087.4 - Reject invalid or unsafe assets before publication]]
+- Boundary :: Persistent Go regression against the shared publisher-logo loader and immutable asset plan.
+- Setup :: Source-relative colour JPEG, transparent PNG and self-contained SVG fixtures have distinct aspect ratios; table cases cover missing and directory paths, empty and oversized files, mismatched extensions, unsupported formats, malformed XML, absent or invalid intrinsic SVG geometry, scripts, event handlers, =foreignObject=, entity declarations and external or data references.
+- Action :: Resolve each logo from a source path and inspect the resulting asset or error.
+- Expected :: Valid files retain their original bytes, detected media type and intrinsic ratio; paths resolve from the first manuscript source directory rather than the working or configuration directory; invalid cases fail with a =folio.publisher-logo.path= diagnostic before a render plan is returned. Internal SVG fragment references are allowed, while executable or non-local content is rejected.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT087.2 - Shared placement and geometry are deterministic :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-087-2
+:END:
+
+- Covers :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]]
+- Boundary :: Persistent Go regression against common manuscript title planning and the PDF and office projections.
+- Setup :: Landscape, portrait and square fixtures use default and explicit =size= and =space-before= values with title, subtitle, author and all three footer metadata fields.
+- Action :: Build each title-page plan and project it to PDF, DOCX and ODT structures.
+- Expected :: The logo occurs once in the title group immediately after the author; its longest axis equals the resolved size, its other axis follows the intrinsic ratio, its leading gap equals the resolved spacing, it is horizontally centred, footer metadata remains in the footer group and no title text is converted to an image.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** RT087.3 - Cascade and disabled states preserve compatibility :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-087-3
+:END:
+
+- Covers :: [[#ac-087-3][AC087.3 - Follow the manuscript cascade and compatibility controls]] and [[#ac-087-5][AC087.5 - Keep the feature manuscript-only]]
+- Boundary :: Persistent CLI regression through manuscript, convert and letter command configuration loading.
+- Setup :: Table-driven global, user, local and first-source configurations override individual logo fields; separate cases omit =path=, set =enabled: false=, disable the manuscript title page, request word-count combinations, point disabled blocks at absent files and activate the block for script and letter modes.
+- Action :: Resolve or render each case through the public command.
+- Expected :: Fields merge according to existing precedence; inactive cases neither read nor validate the path and render no logo; every logo/word-count combination follows its own control; active script and letter cases exit non-zero with a mode-specific unsupported diagnostic and publish no output.
+- Retention :: Persistent regression suite under the supported Go test command.
+
+** AT087.1 - All manuscript formats render the configured logo :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-087-1
+:END:
+
+- Covers :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#ac-087-2][AC087.2 - Preserve supported source artwork]]
+- Boundary :: Newly built =folio= executable, real Typst compiler and native DOCX and ODT package writers.
+- Setup :: Temporary Markdown and Org manuscripts use equivalent metadata and three publisher-logo fixtures: colour JPEG, transparent PNG and colour SVG. The title page includes author and word count.
+- Action :: Convert representative cases to PDF, DOCX and ODT; inspect PDF page geometry and colour samples, inspect office package media, relationships, content types, frames and extents, and extract surrounding text.
+- Expected :: Every output contains one centred, proportionate logo after the author with the configured size and gap; colour remains present; PNG transparency is not flattened in package media; SVG remains vector media; title, author and word-count text remain live and occur once.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** AT087.2 - Invalid publication preserves existing targets :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-087-2
+:END:
+
+- Covers :: [[#ac-087-3][AC087.3 - Follow the manuscript cascade and compatibility controls]] and [[#ac-087-4][AC087.4 - Reject invalid or unsafe assets before publication]]
+- Boundary :: Newly built =folio= executable and temporary PDF, DOCX and ODT target paths.
+- Setup :: Each target contains known sentinel bytes; active configurations use a missing asset, unsafe SVG, invalid size and invalid spacing in turn.
+- Action :: Attempt each conversion.
+- Expected :: Every invocation exits non-zero, identifies the applicable =folio.publisher-logo= field, leaves the sentinel target byte-identical and leaves no staging artefact; the diagnostic does not echo image content.
+- Retention :: Ticket-specific evidence; not part of the persistent regression suite.
+
+** UT087.1 - Publisher identity is usable in real documents :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-087-1
+:END:
+
+- Covers :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#ac-087-2][AC087.2 - Preserve supported source artwork]]
+- Validation method :: User validation in the normal PDF viewer, Microsoft Word and LibreOffice Writer.
+- Procedure :: Render a representative manuscript with a real publisher logo and inspect PDF, DOCX and ODT at ordinary page size; in Word and Writer edit title-page text, save, close and reopen the document.
+- Expected :: The logo is recognisable, proportionate, centred and comfortably separated beneath the author; title text and footer metadata remain readable and editable; saved office files reopen with stable logo placement and no repair warning.
+- Record :: Write the dated result to =validation.org=.
+
+** Test classification rationale
+
+- RTs retain deterministic validation, geometry, cascade and compatibility coverage. ATs exercise actual compilers and package formats. UT087.1 covers visual judgement and real-reader editing behaviour that package inspection cannot establish. No OT is justified because the project owns the full local conversion boundary and no live service is involved.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+** Missing author
+
+- Condition :: The title page has no rendered author but has an active publisher logo.
+- Required behaviour :: The logo remains in the title group after the last rendered title or subtitle item, using the configured leading gap and centre alignment.
+- Covered by :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]].
+
+** Empty title group
+
+- Condition :: All title, subtitle and author fields are absent or excluded while the title page and logo are enabled.
+- Required behaviour :: The logo itself establishes the title page and is centred horizontally at the title group's existing vertical position; footer metadata remains independent.
+- Covered by :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]].
+
+** Disabled title page
+
+- Condition :: A logo block points to an invalid path while =folio.manuscript.title-page.enabled= is false.
+- Required behaviour :: Conversion follows the existing no-title-page path without reading the asset, showing a logo or reporting an image error.
+- Covered by :: [[#ac-087-3][AC087.3 - Follow the manuscript cascade and compatibility controls]] and [[#rt-087-3][RT087.3 - Cascade and disabled states preserve compatibility]].
+
+** SVG references and dimensions
+
+- Condition :: SVG content contains internal fragment reuse, external or data references, active content, or lacks a positive intrinsic aspect ratio.
+- Required behaviour :: Safe internal fragments may render; external, data, executable and dimensionless assets fail before publication.
+- Covered by :: [[#ac-087-4][AC087.4 - Reject invalid or unsafe assets before publication]] and [[#rt-087-1][RT087.1 - Asset validation preserves supported image facts]].
+
+** Oversized title group
+
+- Condition :: Logo size and title content cannot fit between the title-page margins and reserved footer group.
+- Required behaviour :: Conversion fails with a title-page fit diagnostic rather than overlapping, clipping or silently resizing the logo.
+- Covered by :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]], [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]] and [[#at-087-2][AT087.2 - Invalid publication preserves existing targets]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Architecture context
+
+- Relevant components :: Shared configuration owns the top-level block; =internal/manuscript= resolves source-relative assets and composes title matter; the Typst renderer and =internal/office= writers own format projection.
+- Ownership boundary :: First Folio owns configuration, local asset validation, geometry and all three output writers. Office applications and PDF viewers are reader boundaries checked by UT087.1.
+- Existing pattern :: W073 supplies bounded local-image loading and longest-axis geometry; manuscript office output already represents generated barcode SVG, but its image model must be generalized rather than reused with barcode assumptions.
+
+** High-level design
+
+*** Components and responsibilities
+
+- Add a typed =PublisherLogo= configuration under =folio= with =enabled=, =path=, =size= and =space-before= fields plus shipped defaults.
+- Add a manuscript-owned loader that resolves the winning path from the first input source, validates the file and produces an immutable asset containing original bytes, detected format and intrinsic dimensions or ratio.
+- Extend the shared manuscript title plan with one image role whose resolved width, height and leading spacing are expressed in points or millimetres independently of output syntax.
+- Extend the Typst, DOCX and ODT projections to consume that role using their native image constructs while leaving title metadata as text.
+
+*** Reuse, shared behaviour and variation
+
+- Shared operation :: Configuration, path resolution, format detection, SVG safety validation, ratio calculation, longest-axis sizing, spacing and title-group ordering run once before writer selection.
+- Variation :: Typst receives a bounded local asset or bytes; DOCX receives an image part, relationship, content type and inline drawing; ODT receives a package member, manifest entry and anchored frame. Writer-specific units and XML remain inside their adapters.
+
+*** Boundaries and dependencies
+
+- Reuse W073's raster file limits: 1 through 100 MiB, maximum 32,768 pixels on either axis and maximum 100,000,000 decoded pixels. Do not copy its treatment or temporary-image pipeline.
+- Bound SVG source to 10 MiB and 100,000 XML tokens. Require a positive =viewBox=, or positive absolute =width= and =height= values that establish an aspect ratio without executing CSS or resolving resources.
+- Parse SVG as XML. Reject document type or entity declarations, =script=, =foreignObject=, event-handler attributes, external/data =href= or =xlink:href= values, and =style= elements or attributes containing =url(=, =@import= or =expression(=. Allow same-document fragment references beginning with =#=.
+- Add no external executable, rasterizer or network boundary. Preserve original bytes rather than transcoding valid assets.
+
+*** Flow
+
+1. Resolve the existing manuscript configuration and metadata cascade.
+2. If the manuscript title page is disabled, =publisher-logo.enabled= is false or =path= is empty, omit the role without file access.
+3. Otherwise resolve the path relative to the first manuscript source, read and validate the bounded local file, detect its actual media type and calculate intrinsic ratio.
+4. Resolve =size= and =space-before=, calculate width and height from the longest axis, add the centred logo after the author in the title group and verify that the title and footer groups do not collide.
+5. Project the immutable plan to PDF, DOCX or ODT and publish through the existing atomic target path.
+
+*** Essential mechanisms
+
+- Geometry :: For intrinsic width =w= and height =h= and configured longest-axis length =L=: if =w >= h=, render =L × Lh/w=; otherwise render =Lw/h × L=. Never crop, stretch or infer a density-based physical size.
+- Order :: Title, subtitle and author retain their existing order. The logo follows the last rendered member of that sequence and precedes no footer item. If none of those text items renders, the logo becomes the sole title-group item.
+- Fit :: Measure the resolved title group including logo spacing and extents against the page content region reserved above the footer group. Reject overflow before compilation or package publication.
+
+*** Interfaces and configuration
+
+#+begin_src yaml
+folio:
+  publisher-logo:
+    enabled: true
+    path: artwork/publisher.svg
+    size: 30mm
+    space-before: 1.5em
+#+end_src
+
+- =enabled= :: Optional boolean, default =true=. =false= disables the block before all other field validation and file access.
+- =path= :: Optional local PNG, JPEG or SVG path resolved from the first manuscript source directory. Empty or absent disables the feature.
+- =size= :: Positive =mm= length for the longest axis, default =30mm=. Percentages and font-relative units are rejected because office image extents require a stable physical size.
+- =space-before= :: Non-negative =em= or =mm= gap between the preceding title-group item and logo, default =1.5em=. =em= resolves from the manuscript body font.
+- Compatibility :: Existing documents contain no active path and therefore render byte-for-behaviourally as before. Unknown subkeys continue to follow strict configuration validation. Active use in script or letter mode returns an unsupported-mode error.
+
+*** Data and state
+
+- The asset bytes and geometry live only for one conversion and are copied into the generated output package. The source path is not written into the output.
+- No source file, configuration file or previous output is modified during planning or validation.
+
+*** Failure behaviour
+
+- Validate active configuration, local path, file bounds, actual media signature, dimensions, SVG safety, physical lengths and layout fit before target publication.
+- Diagnostics identify the exact =folio.publisher-logo= field and reason without echoing binary or SVG content.
+- Existing atomic publication semantics leave an existing target unchanged on any loading, planning, compilation or packaging error.
+
+*** Simplicity and proportionality
+
+- One small shared asset and geometry plan avoids three divergent loaders. Generalizing office image representation removes barcode-only assumptions needed by this feature without importing the much larger script-cover treatment model.
+
+** Design decisions and verification
+
+*** Keep the logo independent of word count
+
+- Decision :: Logo rendering depends only on title-page and publisher-logo controls; word-count rendering remains governed solely by =include-wordcount= and metadata.
+- Verification :: [[#rt-087-3][RT087.3 - Cascade and disabled states preserve compatibility]] and [[#at-087-1][AT087.1 - All manuscript formats render the configured logo]].
+
+*** Use one centred title-group role
+
+- Decision :: Place the image after the author with configurable leading space, not in the footer or an absolute page layer.
+- Rationale :: This preserves the existing title/footer separation and produces stable editable office documents without a new arbitrary-layout interface.
+- Verification :: [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]] and [[#ut-087-1][UT087.1 - Publisher identity is usable in real documents]].
+
+*** Preserve original artwork
+
+- Decision :: Detect and embed original supported bytes without recolouring, conversion or automatic monochrome treatment.
+- Rationale :: A monochrome logo is a publishing convention, not a safe property to infer; original SVG also preserves vector quality.
+- Verification :: [[#rt-087-1][RT087.1 - Asset validation preserves supported image facts]] and [[#at-087-1][AT087.1 - All manuscript formats render the configured logo]].
+
+*** Accept only self-contained SVG
+
+- Decision :: Permit static local SVG with measurable intrinsic proportions and reject active or externally referential content.
+- Rationale :: Office packages and Typst must not acquire hidden network, code-execution or unbounded resource dependencies from an image file.
+- Verification :: [[#rt-087-1][RT087.1 - Asset validation preserves supported image facts]] and [[#at-087-2][AT087.2 - Invalid publication preserves existing targets]].
+
+** Routine details left to implementation
+
+- Choose internal type and helper names consistent with =internal/config=, =internal/manuscript= and =internal/office= conventions.
+- Choose the exact office relationship identifiers and media filenames; they must be deterministic and must not expose the source path.
+- Reuse existing length and package helpers where their contracts match the defined behaviour.
+
+** Architecture impact
+
+*** Security impact
+
+- Threat boundary :: Conversion already reads operator-selected local sources; this change adds one explicitly configured local image read and embeds its bytes in outputs.
+- Data and secrets :: Only the selected asset is packaged. Source paths and unrelated files are not recorded or traversed; diagnostics do not disclose image content.
+- Access :: No network, subprocess, elevated privilege or write outside existing output publication is added. Only a regular resolved file is accepted.
+- Conclusion :: Apply strict type, size, dimension and self-contained SVG validation before rendering, retain atomic publication and add no executable image-processing dependency.
+
+*** Other relevant qualities
+
+- Reliability :: One shared plan and fit check prevent format drift, clipping and title/footer overlap.
+- Portability :: Native PNG, JPEG and SVG packaging avoids platform utilities; reader compatibility is explicitly validated in current Word and LibreOffice.
+- Accessibility :: The decorative publisher mark does not replace title text. Office image descriptions identify it as =Publisher logo= without inventing a publisher name.
+- Maintainability :: A generic office image role replaces barcode-only assumptions while format-specific package rules remain in their writers.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Required reading :: [[file:../../internal/manuscript/config.go][=internal/manuscript/config.go=]], [[file:../../internal/manuscript/source_config.go][=internal/manuscript/source_config.go=]], [[file:../../internal/manuscript/office_matter.go][=internal/manuscript/office_matter.go=]], [[file:../../internal/manuscript/office_layout.go][=internal/manuscript/office_layout.go=]], [[file:../../internal/office/prose.go][=internal/office/prose.go=]], [[file:../../internal/office/prose_package.go][=internal/office/prose_package.go=]], the PDF manuscript title renderer and [[file:../../docs/config.md][=docs/config.md=]].
+- Entry conditions :: Explicit delivery authority after operator approval and a current definition PASS in =audits.yaml=.
+- First implementation step :: Write [[#rt-087-1][RT087.1 - Asset validation preserves supported image facts]], [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]] and [[#rt-087-3][RT087.3 - Cascade and disabled states preserve compatibility]], observe meaningful behavioural RED, then obtain the required test-code self-review before implementation.
+- Definition evidence :: [[file:audits.yaml][=audits.yaml=]]
+- Validation evidence :: Create =validation.org= at delivery admission with one tagged result heading per defined test.
+- Documentation impact :: Update =README.md=, =docs/vision.md=, =docs/ARCHITECTURE.md=, =docs/config.md=, =schema/manuscript.md=, =docs/format-manuscript-org.md=, =docs/format-manuscript-markdown.md=, =docs/format-docx.md=, =docs/format-odt.md=, =docs/folio-manuscript-help.md= and =presets/british.yaml= with the contract, defaults, activation example, format support, source-relative path, safety failures, manuscript-only boundary and independent word-count behaviour.
+
+* Hands-off mode decision log
+:PROPERTIES:
+:CUSTOM_ID: hands-off-mode-decision-log
+:VISIBILITY: folded
+:END:
+
+- Definition remained attended.
