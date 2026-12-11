@@ -23,7 +23,7 @@ func TestAT088PublishedBook(t *testing.T) {
 			logo := logoFixture(t, "png")
 			writeFile(t, filepath.Join(dir, "cover.jpg"), string(cover))
 			writeFile(t, filepath.Join(dir, "logo.png"), string(logo))
-			writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: cover.jpg\n  publisher-logo:\n    path: logo.png\n")
+			writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: cover.jpg\n  publisher-logo:\n    enabled: true\n    path: logo.png\n")
 			if msg, err := epubConvert(t, bin, dir, append(inputs, out)...); err != nil {
 				t.Fatal(err, msg)
 			}

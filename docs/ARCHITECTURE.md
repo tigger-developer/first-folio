@@ -342,3 +342,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 ## Publisher logo
 
 The manuscript configuration loader resolves and validates the publisher image once. The PDF and Office projections consume the same original bytes, aspect ratio and physical dimensions. Word and OpenDocument package the image alongside editable title matter.
+
+## EPUB publication
+
+The EPUB writer uses the native manuscript prose model and shared heading formatter. Folio stages validated local images, projects reflowable matter in reading order and passes JSON to the bounded Pandoc EPUB 3 writer. It checks package members and local links, adds cover descriptions and note return links, and publishes the validated archive atomically.

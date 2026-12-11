@@ -1,0 +1,282 @@
+// ABOUTME: Publishes reflowable manuscript books from the native prose model.
+// ABOUTME: Reuses manuscript heading formatting, local artwork and bounded Pandoc execution.
+package manuscript
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	sharedconfig "github.com/tigger-developer/first-folio/internal/config"
+	"github.com/tigger-developer/first-folio/internal/office"
+	"golang.org/x/text/language"
+)
+
+func epubMetadata(meta Metadata, cfg Config) (map[string]any, error) {
+	if strings.TrimSpace(meta.Title) == "" {
+		return nil, fmt.Errorf("EPUB requires a title")
+	}
+	lang := meta.Language
+	overrideString(&lang, "en", cfg.Language, meta.Language)
+	if strings.Contains(lang, "_") {
+		return nil, fmt.Errorf("invalid EPUB language %q", lang)
+	}
+	tag, err := language.Parse(lang)
+	if err != nil {
+		return nil, fmt.Errorf("invalid EPUB language %q: %w", lang, err)
+	}
+	id := strings.TrimSpace(meta.Identifier)
+	overrideString(&id, strings.TrimSpace(cfg.Identifier), id)
+	c := cfg.Folio.Manuscript.Copyright
+	if c.ISBN != "" {
+		if err := validateISBN13(c.ISBN); err != nil {
+			return nil, err
+		}
+		id = "urn:isbn:" + strings.ReplaceAll(c.ISBN, "-", "")
+	}
+	if id == "" {
+		return nil, fmt.Errorf("EPUB requires an identifier or ebook ISBN")
+	}
+	rights := meta.Rights
+	overrideString(&rights, cfg.Rights, meta.Rights)
+	values := map[string]string{"title": meta.Title, "subtitle": meta.Subtitle, "author": meta.Author, "lang": tag.String(), "identifier": id, "publisher": c.Publisher, "rights": rights}
+	if _, err := time.Parse("2006-01-02", meta.Date); err == nil {
+		values["date"] = meta.Date
+	}
+	out := map[string]any{}
+	for key, v := range values {
+		if v != "" {
+			out[key] = office.N("MetaString", v)
+		}
+	}
+	return out, nil
+}
+
+func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metadata, cfg Config, stdout io.Writer) error {
+	md, err := epubMetadata(meta, cfg)
+	if err != nil {
+		return err
+	}
+	if err = office.CheckTarget(inputs.Paths, opts.Output); err != nil {
+		return err
+	}
+	dir, err := os.MkdirTemp("", "folio-epub-*")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	args := []string{"-f", "json", "-t", "epub3", "--epub-title-page=false", "--split-level=2", "--toc-depth=6"}
+	if cfg.CoverPath != "" {
+		ext := strings.ToLower(filepath.Ext(cfg.CoverPath))
+		if ext != ".jpeg" && ext != ".jpg" && ext != ".png" {
+			return fmt.Errorf("folio.cover-image.path requires a local PNG or JPEG")
+		}
+		asset, err := readPublisherAsset(filepath.Dir(inputs.Paths[0]), sharedconfig.PublisherLogo{Path: cfg.CoverPath})
+		if err != nil {
+			return fmt.Errorf("folio.cover-image.path: %w", err)
+		}
+		name := filepath.Join(dir, "cover."+asset.Format)
+		if err = os.WriteFile(name, asset.Data, 0600); err != nil {
+			return err
+		}
+		args = append(args, "--epub-cover-image="+name)
+	}
+	if opts.DryRun {
+		printDryRun(stdout, inputs, opts, cfg)
+		_, err = fmt.Fprintln(stdout, "output format: epub")
+		return err
+	}
+	projection, err := epubProjection(doc, meta, cfg, dir)
+	if err != nil {
+		return err
+	}
+	projection.Meta = md
+	encoded, err := json.Marshal(projection)
+	if err != nil {
+		return err
+	}
+	css := filepath.Join(dir, "manuscript.css")
+	if err = os.WriteFile(css, []byte("img,svg { max-width: 100%; height: auto } pre { white-space: pre-wrap }"), 0600); err != nil {
+		return err
+	}
+	args = append(args, "--css="+css)
+	raw, _, err := office.Pandoc(encoded, args...)
+	if err != nil {
+		return err
+	}
+	alt := cfg.CoverAlt
+	if alt == "" {
+		alt = "Cover of " + meta.Title
+	}
+	_, hasDate := md["date"]
+	raw, err = finalizeEPUB(raw, alt, hasDate)
+	if err != nil {
+		return err
+	}
+	return writeFileAtomic(opts.Output, raw)
+}
+
+func epubSection(id, title string) office.Node {
+	return office.N("Header", []any{1, office.Attr(id, []string{"unnumbered", "unlisted"}), office.Text(title)})
+}
+func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) (office.Document, error) {
+	// officePlan formats heading inlines on its own AST; retain the native prose
+	// blocks for code, tables, quotations and notes without print presentation.
+	plan, err := officePlan(doc, meta, cfg)
+	if err != nil {
+		return doc, err
+	}
+	headings := map[string]office.Node{}
+	for _, node := range plan.Document.Blocks {
+		if node.Type == "Div" {
+			parts := node.Content.([]any)
+			blocks, ok := parts[1].([]office.Node)
+			if ok && len(blocks) == 1 && blocks[0].Type == "Header" {
+				headings[officeBlockRole(node)] = blocks[0]
+			}
+		}
+	}
+	firstHeading := -1
+	var entries []office.Node
+	ms := cfg.Folio.Manuscript
+	for i, node := range doc.Blocks {
+		if node.Type != "Header" {
+			continue
+		}
+		c := node.Content.([]any)
+		if firstHeading < 0 {
+			firstHeading = i
+		}
+		level := int(c[0].(float64))
+		role := fmt.Sprintf("FolioHeadingLevel%dInstance%d", level, i)
+		h := headings[role]
+		if h.Type == "" {
+			return doc, fmt.Errorf("missing manuscript heading %d", i)
+		}
+		// The print style name has no semantic role in reflowable XHTML.
+		hc := h.Content.([]any)
+		include := level == 1 && ms.TOC.IncludeParts || level == 2 && ms.TOC.IncludeChapters || level > 2 && ms.TOC.IncludeSections
+		var classes []string
+		if !include {
+			classes = []string{"unlisted"}
+		}
+		hc[1] = office.Attr(fmt.Sprintf("folio-heading-%d", i), classes)
+		doc.Blocks[i] = h
+		if !include {
+			continue
+		}
+		label := h.Content.([]any)[2]
+		entries = append(entries, office.N("Para", []office.Node{office.N("Link", []any{office.Attr("", nil), label, []string{fmt.Sprintf("#folio-heading-%d", i), ""}})}))
+	}
+	if len(entries) == 0 {
+		id := "folio-body"
+		if firstHeading < 0 {
+			doc.Blocks = append([]office.Node{office.N("Header", []any{1, office.Attr(id, nil), office.Text("Start of text")})}, doc.Blocks...)
+		} else {
+			id = fmt.Sprintf("folio-heading-%d", firstHeading)
+			doc.Blocks[firstHeading].Content.([]any)[1] = office.Attr(id, nil)
+		}
+		entries = append(entries, office.N("Para", []office.Node{office.N("Link", []any{office.Attr("", nil), office.Text("Start of text"), []string{"#" + id, ""}})}))
+	}
+	var title, legal, toc []office.Node
+	for _, node := range plan.Document.Blocks {
+		if node.Type != "Div" {
+			continue
+		}
+		parts := node.Content.([]any)
+		attr, ok := parts[0].([]any)
+		if !ok {
+			continue
+		}
+		pairs, ok := attr[2].([][]string)
+		if !ok || len(pairs) == 0 {
+			continue
+		}
+		role := pairs[0][1]
+		switch role {
+		case "FolioTitle":
+			title = append([]office.Node{epubSection("folio-title", meta.Title)}, title...)
+		case "FolioAuthor", "FolioSubtitle", "FolioWordcount", "FolioVersion", "FolioDate", "FolioContact":
+			title = append(title, parts[1].([]office.Node)...)
+		case "FolioBarcode":
+			name := filepath.Join(dir, "isbn.svg")
+			if err = os.WriteFile(name, plan.Images[role], 0600); err != nil {
+				return doc, err
+			}
+			legal = append(legal, office.N("Para", []office.Node{office.N("Image", []any{office.Attr("", nil), office.Text("ISBN barcode"), []string{name, ""}})}))
+		case "FolioPublisherLogo":
+			name := filepath.Join(dir, "publisher."+cfg.Logo.Format)
+			if err = os.WriteFile(name, cfg.Logo.Data, 0600); err != nil {
+				return doc, err
+			}
+			title = append(title, office.N("Para", []office.Node{office.N("Image", []any{office.Attr("", nil), office.Text("Publisher logo"), []string{name, ""}})}))
+		default:
+			if strings.HasPrefix(role, "FolioLegal") {
+				legal = append(legal, parts[1].([]office.Node)...)
+			}
+		}
+	}
+	if ms.TOC.Enabled && len(entries) > 0 {
+		toc = append([]office.Node{epubSection("folio-contents", ms.TOC.Title)}, entries...)
+	}
+	if len(legal) > 0 {
+		legal = append([]office.Node{epubSection("folio-copyright", "Copyright")}, legal...)
+	}
+	if len(title) > 0 && title[0].Type != "Header" {
+		title = append([]office.Node{epubSection("folio-title", "Title page")}, title...)
+	}
+	front := title
+	if ms.Copyright.Position == "after-title" {
+		front = append(front, legal...)
+	}
+	front = append(front, toc...)
+	if ms.Copyright.Position != "after-title" {
+		front = append(front, legal...)
+	}
+	doc.Blocks = append(front, doc.Blocks...)
+	return doc, nil
+}
+
+// Stage each permitted local image once so Pandoc never resolves source URLs.
+func epubImageLoader(root, staging string) func(string) (string, error) {
+	cache := map[string]string{}
+	var total int
+	return func(name string) (string, error) {
+		if !filepath.IsLocal(name) || strings.Contains(name, ":") {
+			return "", fmt.Errorf("EPUB image requires a source-relative local path")
+		}
+		base, err := filepath.EvalSymlinks(root)
+		if err != nil {
+			return "", err
+		}
+		actual, err := filepath.EvalSymlinks(filepath.Join(base, name))
+		if err != nil {
+			return "", err
+		}
+		rel, err := filepath.Rel(base, actual)
+		if err != nil || !filepath.IsLocal(rel) {
+			return "", fmt.Errorf("EPUB image escapes the manuscript directory")
+		}
+		if p := cache[actual]; p != "" {
+			return p, nil
+		}
+		a, err := readPublisherAsset(base, sharedconfig.PublisherLogo{Path: rel})
+		if err != nil {
+			return "", fmt.Errorf("EPUB image %q: %w", name, err)
+		}
+		total += len(a.Data)
+		if total > office.DataLimit {
+			return "", fmt.Errorf("EPUB images exceed publication budget")
+		}
+		p := filepath.Join(staging, fmt.Sprintf("art-%d.%s", len(cache), a.Format))
+		if err = os.WriteFile(p, a.Data, 0600); err != nil {
+			return "", err
+		}
+		cache[actual] = p
+		return p, nil
+	}
+}

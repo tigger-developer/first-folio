@@ -47,7 +47,7 @@ func (c Config) CoverImage() (CoverImage, bool, error) {
 	if !ok {
 		return CoverImage{}, false, fmt.Errorf("folio.cover-image must be a mapping; got %#v", raw)
 	}
-	if err := coverKeys("folio.cover-image", block, "enabled", "path", "mode", "placement", "size", "image", "superscale", "dodge", "overlay", "backdrop"); err != nil {
+	if err := coverKeys("folio.cover-image", block, "enabled", "path", "alt", "mode", "placement", "size", "image", "superscale", "dodge", "overlay", "backdrop"); err != nil {
 		return CoverImage{}, false, err
 	}
 	if len(block) == 0 {

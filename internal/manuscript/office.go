@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -50,13 +51,29 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 			return err
 		}
 	}
-	doc, meta, err := parseOffice(inputs.Format, text)
+	var imageSource func(string) (string, error)
+	if strings.EqualFold(filepath.Ext(opts.Output), ".epub") {
+		dir, err := os.MkdirTemp("", "folio-epub-media-*")
+		if err != nil {
+			return err
+		}
+		defer os.RemoveAll(dir)
+		imageSource = epubImageLoader(filepath.Dir(inputs.Paths[0]), dir)
+	}
+	doc, meta, err := parseOffice(inputs.Format, text, imageSource)
 	if err != nil {
 		return err
 	}
+	publicationDateProvided := meta.Date != "" || opts.Date != "" || cfg.Date != ""
 	applyMetadataOverrides(&meta, opts, cfg)
 	if err = applyAutomaticWordCount(inputs.Format, text, &meta, cfg); err != nil {
 		return err
+	}
+	if strings.EqualFold(filepath.Ext(opts.Output), ".epub") {
+		if !publicationDateProvided {
+			meta.Date = ""
+		}
+		return publishEPUB(inputs, opts, doc, meta, cfg, stdout)
 	}
 	if err := checkLogoFit(meta, cfg, true); err != nil {
 		return err
@@ -106,7 +123,7 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 	return office.PublishManuscript(opts.Output, raw, sidecar, svg)
 }
 
-func parseOffice(format, text string) (office.Document, Metadata, error) {
+func parseOffice(format, text string, imageSource func(string) (string, error)) (office.Document, Metadata, error) {
 	if format == "org" {
 		text = nativesource.ExcludeOrgLetterSubtrees(text)
 	}
@@ -126,13 +143,21 @@ func parseOffice(format, text string) (office.Document, Metadata, error) {
 		}
 		text = promoteStandaloneMarkdownCodeSpans(removeMarkdownPrivateSections(text))
 	}
-	blocks, err := nativesource.Prose(format, text)
+	blocks, err := nativesource.ProseWithImages(format, text, imageSource)
 	if err != nil {
 		return office.Document{}, meta, err
 	}
 	raw, err := json.Marshal(office.Document{API: []int{1, 23, 1, 1}, Meta: map[string]any{}, Blocks: blocks})
 	if err != nil {
 		return office.Document{}, meta, err
+	}
+	if imageSource != nil {
+		if len(raw) > office.DataLimit {
+			return office.Document{}, meta, fmt.Errorf("EPUB source exceeds byte limit")
+		}
+		var doc office.Document
+		err = json.Unmarshal(raw, &doc)
+		return doc, meta, err
 	}
 	doc, err := office.Decode(raw)
 	return doc, meta, err

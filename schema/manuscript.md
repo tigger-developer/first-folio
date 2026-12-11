@@ -139,3 +139,7 @@ Typst and PDF output do not receive a schema declaration.
 ## Publisher logo
 
 The optional `folio.publisher-logo` mapping accepts `enabled`, `path`, `size` and `bottom-offset`. See [publisher logo settings](../docs/folio-manuscript-help.md#publisher-logo).
+
+## EPUB publication
+
+For EPUB, provide a title and a stable identifier or an ebook ISBN. Set an optional BCP 47 language tag and rights statement. The complete invocation and shared cover fields are in [EPUB publication](../docs/folio-manuscript-help.md#epub-publication).

@@ -109,3 +109,7 @@ described in the table; the example no longer embeds HTML-comment syntax.
 ## Publisher logo
 
 Set `folio.publisher-logo.enabled` to true and `folio.publisher-logo.path` in the first Markdown input's YAML frontmatter to select its publisher mark. Other logo settings inherit through the usual manuscript cascade.
+
+## EPUB publication
+
+A manuscript can declare `language: en-IE`, `identifier: urn:example:my-book` and `rights` in first-input YAML frontmatter. Local Markdown images retain their descriptions, and footnote continuation paragraphs remain inside the note.

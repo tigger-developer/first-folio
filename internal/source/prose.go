@@ -12,14 +12,17 @@ import (
 var privateComment = regexp.MustCompile(`(?s)<!--.*?-->`)
 
 // Prose parses the documented prose subset without an external reader.
-func Prose(format, text string) ([]Node, error) {
+func Prose(format, text string) ([]Node, error) { return ProseWithImages(format, text, nil) }
+
+// ProseWithImages enables image nodes only when the caller can validate their sources.
+func ProseWithImages(format, text string, imageSource func(string) (string, error)) ([]Node, error) {
 	if format != "markdown" && format != "org" {
 		return nil, fmt.Errorf("unsupported native source format %q", format)
 	}
 	if len(text) > 32<<20 {
 		return nil, fmt.Errorf("native source exceeds 32 MiB")
 	}
-	p := parser{format: format, notes: map[string][]string{}, resolving: map[string]bool{}}
+	p := parser{format: format, imageSource: imageSource, notes: map[string][]string{}, resolving: map[string]bool{}}
 	lines := Lines(text)
 	inCode := false
 	for i := 0; i < len(lines); i++ {
@@ -54,7 +57,24 @@ func Prose(format, text string) ([]Node, error) {
 			value += " " + strings.TrimSpace(lines[i])
 			lines[i] = ""
 		}
-		p.notes[token.Name] = []string{value}
+		paragraphs := []string{value}
+		for next := i + 1; next < len(lines); {
+			for next < len(lines) && strings.TrimSpace(lines[next]) == "" {
+				next++
+			}
+			if next == len(lines) || !(strings.HasPrefix(lines[next], "    ") || strings.HasPrefix(lines[next], "\t")) {
+				break
+			}
+			var words []string
+			for next < len(lines) && strings.TrimSpace(lines[next]) != "" && (strings.HasPrefix(lines[next], "    ") || strings.HasPrefix(lines[next], "\t")) {
+				words = append(words, strings.TrimSpace(lines[next]))
+				lines[next] = ""
+				i = next
+				next++
+			}
+			paragraphs = append(paragraphs, strings.Join(words, " "))
+		}
+		p.notes[token.Name] = paragraphs
 	}
 	return p.parseBlocks(lines, 0)
 }

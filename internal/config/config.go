@@ -152,8 +152,10 @@ func Load(opts Options) (Config, error) {
 			return Config{}, err
 		}
 	}
-	if _, _, err := (Config{data: base}).CoverImage(); err != nil {
-		return Config{}, err
+	if opts.Mode != ModeManuscript {
+		if _, _, err := (Config{data: base}).CoverImage(); err != nil {
+			return Config{}, err
+		}
 	}
 	if opts.Mode != ModeLetter {
 		if err := validateRunningMatter(base); err != nil {

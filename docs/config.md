@@ -1085,3 +1085,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 ## Publisher logo
 
 Set `folio.publisher-logo.enabled` to true and `folio.publisher-logo.path` to a local PNG, JPEG or static SVG relative to the first manuscript input. The logo follows the manuscript configuration cascade. See [publisher logo settings](folio-manuscript-help.md#publisher-logo).
+
+## EPUB publication
+
+EPUB resolves `language`, `identifier` and optional `rights` through manuscript configuration and first-input metadata. Language defaults to `en`. The ebook edition's `folio.manuscript.copyright.isbn` takes precedence over `identifier`. The cover shares `folio.cover-image.enabled`, `path` and optional `alt` with script configuration. Manuscript print outputs skip cover settings. See [EPUB publication](folio-manuscript-help.md#epub-publication).
