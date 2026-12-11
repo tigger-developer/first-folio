@@ -5,8 +5,10 @@ package manuscript
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/binary"
 	"encoding/xml"
 	"fmt"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/jpeg"
@@ -95,6 +97,29 @@ func TestRT087AssetValidation(t *testing.T) {
 	bin := buildFontCLI(t)
 	dir := t.TempDir()
 	src := logoSource(t, dir, "md")
+	t.Run("header dimensions", func(t *testing.T) {
+		for _, size := range [][2]uint32{{32769, 1}, {12000, 10000}} {
+			raw := logoFixture(t, "png")
+			binary.BigEndian.PutUint32(raw[16:20], size[0])
+			binary.BigEndian.PutUint32(raw[20:24], size[1])
+			binary.BigEndian.PutUint32(raw[29:33], crc32.ChecksumIEEE(raw[12:29]))
+			writeFile(t, filepath.Join(dir, "huge.png"), string(raw))
+			logoConfig(t, dir, "huge.png", "")
+			msg, err := logoRun(t, bin, dir, "manuscript", src, filepath.Join(dir, "huge.docx"))
+			if err == nil || !strings.Contains(msg, "folio.publisher-logo.path") || !(strings.Contains(msg, "limit") || strings.Contains(msg, "exceed")) {
+				t.Errorf("%v: %v %s", size, err, msg)
+			}
+		}
+	})
+	t.Run("svg token limit", func(t *testing.T) {
+		raw := strings.Replace(logoSVG, "</svg>", strings.Repeat("<g/>", 50001)+"</svg>", 1)
+		writeFile(t, filepath.Join(dir, "deep.svg"), raw)
+		logoConfig(t, dir, "deep.svg", "")
+		msg, err := logoRun(t, bin, dir, "manuscript", src, filepath.Join(dir, "deep.docx"))
+		if err == nil || !strings.Contains(msg, "folio.publisher-logo.path") {
+			t.Errorf("over token limit: %v %s", err, msg)
+		}
+	})
 	t.Run("bounded inputs", func(t *testing.T) {
 		for _, tc := range []struct {
 			name, reason string
