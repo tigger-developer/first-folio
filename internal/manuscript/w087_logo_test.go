@@ -69,6 +69,12 @@ func logoSource(t *testing.T, dir, ext string) string {
 }
 func logoConfig(t *testing.T, dir, path, fields string) {
 	t.Helper()
+	if !strings.Contains(fields, "    enabled:") || strings.HasPrefix(fields, "  manuscript:") {
+		fields = "    enabled: true\n" + fields
+	}
+	if !strings.Contains(fields, "bottom-offset:") {
+		fields = "    bottom-offset: 20mm\n" + fields
+	}
 	writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  publisher-logo:\n    path: "+path+"\n"+fields)
 }
 func logoMembers(t *testing.T, p string) map[string][]byte {
@@ -284,7 +290,7 @@ func TestRT087Geometry(t *testing.T) {
 		w, h int
 	}{{"120 60", 1080000, 540000}, {"60 120", 540000, 1080000}, {"60 60", 1080000, 1080000}} {
 		writeFile(t, filepath.Join(dir, "art.svg"), strings.Replace(logoSVG, "120 60", c.box, 1))
-		logoConfig(t, dir, "art.svg", "    size: 30mm\n    space-before: 4mm\n")
+		logoConfig(t, dir, "art.svg", "    size: 30mm\n    bottom-offset: 20mm\n")
 		out := filepath.Join(dir, "book.docx")
 		if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
 			t.Fatalf("%v %s", e, b)
@@ -347,6 +353,28 @@ func TestRT087Cascade(t *testing.T) {
 		logoConfig(t, dir, "missing.png", c)
 		if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
 			t.Errorf("disabled logo: %v %s", e, b)
+		}
+	}
+}
+
+func TestRT087WordCountCollision(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	src := logoSource(t, dir, "md")
+	writeFile(t, filepath.Join(dir, "art.svg"), logoSVG)
+	for _, ext := range []string{"pdf", "docx", "odt"} {
+		out := filepath.Join(dir, "book."+ext)
+		writeFile(t, out, "prior")
+		// Anchor the count to the bottom centre of the text area in each writer.
+		logoConfig(t, dir, "art.svg", "    bottom-offset: 0mm\n  manuscript:\n    title-page:\n      wordcount:\n        align: bottom-center\n")
+		msg, err := logoRun(t, bin, dir, "manuscript", src, out)
+		prior, _ := os.ReadFile(out)
+		if err == nil || !strings.Contains(strings.ToLower(msg), "overlap") || string(prior) != "prior" {
+			t.Errorf("%s overlap: %v %s", ext, err, msg)
+		}
+		logoConfig(t, dir, "art.svg", "    bottom-offset: 0mm\n  manuscript:\n    title-page:\n      include-wordcount: false\n")
+		if msg, err = logoRun(t, bin, dir, "manuscript", src, out); err != nil {
+			t.Errorf("%s logo alone: %v %s", ext, err, msg)
 		}
 	}
 }
