@@ -247,6 +247,32 @@ func TestRT087Geometry(t *testing.T) {
 	bin := buildFontCLI(t)
 	dir := t.TempDir()
 	src := logoSource(t, dir, "md")
+	t.Run("fit and empty group", func(t *testing.T) {
+		writeFile(t, filepath.Join(dir, "art.svg"), logoSVG)
+		for _, fields := range []string{"      include-author: false\n", "      include-author: false\n      include-title: false\n      include-subtitle: false\n"} {
+			logoConfig(t, dir, "art.svg", "  manuscript:\n    title-page:\n"+fields)
+			out := filepath.Join(dir, "empty.docx")
+			if msg, err := logoRun(t, bin, dir, "manuscript", src, out); err != nil {
+				t.Fatal(err, msg)
+			}
+			body := logoMembers(t, out)["word/document.xml"]
+			if !bytes.Contains(body, []byte(`cx="1080000"`)) || bytes.Contains(body, []byte("AuthorProbe")) {
+				t.Error("expected default-sized image without author")
+			}
+		}
+		logoConfig(t, dir, "art.svg", "    size: 600mm\n")
+		for _, ext := range []string{"pdf", "docx", "odt"} {
+			out := filepath.Join(dir, "overflow."+ext)
+			writeFile(t, out, "prior")
+			msg, err := logoRun(t, bin, dir, "manuscript", src, out)
+			if err == nil || !strings.Contains(strings.ToLower(msg), "fit") {
+				t.Errorf("%s overflow: %v %s", ext, err, msg)
+			}
+			if b, err := os.ReadFile(out); err != nil || string(b) != "prior" {
+				t.Errorf("%s overflow replaced target", ext)
+			}
+		}
+	})
 	for _, c := range []struct {
 		box  string
 		w, h int
