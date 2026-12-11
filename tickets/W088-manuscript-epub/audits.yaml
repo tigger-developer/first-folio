@@ -32,3 +32,22 @@ reviews:
     provisional_conditions: []
     limitations:
       - "Definition review only. The Pandoc probe used a synthetic book. First Folio product tests and KDP import remain for delivery and operator validation."
+  - id: test-code-c1-r1
+    timestamp: "2026-12-11T11:10:10Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate: {commit: "942c6baf1d12f3d16717596d7cf0664c5052c798", delta: null}
+    live_operator_supervision: {requester_confirmed: false, reviewer_confirmed: false}
+    verdict: PASS
+    criteria: ["Approved W088 test definitions", "TESTING.md and REVIEW.md test-code criteria"]
+    evidence: ["Real CLI and multi-file fixtures exercise both source languages. The checks open container.xml, resolve the OPF, manifest and spine, inspect navigation and NCX, and invoke EPUBCheck with warnings treated as failures.", "Regression cases cover stable identity, ISBN priority, print isolation, configured numbering, disabled contents, missing writer, source artwork precedence, original image bytes and preserved output. Test-code readiness returned true; all three automated inventory entries reproduced the missing feature."]
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations: ["Reader rendering and KDP preview require operator testing."]
