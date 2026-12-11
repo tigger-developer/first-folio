@@ -378,3 +378,21 @@ func TestRT087WordCountCollision(t *testing.T) {
 		}
 	}
 }
+
+func TestRT087SVGStyles(t *testing.T) {
+	for _, tc := range []struct {
+		css   string
+		valid bool
+	}{
+		{".mark { fill:rgb(200,20,20); stroke:#444 }", true},
+		{".mark { fill:url(https://example.invalid/paint) }", false},
+		{"@import 'paint.css';", false},
+		{".mark { fill:expression(active) }", false},
+	} {
+		raw := strings.Replace(logoSVG, "</svg>", "<style>"+tc.css+"</style></svg>", 1)
+		_, _, err := publisherSVG([]byte(raw))
+		if (err == nil) != tc.valid {
+			t.Errorf("%q, accepted=%t: %v", tc.css, err == nil, err)
+		}
+	}
+}
