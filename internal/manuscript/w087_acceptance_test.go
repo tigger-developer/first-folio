@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/png"
 	"math"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -79,19 +80,6 @@ func TestAT087RenderedLogo(t *testing.T) {
 					}
 					if ext == "pdf" {
 						checkLogoPage(t, out, assetExt)
-						pix, e := exec.Command("pdftoppm", "-f", "1", "-l", "1", "-r", "72", "-singlefile", out).Output()
-						if e != nil {
-							t.Fatal(e)
-						}
-						n := 0
-						for i := 0; i+2 < len(pix); i++ {
-							if pix[i] > 170 && pix[i+1] < 65 && pix[i+2] > 70 && pix[i+2] < 175 {
-								n++
-							}
-						}
-						if n < 100 {
-							t.Errorf("logo pixels %d", n)
-						}
 					} else {
 						parts := logoMembers(t, out)
 						matches := 0
@@ -103,6 +91,13 @@ func TestAT087RenderedLogo(t *testing.T) {
 						if matches != 1 {
 							t.Errorf("embedded original parts = %d", matches)
 						}
+						renderDir := t.TempDir()
+						profile := url.URL{Scheme: "file", Path: t.TempDir()}
+						cmd := exec.Command("soffice", "-env:UserInstallation="+profile.String(), "--headless", "--convert-to", "pdf", "--outdir", renderDir, out)
+						if msg, err := cmd.CombinedOutput(); err != nil {
+							t.Fatalf("opening generated %s: %v %s", ext, err, msg)
+						}
+						checkLogoPage(t, filepath.Join(renderDir, "book.pdf"), assetExt)
 					}
 					text := w086RenderedText(t, out)
 					for _, v := range []string{"LogoProbe", "AuthorProbe", "CountProbe"} {
@@ -120,13 +115,27 @@ func TestAT087FailurePreservesOutput(t *testing.T) {
 	dir := t.TempDir()
 	src := logoSource(t, dir, "md")
 	writeFile(t, filepath.Join(dir, "art.svg"), logoSVG)
-	writeFile(t, filepath.Join(dir, "bad.svg"), strings.Replace(logoSVG, "</svg>", "<script/></svg>", 1))
+	writeFile(t, filepath.Join(dir, "bad.svg"), strings.Replace(logoSVG, "</svg>", "<script>PRIVATE_ARTWORK_MARKER</script></svg>", 1))
 	for _, c := range []struct{ name, fields, key string }{{"missing.svg", "", "path"}, {"bad.svg", "", "path"}, {"art.svg", "    size: -1mm\n", "size"}, {"art.svg", "    space-before: -1mm\n", "space-before"}} {
 		logoConfig(t, dir, c.name, c.fields)
 		for _, ext := range []string{"pdf", "docx", "odt"} {
 			out := filepath.Join(dir, "existing."+ext)
 			writeFile(t, out, "prior")
+			before, err := os.ReadDir(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
 			b, e := logoRun(t, bin, dir, "manuscript", src, out)
+			after, err := os.ReadDir(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(before) != len(after) {
+				t.Errorf("conversion left extra files: %v", after)
+			}
+			if strings.Contains(b, "PRIVATE_ARTWORK_MARKER") {
+				t.Error("diagnostic disclosed artwork")
+			}
 			if e == nil || !strings.Contains(b, "folio.publisher-logo."+c.key) {
 				t.Errorf("%s %s: %v %s", ext, c.key, e, b)
 			}
