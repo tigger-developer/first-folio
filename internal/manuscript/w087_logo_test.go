@@ -1,0 +1,197 @@
+// ABOUTME: Exercises manuscript publisher artwork through the real command.
+// ABOUTME: Checks asset validation, physical geometry and source overrides.
+package manuscript
+
+import (
+	"archive/zip"
+	"bytes"
+	"encoding/xml"
+	"fmt"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const logoSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="100" height="50" fill="#db127a"/></svg>`
+
+func logoFixture(t *testing.T, ext string) []byte {
+	t.Helper()
+	if ext == "svg" {
+		return []byte(logoSVG)
+	}
+	img := image.NewNRGBA(image.Rect(0, 0, 120, 60))
+	for y := 5; y < 55; y++ {
+		for x := 5; x < 115; x++ {
+			img.Set(x, y, color.NRGBA{219, 18, 122, 255})
+		}
+	}
+	var b bytes.Buffer
+	var err error
+	if ext == "png" {
+		err = png.Encode(&b, img)
+	} else {
+		err = jpeg.Encode(&b, img, nil)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b.Bytes()
+}
+func logoRun(t *testing.T, bin, dir, mode, input, output string) (string, error) {
+	t.Helper()
+	cmd := exec.Command(bin, mode, input, output)
+	cmd.Dir = t.TempDir()
+	cmd.Env = append(os.Environ(), "HOME="+filepath.Join(dir, "empty-home"))
+	b, e := cmd.CombinedOutput()
+	return string(b), e
+}
+func logoSource(t *testing.T, dir, ext string) string {
+	t.Helper()
+	p := filepath.Join(dir, "book."+ext)
+	s := "---\ntitle: LogoProbe\nauthor: AuthorProbe\nwordcount: CountProbe\n---\n\nBodyProbe.\n"
+	if ext == "org" {
+		s = "#+TITLE: LogoProbe\n#+AUTHOR: AuthorProbe\n#+WORDCOUNT: CountProbe\n* Chapter\nBodyProbe.\n"
+	}
+	writeFile(t, p, s)
+	return p
+}
+func logoConfig(t *testing.T, dir, path, fields string) {
+	t.Helper()
+	writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  publisher-logo:\n    path: "+path+"\n"+fields)
+}
+func logoMembers(t *testing.T, p string) map[string][]byte {
+	t.Helper()
+	z, e := zip.OpenReader(p)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer z.Close()
+	m := map[string][]byte{}
+	for _, f := range z.File {
+		r, e := f.Open()
+		if e != nil {
+			t.Fatal(e)
+		}
+		b, e := io.ReadAll(r)
+		r.Close()
+		if e != nil {
+			t.Fatal(e)
+		}
+		m[f.Name] = b
+	}
+	return m
+}
+func TestRT087AssetValidation(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	src := logoSource(t, dir, "md")
+	for _, ext := range []string{"png", "jpg", "svg"} {
+		t.Run(ext, func(t *testing.T) {
+			raw := logoFixture(t, ext)
+			name := "art." + ext
+			writeFile(t, filepath.Join(dir, name), string(raw))
+			logoConfig(t, dir, name, "")
+			out := filepath.Join(dir, "book.docx")
+			if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
+				t.Fatalf("%v %s", e, b)
+			}
+			n := 0
+			for _, b := range logoMembers(t, out) {
+				if bytes.Equal(b, raw) {
+					n++
+				}
+			}
+			if n != 1 {
+				t.Errorf("original image parts = %d, want 1", n)
+			}
+		})
+	}
+	cases := map[string]string{"empty": "", "malformed": "<svg", "dimensionless": "<svg/>", "unsupported": "GIF89a", "script": "<script/>", "foreign": "<foreignObject/>", "handler": "<rect onclick='x'/>", "entity": "<!DOCTYPE svg><svg/>", "external": "<image href='https://example.invalid/a'/>", "data": "<image href='data:text/plain,x'/>"}
+	for key, v := range cases {
+		t.Run(key, func(t *testing.T) {
+			if strings.HasPrefix(v, "<") && !strings.HasPrefix(v, "<svg") && !strings.HasPrefix(v, "<!") {
+				v = strings.Replace(logoSVG, "</svg>", v+"</svg>", 1)
+			}
+			writeFile(t, filepath.Join(dir, "bad.svg"), v)
+			logoConfig(t, dir, "bad.svg", "")
+			b, e := logoRun(t, bin, dir, "manuscript", src, filepath.Join(dir, "bad.docx"))
+			if e == nil || !strings.Contains(b, "folio.publisher-logo.path") {
+				t.Errorf("invalid %s: %v %s", key, e, b)
+			}
+		})
+	}
+}
+func TestRT087Geometry(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	src := logoSource(t, dir, "md")
+	for _, c := range []struct {
+		box  string
+		w, h int
+	}{{"120 60", 1080000, 540000}, {"60 120", 540000, 1080000}, {"60 60", 1080000, 1080000}} {
+		writeFile(t, filepath.Join(dir, "art.svg"), strings.Replace(logoSVG, "120 60", c.box, 1))
+		logoConfig(t, dir, "art.svg", "    size: 30mm\n    space-before: 4mm\n")
+		out := filepath.Join(dir, "book.docx")
+		if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
+			t.Fatalf("%v %s", e, b)
+		}
+		doc := logoMembers(t, out)["word/document.xml"]
+		d := xml.NewDecoder(bytes.NewReader(doc))
+		found := 0
+		for {
+			tok, e := d.Token()
+			if e == io.EOF {
+				break
+			}
+			if e != nil {
+				t.Fatal(e)
+			}
+			if el, ok := tok.(xml.StartElement); ok && el.Name.Local == "extent" {
+				attrs := map[string]string{}
+				for _, a := range el.Attr {
+					attrs[a.Name.Local] = a.Value
+				}
+				if attrs["cx"] == fmt.Sprint(c.w) && attrs["cy"] == fmt.Sprint(c.h) {
+					found++
+				}
+			}
+		}
+		if found != 1 {
+			t.Errorf("extent %dx%d found %d times", c.w, c.h, found)
+		}
+	}
+}
+func TestRT087Cascade(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	src := logoSource(t, dir, "md")
+	raw := logoFixture(t, "png")
+	writeFile(t, filepath.Join(dir, "art.png"), string(raw))
+	writeFile(t, src, "---\ntitle: SourceProbe\nfolio:\n  publisher-logo:\n    path: art.png\n---\nBody.\n")
+	logoConfig(t, dir, "missing.png", "")
+	out := filepath.Join(dir, "book.docx")
+	if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
+		t.Fatalf("%v %s", e, b)
+	}
+	found := false
+	for _, b := range logoMembers(t, out) {
+		found = found || bytes.Equal(b, raw)
+	}
+	if !found {
+		t.Error("winning source artwork absent")
+	}
+	src = logoSource(t, dir, "org")
+	for _, c := range []string{"    enabled: false\n", "  manuscript:\n    title-page:\n      enabled: false\n"} {
+		logoConfig(t, dir, "missing.png", c)
+		if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
+			t.Errorf("disabled logo: %v %s", e, b)
+		}
+	}
+}
