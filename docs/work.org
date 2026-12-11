@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** TODO W088 - Publish reflowable manuscript EPUBs :feature:
+** REVIEW W088 - Publish reflowable manuscript EPUBs :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-088
 :PRIORITY: UNASSIGNED
@@ -87,6 +87,7 @@ classification; it is provenance, not current state.
 :END:
 - Specification :: [[file:../tickets/W088-manuscript-epub/spec.org][W088 - Publish reflowable manuscript EPUBs]].
 - Delivery prerequisite :: W087 manuscript publisher logos.
+- Audit :: [[file:../tickets/W088-manuscript-epub/audits.yaml][Definition review record]].
 
 ** REVIEW W087 - Add publisher logos to manuscript title pages :feature:
 :PROPERTIES:

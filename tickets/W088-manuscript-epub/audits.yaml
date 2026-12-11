@@ -1,0 +1,34 @@
+schema: sdlc-audit-record/v1
+ticket: W088
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-11T02:24:57Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate:
+      commit: "96e9d73be7c78ed70526abab1d48a2b5373ba502"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Definition scope, design, traceability, security and handoff under REVIEW.md, SELF-AUDIT.md and ORG-SCHEMA.md"
+    evidence:
+      - "The shared cover interface matches the accepted key. RT088.2 exercises cross-target isolation, script compatibility and independent interior title visibility."
+      - "CLI invocation and configuration order match docs/folio-manuscript-help.md. RT088.1 and AT088.1 connect semantic heading labels and notes to reading order and actual navigation destinations."
+      - "The local Pandoc 3.9.0.2 probe produced XHTML nav and NCX and passed EPUBCheck 3.3 rules. UT088.1 reserves KDP draft import and reader judgement for the operator."
+      - "Delivery requires integrated W087. The design distinguishes the ebook cover, interior logo and supplied colophon, defines stable publication identity, and bounds local asset and process access."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Definition review only. The Pandoc probe used a synthetic book. First Folio product tests and KDP import remain for delivery and operator validation."
