@@ -95,6 +95,45 @@ func TestRT087AssetValidation(t *testing.T) {
 	bin := buildFontCLI(t)
 	dir := t.TempDir()
 	src := logoSource(t, dir, "md")
+	t.Run("bounded inputs", func(t *testing.T) {
+		for _, tc := range []struct {
+			name, reason string
+			limit        int64
+		}{
+			{"large.png", "size", 100 << 20}, {"large.svg", "size", 10 << 20},
+		} {
+			path := filepath.Join(dir, tc.name)
+			writeFile(t, path, string(logoFixture(t, filepath.Ext(path)[1:])))
+			if err := os.Truncate(path, tc.limit+1); err != nil {
+				t.Fatal(err)
+			}
+			logoConfig(t, dir, tc.name, "")
+			msg, err := logoRun(t, bin, dir, "manuscript", src, filepath.Join(dir, "oversize.docx"))
+			if err == nil || !strings.Contains(msg, "folio.publisher-logo.path") {
+				t.Errorf("%s above %d bytes: %v %s", tc.name, tc.limit, err, msg)
+			}
+		}
+		logoConfig(t, dir, ".", "")
+		msg, err := logoRun(t, bin, dir, "manuscript", src, filepath.Join(dir, "directory.docx"))
+		if err == nil || !strings.Contains(msg, "folio.publisher-logo.path") {
+			t.Errorf("directory accepted: %v %s", err, msg)
+		}
+	})
+	t.Run("local fragment and intrinsic pixel size", func(t *testing.T) {
+		raw := `<svg xmlns="http://www.w3.org/2000/svg" width="120px" height="60px"><defs><rect id="mark" width="100" height="50"/></defs><use href="#mark"/></svg>`
+		writeFile(t, filepath.Join(dir, "local.svg"), raw)
+		logoConfig(t, dir, "local.svg", "")
+		out := filepath.Join(dir, "local.docx")
+		if msg, err := logoRun(t, bin, dir, "manuscript", src, out); err != nil {
+			t.Fatal(err, msg)
+		}
+		for _, part := range logoMembers(t, out) {
+			if bytes.Equal(part, []byte(raw)) {
+				return
+			}
+		}
+		t.Error("self-contained vector missing from package")
+	})
 	for _, ext := range []string{"png", "jpg", "svg"} {
 		t.Run(ext, func(t *testing.T) {
 			raw := logoFixture(t, ext)
