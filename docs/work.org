@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W087 - Add publisher logos to manuscript title pages :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-087
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-11
+:END:
+- Specification :: [[file:../tickets/W087-manuscript-publisher-logo/spec.org][W087 - Add publisher logos to manuscript title pages]] (definition pending).
+
 ** ACTIVE W086 - Calculate and format manuscript word counts :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-086
