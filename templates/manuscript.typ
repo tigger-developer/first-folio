@@ -400,6 +400,7 @@
 {{if .VersionAlignExpr}}#place({{.VersionAlignExpr}}{{if .VersionFloatable}}, float: true{{end}})[
   {{if .Config.Folio.Manuscript.TitlePage.IncludeVersion}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}})[{{.Meta.Version}}]]{{end}}
 ]{{end}}
+{{with .Config.Logo}}#place(bottom + center, dy: -{{.BottomOffsetPT}}pt, image("publisher.{{.Format}}", width: {{.WidthPT}}pt, height: {{.HeightPT}}pt)){{end}}
 #align({{.TitleBlockAlignExpr}})[
   {{if and .Config.Folio.Manuscript.TitlePage.IncludeTitle (not .TitleAlignExpr)}}
   #text(
@@ -416,6 +417,7 @@
     #v(2em)
     #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
   ]{{end}}
+
 ]
 
 {{if .IsUS}}

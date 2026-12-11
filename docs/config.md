@@ -1081,3 +1081,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 - 0.5 (2026-08-07): Clarified manuscript body and table-of-contents line-spacing behaviour.
 - 0.4 (2026-08-07): Added the `[total-pages]` manuscript header/footer placeholder.
 - 0.3 (2026-07-26): Added the external ISBN barcode SVG workflow.
+
+## Publisher logo
+
+Set `folio.publisher-logo.enabled` to true and `folio.publisher-logo.path` to a local PNG, JPEG or static SVG relative to the first manuscript input. The logo follows the manuscript configuration cascade. See [publisher logo settings](folio-manuscript-help.md#publisher-logo).

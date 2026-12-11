@@ -61,7 +61,14 @@ type ContentsEntry struct {
 }
 
 // Prose is a writer plan, not a replacement for either source-mode model.
+type GeneratedImage struct {
+	BottomOffset, PageMargin float64
+	Data                     []byte
+	MIME                     string
+	Width, Height            float64
+}
 type Prose struct {
+	PublisherImage                                 *GeneratedImage
 	Document                                       Document
 	Styles                                         map[string]Style
 	Page                                           Page

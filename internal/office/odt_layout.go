@@ -327,6 +327,12 @@ func (p *Prose) odtPlacement(n *docxNode, role string, placement Placement, styl
 	inner.set("text:style-name", role)
 	box := ox("draw:text-box", inner).attr("fo:min-height", point(p.Styles[role].Line))
 	frame := ox("draw:frame", box).attr("draw:style-name", name).attr("draw:name", name).attr("text:anchor-type", "page").attr("svg:width", point(p.Page.Width-p.Page.Left-p.Page.Right-p.Page.Gutter))
+	if placement.Group == "publisher-logo" {
+		style := styles.ensure("office:styles")
+		style.children[len(style.children)-1].ensure("style:graphic-properties").set("style:vertical-pos", "from-top")
+		style.children[len(style.children)-1].ensure("style:graphic-properties").set("style:vertical-rel", "page")
+		frame.set("svg:y", point(p.Page.Height-p.PublisherImage.PageMargin-p.PublisherImage.BottomOffset-p.PublisherImage.Height))
+	}
 	n.name = "text:p"
 	n.text = ""
 	n.children = []docxNode{frame}

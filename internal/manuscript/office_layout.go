@@ -3,12 +3,90 @@
 package manuscript
 
 import (
+	"fmt"
+	"math"
 	"strconv"
 	"strings"
 
 	"github.com/tigger-developer/first-folio/internal/office"
 )
 
+func resolveLogoGeometry(cfg Config) error {
+	layout, err := officeLayout(cfg)
+	if err != nil {
+		return err
+	}
+	a := cfg.Logo
+	size, err := office.Points(a.Size, 0, 0)
+	if err != nil {
+		return err
+	}
+	scale := size / math.Max(a.Width, a.Height)
+	a.WidthPT, a.HeightPT = a.Width*scale, a.Height*scale
+	a.BottomOffsetPT, err = office.Points(a.BottomOffset, layout.Styles["FolioBody"].Size, 0)
+	if err != nil {
+		return err
+	}
+	page := layout.Page
+	if a.WidthPT > page.Width-page.Left-page.Right-page.Gutter || a.HeightPT > page.Height-page.Top-page.Bottom {
+		return fmt.Errorf("folio.publisher-logo.size does not fit the manuscript page")
+	}
+	return nil
+}
+
+// Reserve the visible title and footer rows before handing geometry to either writer.
+func checkLogoFit(meta Metadata, cfg Config, officeOutput bool) error {
+	a := cfg.Logo
+	if a == nil {
+		return nil
+	}
+	plan, err := officeLayout(cfg)
+	if err != nil {
+		return err
+	}
+	page := plan.Page
+	width := page.Width - page.Left - page.Right - page.Gutter
+	tp := cfg.Folio.Manuscript.TitlePage
+	usableHeight := page.Height - page.Top - page.Bottom
+	if a.BottomOffsetPT+a.HeightPT > usableHeight {
+		return fmt.Errorf("folio.publisher-logo.bottom-offset does not fit the manuscript page")
+	}
+	if !tp.IncludeWordCount || meta.WordCount == "" {
+		return nil
+	}
+	if !officeOutput && cfg.Folio.Manuscript.Style != "us" && tp.WordCount.Align == "group" {
+		// The British Typst footer begins below the text area's bottom margin.
+		return nil
+	}
+	placement := officeTitlePlacement("Wordcount", tp.WordCount.Align, tp)
+
+	style := plan.Styles["FolioWordcount"]
+	textWidth := math.Min(width, office.TextWidth(meta.WordCount, style))
+	textHeight := office.CapHeight(style) + 0.65*style.Size
+	x := (width - textWidth) / 2
+	switch placement.Horizontal {
+	case "left":
+		x = 0
+	case "right":
+		x = width - textWidth
+	}
+	y := (usableHeight - textHeight) / 2
+	switch placement.Vertical {
+	case "bottom":
+		y = 0
+	case "top":
+		y = usableHeight - textHeight
+	}
+	if officeOutput {
+		y += page.Bottom - page.Right
+	}
+	left := (width - a.WidthPT) / 2
+	if left < x+textWidth && x < left+a.WidthPT && a.BottomOffsetPT < y+textHeight && y < a.BottomOffsetPT+a.HeightPT {
+		return fmt.Errorf("folio.publisher-logo.bottom-offset: publisher logo overlaps the title-page word count")
+	}
+
+	return nil
+}
 func officeLayout(cfg Config) (office.Prose, error) {
 	ms := cfg.Folio.Manuscript
 	p := office.Prose{Anchors: map[string]string{}, Styles: map[string]office.Style{}, Boundaries: map[string]office.Boundary{}, Placements: map[string]office.Placement{}, Images: map[string][]byte{}, InitialNumberFormat: ms.PageNumbering.FrontmatterFormat}

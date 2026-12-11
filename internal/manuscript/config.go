@@ -396,6 +396,11 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 	if err := validateConfig(&cfg); err != nil {
 		return Config{}, err
 	}
+	if cfg.Logo != nil {
+		if err := resolveLogoGeometry(cfg); err != nil {
+			return Config{}, err
+		}
+	}
 	return cfg, nil
 }
 

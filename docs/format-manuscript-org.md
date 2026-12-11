@@ -114,3 +114,7 @@ This planning note is excluded.
 - 0.4, 2026-09-17: Record that source blocks take their typography from the monospace font role, that configured stretch scales them proportionally, and that `code-block` carries layout only.
 - 0.3, 2026-09-10: Add the Org manuscript schema declaration and use YAML document-version metadata.
 - 0.2, 2026-08-10: Previous manuscript-reference revision.
+
+## Publisher logo
+
+An Org manuscript can use `folio.publisher-logo` in its accompanying YAML configuration. Resolve the artwork path relative to the first manuscript file.

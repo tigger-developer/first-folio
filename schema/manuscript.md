@@ -135,3 +135,7 @@ Typst and PDF output do not receive a schema declaration.
 ## Document history
 
 - 0.4 (2026-09-25): Added configuration frontmatter and its merge boundary.
+
+## Publisher logo
+
+The optional `folio.publisher-logo` mapping accepts `enabled`, `path`, `size` and `bottom-offset`. See [publisher logo settings](../docs/folio-manuscript-help.md#publisher-logo).

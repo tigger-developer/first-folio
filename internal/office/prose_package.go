@@ -33,6 +33,12 @@ func (p *Prose) generatedImages(blocks []Node) []Node {
 			if len(pair) != 2 || pair[0] != "custom-style" {
 				continue
 			}
+			if a := p.PublisherImage; pair[1] == "FolioPublisherLogo" && a != nil {
+				uri := "data:" + a.MIME + ";base64," + base64.StdEncoding.EncodeToString(a.Data)
+				image := N("Image", []any{Attr("", nil, []string{"width", fmt.Sprintf("%fpt", a.Width)}, []string{"height", fmt.Sprintf("%fpt", a.Height)}), Text("Publisher logo"), []string{uri, ""}})
+				out[i].Content = []any{c[0], []Node{N("Para", []Node{image})}}
+				continue
+			}
 			data, exists := p.Images[pair[1]]
 			if !exists {
 				continue

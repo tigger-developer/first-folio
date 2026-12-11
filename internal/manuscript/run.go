@@ -90,11 +90,18 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 		}
 	}
 
+	if err := checkLogoFit(doc.Metadata, cfg, false); err != nil {
+		return err
+	}
 	if opts.DryRun {
 		printDryRun(stdout, inputSet, opts, cfg)
 		return nil
 	}
 
+	// The portable Typst source target has no packaged image directory.
+	if strings.EqualFold(filepath.Ext(opts.Output), ".typ") {
+		cfg.Logo = nil
+	}
 	typst, err := RenderTypst(doc, cfg)
 	if err != nil {
 		return err
@@ -111,7 +118,7 @@ func writeManuscriptOutput(typst string, output string, cfg Config) error {
 			return fmt.Errorf("writing Typst manuscript: %w", err)
 		}
 	case ".pdf":
-		if err := compileTypst(typst, output); err != nil {
+		if err := compileTypst(typst, output, cfg.Logo); err != nil {
 			return err
 		}
 	default:
@@ -285,8 +292,18 @@ func overrideString(target *string, values ...string) {
 	}
 }
 
-func compileTypst(source string, output string) error {
-	tmp, err := os.CreateTemp("", "folio-manuscript-*.typ")
+func compileTypst(source string, output string, logo *publisherAsset) error {
+	dir, err := os.MkdirTemp("", "folio-manuscript-*")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	if logo != nil {
+		if err = os.WriteFile(filepath.Join(dir, "publisher."+logo.Format), logo.Data, 0600); err != nil {
+			return err
+		}
+	}
+	tmp, err := os.CreateTemp(dir, "folio-manuscript-*.typ")
 	if err != nil {
 		return fmt.Errorf("creating temporary Typst source: %w", err)
 	}
@@ -301,6 +318,17 @@ func compileTypst(source string, output string) error {
 		return fmt.Errorf("closing temporary Typst source: %w", err)
 	}
 
+	if logo != nil {
+		pdf := filepath.Join(dir, "book.pdf")
+		if err := typstutil.Compile(tmpPath, pdf); err != nil {
+			return err
+		}
+		raw, err := os.ReadFile(pdf)
+		if err != nil {
+			return err
+		}
+		return writeFileAtomic(output, raw)
+	}
 	if err := typstutil.Compile(tmpPath, output); err != nil {
 		return err
 	}

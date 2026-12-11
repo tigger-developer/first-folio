@@ -86,3 +86,7 @@ The interface should feel approachable to a writer who has never used a terminal
 - 0.2 (2026-08-10): Previous vision baseline, excluding word-processor formats.
 
 - 0.4 (2026-10-11): Adopt configured ODT export while retaining native DOCX.
+
+## Publisher logo
+
+Manuscript publication supports an imprint mark alongside editable title matter in PDF, DOCX and ODT.

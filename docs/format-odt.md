@@ -163,3 +163,7 @@ conversion leaves an existing destination unchanged.
 - 1.1 (2026-10-12): Embed full font files with native ODF references and manifest entries.
 
 - 1.0 (2026-10-11): Add configured Pandoc ODT export alongside native DOCX.
+
+## Publisher logo
+
+Manuscript ODT embeds the publisher artwork on the interior title page. The logo is centred above the bottom margin and preserves its proportions.
