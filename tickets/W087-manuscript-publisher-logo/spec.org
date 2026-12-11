@@ -52,6 +52,13 @@
 
 -----
 
+* Approved placement amendment
+- The publisher logo is horizontally centred on the first manuscript title page. Its lower edge sits =bottom-offset= above the configured bottom margin. Title, subtitle and author layout do not position the logo.
+- The British preset ships active defaults of =enabled: false=, =path: null=, =size: 30mm= and =bottom-offset: 0mm=. A source or configuration layer enables the mark and supplies artwork through the usual YAML cascade.
+- A non-negative millimetre offset moves the mark up. Footer fields retain their existing placement. If visible word-count text intersects the logo, report the collision and preserve the existing output. A zero offset is valid when the word count is absent.
+- AT/RT/UT geometry uses the image bottom edge and physical bottom margin. Exercise zero and positive offsets, word count alone, logo alone, separated items and overlapping items across PDF, DOCX and ODT.
+- This approved amendment supersedes the earlier title-group placement, leading-gap, path-activation and commented-default decisions recorded below. The earlier acceptance evidence describes the previous candidate.
+
 * Context
 :PROPERTIES:
 :CUSTOM_ID: context
