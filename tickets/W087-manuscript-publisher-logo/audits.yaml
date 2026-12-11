@@ -125,3 +125,27 @@ reviews:
     prior_finding_dispositions: []
     provisional_conditions: []
     limitations: ["Human Word and Writer validation remains pending."]
+  - id: test-code-c1-r2
+    timestamp: "2026-12-11T03:31:38Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate:
+      commit: "8151a767dcd1b14512cdda40a755f560a249cf25"
+      delta: null
+    live_operator_supervision: {requester_confirmed: false, reviewer_confirmed: false}
+    verdict: PASS
+    criteria: ["W087 test definitions, including the title-group clarification on primary at 603532b", "REVIEW.md test-code criteria and TESTING.md"]
+    evidence: ["Published candidate contains only tests. All five automated inventory items have observed RED and validator test-code readiness is true.", "CLI calls use real converters, package inspection and first-page rendering. Reader UT remains AMBER."]
+    findings: []
+    prior_finding_dispositions:
+      - {finding_id: TC1, disposition: resolved, reason: "Added real office reading, rendered bounds and text counts, resource wiring, missing title items, default extent and overflow checks.", evidence: "w087_acceptance_test.go and w087_logo_test.go at 8151a76"}
+      - {finding_id: TC2, disposition: resolved, reason: "Added raster geometry, misleading suffix, SVG complexity and three-layer field inheritance cases.", evidence: "w087_logo_test.go at 8151a76"}
+      - {finding_id: TC3, disposition: resolved, reason: "Failure tests compare output-directory inventory and reject disclosure of a unique artwork marker.", evidence: "TestAT087FailurePreservesOutput at 8151a76"}
+    provisional_conditions: []
+    limitations: ["Same-context test-code review. Physical placement in Microsoft Word and save/reopen behaviour require user validation."]
