@@ -142,4 +142,4 @@ The optional `folio.publisher-logo` mapping accepts `enabled`, `path`, `size` an
 
 ## EPUB publication
 
-For EPUB, provide a title and a stable identifier or an ebook ISBN. Set an optional BCP 47 language tag and rights statement. The complete invocation and shared cover fields are in [EPUB publication](../docs/folio-manuscript-help.md#epub-publication).
+For EPUB, provide a title. A missing identifier and ebook ISBN trigger a warning and a generated UUID. Set an optional BCP 47 language tag and rights statement. The complete invocation and shared cover fields are in [EPUB publication](../docs/folio-manuscript-help.md#epub-publication).

@@ -73,7 +73,7 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 		if !publicationDateProvided {
 			meta.Date = ""
 		}
-		return publishEPUB(inputs, opts, doc, meta, cfg, stdout)
+		return publishEPUB(inputs, opts, doc, meta, cfg, stdout, stderr)
 	}
 	if err := checkLogoFit(meta, cfg, true); err != nil {
 		return err

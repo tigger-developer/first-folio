@@ -8,8 +8,8 @@
 # Every font role owns a complete six-property block. Omitted values in a
 # higher-precedence layer merge only with the same role in lower layers.
 
-# Reusable publication metadata. An EPUB requires a title and a stable identifier
-# or its ebook edition ISBN. A source language overrides this default.
+# Reusable publication metadata. An EPUB requires a title. Folio warns and generates
+# an identifier when neither an identifier nor an ebook ISBN is supplied. A source language overrides this default.
 language: en
 identifier: null             # Example: urn:example:the-orchard-ebook
 rights: null                 # Optional publication rights statement.

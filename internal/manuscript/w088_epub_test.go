@@ -169,7 +169,20 @@ func TestRT088AssetsAndIdentity(t *testing.T) {
 			t.Errorf("%s read EPUB cover: %v %s", ext, err, msg)
 		}
 	}
-	for _, tc := range []struct{ yaml, key string }{{"", "identifier"}, {"identifier: stable\nlanguage: en_$$", "language"}, {"identifier: stable\nfolio:\n  cover-image:\n    path: missing.jpg", "cover-image"}} {
+	writeFile(t, cfg, "")
+	var firstID string
+	for i := 0; i < 2; i++ {
+		msg, err := epubConvert(t, bin, dir, src, out)
+		if err != nil || !strings.Contains(msg, "Warning: no EPUB identifier or ebook ISBN") {
+			t.Fatalf("missing identifier: %v %s", err, msg)
+		}
+		op, _, _, _ := inspectEpub(t, out)
+		if !strings.HasPrefix(op.ID, "urn:uuid:") || (i > 0 && op.ID != firstID) {
+			t.Fatalf("unstable generated identifier %q", op.ID)
+		}
+		firstID = op.ID
+	}
+	for _, tc := range []struct{ yaml, key string }{{"identifier: stable\nlanguage: en_$$", "language"}, {"identifier: stable\nfolio:\n  cover-image:\n    path: missing.jpg", "cover-image"}} {
 		writeFile(t, cfg, tc.yaml)
 		writeFile(t, out, "sentinel")
 		msg, err := epubConvert(t, bin, dir, src, out)

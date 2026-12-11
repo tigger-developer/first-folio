@@ -20,7 +20,7 @@
 ** Unchanged
 - Script title-page design retains its existing controls. The EPUB book cover and interior publisher logo have independent roles.
 ** Edge cases
-- *Print outputs skip the cover asset.* A missing active EPUB asset or missing book identity fails before publication.
+- *Print outputs skip the cover asset.* A missing active EPUB asset fails before publication.
 ** Decisions
 - Use =folio.cover-image= for artwork. Supply EPUB navigation and legacy NCX in one publication. Reading systems control pagination.
 ** Next step
@@ -84,7 +84,7 @@
 :END:
 - Covers :: [[#ac-088-3][Shared cover]] and [[#ac-088-4][Publication identity and failures]].
 - Procedure :: Through the CLI use conflicting source and local cover paths from a different working directory. Exercise PNG and JPEG, explicit and default alt, disabled cover with a missing path, enabled cover with interior title disabled, and logo plus cover. Inspect package declarations and XHTML. Render PDF, DOCX and ODT with a missing active cover and check ordinary content and absence of cover. Retain existing script background/inset fixtures and exercise shared alt with a valid script layout.
-- Failures :: Test absent identity, invalid language, missing or malformed active artwork and writer failure against sentinel target bytes. Require non-zero status, field or writer diagnostic, preserved bytes and clean staging. Test ISBN precedence and explicit identifier fallback on repeated exports.
+- Failures :: Verify absent identity warns and produces a stable generated UUID. Test invalid language, missing or malformed active artwork and writer failure against sentinel target bytes. Require non-zero status, field or writer diagnostic, preserved bytes and clean staging. Test ISBN precedence and explicit identifier fallback on repeated exports.
 - Retention :: Persistent Go regressions using existing CLI/package helpers.
 ** AT088.1 - Rendered book and navigation :testdef:
 :PROPERTIES:
@@ -124,7 +124,7 @@ folio:
     alt: "The Glass Orchard, illustrated by a tree in winter"
 #+end_src
 - Merge :: Apply the existing manuscript cascade in ascending precedence: presets, global files, local files, supported first-input source layer, then applicable CLI overrides. Introduce language and identifier as reusable document metadata in YAML, first Markdown frontmatter and Org metadata keywords. No new CLI flag. Resolve final cover path relative to the first resolved manuscript source.
-- Metadata :: Require a non-empty title. Use explicit BCP 47 language, default =en= independent of process locale. Emit a normalized ISBN URN for a valid configured ebook ISBN, otherwise use a non-empty explicit stable identifier. Reject malformed configured ISBNs. Map author, subtitle, publisher, rights and publication date when supplied. Omit an unparseable display date from publication metadata. Emit a UTC modification timestamp. Keep private contact details out of OPF metadata.
+- Metadata :: Require a non-empty title. Use explicit BCP 47 language, default =en= independent of process locale. Emit a normalized ISBN URN for a valid configured ebook ISBN, otherwise use an explicit stable identifier. When neither exists, warn and generate a UUID from title, subtitle, author and language. Reject malformed configured ISBNs. Map author, subtitle, publisher, rights and publication date when supplied. Omit an unparseable display date from publication metadata. Emit a UTC modification timestamp. Keep private contact details out of OPF metadata.
 - Cover :: Share =enabled= and =path= with scripts and accept optional =alt=, defaulting to "Cover of [resolved title]". Load bounded PNG/JPEG via existing cover-asset conventions. Separate common selection from script-only mode, layout, treatment and title-page visibility checks. EPUB consumes the whole original image. Print manuscript targets bypass cover validation and I/O. Script layout continues through its own validator.
 ** Manuscript projection
 - Source :: Feed the native manuscript semantic tree into a Pandoc JSON writer input after normal private/embedded-letter exclusion and metadata resolution. Reuse existing heading-label calculation, including resets, prefixes and case. Set anchor IDs once from structure. Use final heading text for navigation and disable Pandoc's own numbering.

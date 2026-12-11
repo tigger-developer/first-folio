@@ -109,7 +109,7 @@ folio manuscript 1.md 1.epub
 folio manuscript part-one.org part-two.org novel.epub
 ```
 
-Include the title and either a stable identifier or the ebook edition's ISBN. The ISBN takes precedence. Give each edition its own identifier. Language defaults to English.
+Include the title. Folio uses the ebook edition's ISBN first, then an explicit identifier. If neither exists, Folio warns and generates a UUID from the title, subtitle, author and language. To retain that identity through metadata edits, copy the reported UUID into the identifier field. Give each edition its own identifier. Language defaults to English.
 
 ```yaml
 title: The Orchard

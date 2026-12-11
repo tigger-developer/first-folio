@@ -3,6 +3,7 @@
 package manuscript
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -16,7 +17,7 @@ import (
 	"golang.org/x/text/language"
 )
 
-func epubMetadata(meta Metadata, cfg Config) (map[string]any, error) {
+func epubMetadata(meta Metadata, cfg Config, stderr io.Writer) (map[string]any, error) {
 	if strings.TrimSpace(meta.Title) == "" {
 		return nil, fmt.Errorf("EPUB requires a title")
 	}
@@ -39,7 +40,16 @@ func epubMetadata(meta Metadata, cfg Config) (map[string]any, error) {
 		id = "urn:isbn:" + strings.ReplaceAll(c.ISBN, "-", "")
 	}
 	if id == "" {
-		return nil, fmt.Errorf("EPUB requires an identifier or ebook ISBN")
+		// A UUIDv8 derived from edition metadata survives source moves and prose edits.
+		name := strings.Join([]string{"first-folio/epub", strings.TrimSpace(meta.Title), strings.TrimSpace(meta.Subtitle), strings.TrimSpace(meta.Author), tag.String()}, "\x00")
+		digest := sha256.Sum256([]byte(name))
+		digest[6] = digest[6]&0x0f | 0x80
+		digest[8] = digest[8]&0x3f | 0x80
+		id = fmt.Sprintf("urn:uuid:%x-%x-%x-%x-%x", digest[:4], digest[4:6], digest[6:8], digest[8:10], digest[10:16])
+		if _, err := fmt.Fprintf(stderr, "Warning: no EPUB identifier or ebook ISBN supplied; using generated identifier %s\n", id); err != nil {
+			return nil, err
+		}
+
 	}
 	rights := meta.Rights
 	overrideString(&rights, cfg.Rights, meta.Rights)
@@ -56,8 +66,8 @@ func epubMetadata(meta Metadata, cfg Config) (map[string]any, error) {
 	return out, nil
 }
 
-func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metadata, cfg Config, stdout io.Writer) error {
-	md, err := epubMetadata(meta, cfg)
+func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metadata, cfg Config, stdout, stderr io.Writer) error {
+	md, err := epubMetadata(meta, cfg, stderr)
 	if err != nil {
 		return err
 	}
