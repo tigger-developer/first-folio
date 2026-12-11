@@ -9,7 +9,7 @@
 ** GREEN AT087.1 - All manuscript formats render the configured logo :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-1-result
-:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
+:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: The complete Org and Markdown matrix passed package and rendered-page geometry checks across PDF, DOCX and ODT.
 :END:
@@ -17,7 +17,7 @@
 ** GREEN AT087.2 - Invalid publication preserves existing targets :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-2-result
-:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
+:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Invalid assets and settings preserved sentinel outputs.
 :END:
@@ -27,25 +27,25 @@
 ** GREEN RT087.1 - Asset validation preserves supported image facts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-1-result
-:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
+:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Original bytes, format bounds and static SVG checks passed.
 :END:
 
 - 2026-12-11 :: Directories and oversized raster and SVG files were accepted. A valid same-document fragment SVG was absent from the package.
 
-** RED RT087.2 - Shared placement and geometry are deterministic :testdef:
+** GREEN RT087.2 - Shared placement and geometry are deterministic :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-2-result
-:REVISION: c926a1f3d653dff797501c68623b9a8e98e25034
+:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: The new overlap and zero-offset checks failed for all three formats because bottom-offset was unrecognised.
+:EVIDENCE: Centred physical lower edge, raised offset, preserved word count, overlap diagnostics and prior target bytes passed across all three outputs.
 :END:
 
 ** GREEN RT087.3 - Cascade and disabled states preserve compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-3-result
-:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
+:REVISION: cdfa03f64bee6eac4a25e014ba88bc294397d3be
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
 :EVIDENCE: Source overrides, disabled paths, independent footer visibility and mode guards passed.
 :END:
@@ -63,3 +63,5 @@
 - Earlier candidates :: 535fa65 and 05eff1d reproduced the initial missing artwork and validation failures. The canonical audit record identifies the first test-code assessment and its candidate.
 
 - Candidate 7a32364383a6182b9154d08f2e9fe734059166c2 :: All five automated inventory items passed in 141.855 seconds. Office reader checks used LibreOffice headlessly. User validation remains pending.
+
+- cdfa03f64bee6eac4a25e014ba88bc294397d3be :: The revised local placement suite passed in 134.822 seconds. It measured rendered page bounds across all targets and exercised intersecting word-count text with sentinel preservation.

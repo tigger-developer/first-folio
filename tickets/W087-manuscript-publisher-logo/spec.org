@@ -12,7 +12,7 @@
 
 ** Outcome
 
-- Manuscript PDF, DOCX and ODT title pages can show an optional *publisher logo centred beneath the author*.
+- Manuscript PDF, DOCX and ODT title pages can show an optional *publisher logo centred above the bottom margin*.
 
 ** Before
 
@@ -20,13 +20,13 @@
 
 ** After
 
-- =folio.publisher-logo= accepts a *source-relative PNG, JPEG or self-contained SVG*, a longest-axis size and a gap beneath the author.
+- =folio.publisher-logo= accepts a *source-relative PNG, JPEG or self-contained SVG*, a longest-axis size and an upward offset from the bottom margin.
 - All three rendered manuscript formats preserve the logo's *aspect ratio, colour and transparency* while retaining editable title-page text.
 
 ** Changes
 
 - The shared manuscript plan gains one validated publisher-logo asset and placement; PDF, DOCX and ODT writers embed it using their native image mechanisms.
-- The shipped British preset and manuscript documentation show *commented defaults and activation examples*.
+- The shipped British preset and manuscript documentation show *active defaults and activation examples*.
 
 ** Unchanged
 
@@ -43,7 +43,7 @@
 
 ** Decisions
 
-- The image is *centred after the author in the title group*; it is not a background, crop, wash, treatment or automatic monochrome operation.
+- The image is *centred on the title page at its configured bottom offset*; it is not a background, crop, wash, treatment or automatic monochrome operation.
 - =size= controls the *longest rendered axis* and preserves intrinsic proportions.
 
 ** Next step
@@ -57,7 +57,7 @@
 - The British preset ships active defaults of =enabled: false=, =path: null=, =size: 30mm= and =bottom-offset: 0mm=. A source or configuration layer enables the mark and supplies artwork through the usual YAML cascade.
 - A non-negative millimetre offset moves the mark up. Footer fields retain their existing placement. If visible word-count text intersects the logo, report the collision and preserve the existing output. A zero offset is valid when the word count is absent.
 - AT/RT/UT geometry uses the image bottom edge and physical bottom margin. Exercise zero and positive offsets, word count alone, logo alone, separated items and overlapping items across PDF, DOCX and ODT.
-- This approved amendment supersedes the earlier title-group placement, leading-gap, path-activation and commented-default decisions recorded below. The earlier acceptance evidence describes the previous candidate.
+- This approved amendment supersedes the original title-group placement, leading-gap and commented-default decisions in the prior revision. The earlier acceptance evidence describes the previous candidate.
 
 * Context
 :PROPERTIES:
@@ -78,7 +78,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 
 - Top-level =folio.publisher-logo= configuration for manuscript conversion.
 - PNG, JPEG and SVG input with source-relative path resolution.
-- Centred placement beneath the author in the manuscript title group.
+- Centred placement above the manuscript title page's bottom margin.
 - Shared validation and geometry with native PDF, DOCX and ODT embedding.
 - Preset, schema, help, format and architecture documentation.
 
@@ -116,8 +116,8 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 
 - The public block is top-level =folio.publisher-logo= so later separately approved work can reuse the concept without nesting it under manuscript.
 - Absence of =path= disables the feature. =enabled: false= explicitly disables the whole block before path validation or file access.
-- Defaults are =enabled: true=, =size: 30mm= and =space-before: 1.5em=; the preset keeps the entire example commented, so existing documents remain unchanged.
-- =space-before= accepts one non-negative =em= or =mm= length and is resolved against the manuscript body font for consistent shared geometry.
+- Defaults are =enabled: false=, =path: null=, =size: 30mm= and =bottom-offset: 0mm=. All four fields appear in the active British preset.
+- =bottom-offset= accepts a non-negative length in millimetres. Zero places the lower edge on the bottom margin.
 
 ** Unresolved blockers
 
@@ -133,7 +133,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 :CUSTOM_ID: ac-087-1
 :END:
 
-- Criterion :: Given an enabled manuscript title page and valid publisher-logo configuration, PDF, DOCX and ODT each contain *one centred logo after the author* in the title group, with the configured gap and longest-axis size.
+- Criterion :: Each target places one enabled logo horizontally centred at the configured bottom offset, with its longest axis equal to the configured size.
 - Proven by :: [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]], [[#at-087-1][AT087.1 - All manuscript formats render the configured logo]] and [[#ut-087-1][UT087.1 - Publisher identity is usable in real documents]].
 
 ** AC087.2 - Preserve supported source artwork :ac:
@@ -192,9 +192,9 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 
 - Covers :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]]
 - Boundary :: Persistent Go regression against common manuscript title planning and the PDF and office projections.
-- Setup :: Landscape, portrait and square fixtures use default and explicit =size= and =space-before= values with title, subtitle, author and all three footer metadata fields.
+- Setup :: Landscape, portrait and square fixtures use default and explicit =size= and =bottom-offset= values with title, subtitle, author and all three footer metadata fields.
 - Action :: Build each title-page plan and project it to PDF, DOCX and ODT structures.
-- Expected :: The logo occurs once in the title group immediately after the author; its longest axis equals the resolved size, its other axis follows the intrinsic ratio, its leading gap equals the resolved spacing, it is horizontally centred, footer metadata remains in the footer group and no title text is converted to an image.
+- Expected :: The logo occurs once, at the approved bottom offset. Its horizontal centre, physical size and aspect ratio agree across formats. Footer text retains its position.
 - Retention :: Persistent regression suite under the supported Go test command.
 
 ** RT087.3 - Cascade and disabled states preserve compatibility :testdef:
@@ -218,7 +218,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 - Boundary :: Newly built =folio= executable, real Typst compiler and native DOCX and ODT package writers.
 - Setup :: Temporary Markdown and Org manuscripts use equivalent metadata and three publisher-logo fixtures: colour JPEG, transparent PNG and colour SVG. The title page includes author and word count.
 - Action :: Convert representative cases to PDF, DOCX and ODT; inspect PDF page geometry and colour samples, inspect office package media, relationships, content types, frames and extents, and extract surrounding text.
-- Expected :: Every output contains one centred, proportionate logo after the author with the configured size and gap; colour remains present; PNG transparency is not flattened in package media; SVG remains vector media; title, author and word-count text remain live and occur once.
+- Expected :: Each output contains one proportionate logo at the configured bottom offset. Colour and transparency survive. SVG remains vector media. Title, author and word count remain live text.
 - Retention :: Ticket-specific evidence; not part of the persistent regression suite.
 
 ** AT087.2 - Invalid publication preserves existing targets :testdef:
@@ -228,7 +228,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 
 - Covers :: [[#ac-087-3][AC087.3 - Follow the manuscript cascade and compatibility controls]] and [[#ac-087-4][AC087.4 - Reject invalid or unsafe assets before publication]]
 - Boundary :: Newly built =folio= executable and temporary PDF, DOCX and ODT target paths.
-- Setup :: Each target contains known sentinel bytes; active configurations use a missing asset, unsafe SVG, invalid size and invalid spacing in turn.
+- Setup :: Each target contains known sentinel bytes; active configurations use a missing asset, unsafe SVG, invalid size and an invalid bottom offset in turn.
 - Action :: Attempt each conversion.
 - Expected :: Every invocation exits non-zero, identifies the applicable =folio.publisher-logo= field, leaves the sentinel target byte-identical and leaves no staging artefact; the diagnostic does not echo image content.
 - Retention :: Ticket-specific evidence; not part of the persistent regression suite.
@@ -241,7 +241,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 - Covers :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#ac-087-2][AC087.2 - Preserve supported source artwork]]
 - Validation method :: User validation in the normal PDF viewer, Microsoft Word and LibreOffice Writer.
 - Procedure :: Render a representative manuscript with a real publisher logo and inspect PDF, DOCX and ODT at ordinary page size; in Word and Writer edit title-page text, save, close and reopen the document.
-- Expected :: The logo is recognisable, proportionate, centred and comfortably separated beneath the author; title text and footer metadata remain readable and editable; saved office files reopen with stable logo placement and no repair warning.
+- Expected :: The logo is recognisable, proportionate, centred and at the configured bottom offset; title text and footer metadata remain readable and editable; saved office files reopen with stable logo placement and no repair warning.
 - Record :: Write the dated result to =validation.org=.
 
 ** Test classification rationale
@@ -256,13 +256,13 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 ** Missing author
 
 - Condition :: The title page has no rendered author but has an active publisher logo.
-- Required behaviour :: The logo remains in the title group after the last rendered title or subtitle item, using the configured leading gap and centre alignment.
+- Required behaviour :: Title, subtitle and author visibility leave the configured image position independent.
 - Covered by :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]].
 
 ** Empty title group
 
 - Condition :: All title, subtitle and author fields are absent or excluded while the title page and logo are enabled.
-- Required behaviour :: The logo itself establishes the title page and is centred horizontally at the title group's existing vertical position; footer metadata remains independent.
+- Required behaviour :: An enabled logo can establish the title page by itself, retaining the configured bottom offset.
 - Covered by :: [[#ac-087-1][AC087.1 - Render one publisher logo across manuscript formats]] and [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]].
 
 ** Disabled title page
@@ -298,14 +298,14 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 
 *** Components and responsibilities
 
-- Add a typed =PublisherLogo= configuration under =folio= with =enabled=, =path=, =size= and =space-before= fields plus shipped defaults.
+- Add a typed =PublisherLogo= configuration under =folio= with =enabled=, =path=, =size= and =bottom-offset= fields plus shipped defaults.
 - Add a manuscript-owned loader that resolves the winning path from the first input source, validates the file and produces an immutable asset containing original bytes, detected format and intrinsic dimensions or ratio.
-- Extend the shared manuscript title plan with one image role whose resolved width, height and leading spacing are expressed in points or millimetres independently of output syntax.
+- Extend the shared manuscript title plan with one image role whose resolved width, height and bottom offset are expressed in points or millimetres independently of output syntax.
 - Extend the Typst, DOCX and ODT projections to consume that role using their native image constructs while leaving title metadata as text.
 
 *** Reuse, shared behaviour and variation
 
-- Shared operation :: Configuration, path resolution, format detection, SVG safety validation, ratio calculation, longest-axis sizing, spacing and title-group ordering run once before writer selection.
+- Shared operation :: Configuration, path resolution, format detection, SVG safety validation, ratio calculation, longest-axis sizing, physical positioning and intersection checks run once before writer selection.
 - Variation :: Typst receives a bounded local asset or bytes; DOCX receives an image part, relationship, content type and inline drawing; ODT receives a package member, manifest entry and anchored frame. Writer-specific units and XML remain inside their adapters.
 
 *** Boundaries and dependencies
@@ -320,14 +320,14 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 1. Resolve the existing manuscript configuration and metadata cascade.
 2. If the manuscript title page is disabled, =publisher-logo.enabled= is false or =path= is empty, omit the role without file access.
 3. Otherwise resolve the path relative to the first manuscript source, read and validate the bounded local file, detect its actual media type and calculate intrinsic ratio.
-4. Resolve =size= and =space-before=, calculate width and height from the longest axis, add the centred logo after the author in the title group and verify that the title and footer groups do not collide.
+4. Convert size and offset into physical coordinates, centre the artwork at its assigned bottom edge and check the visible word-count bounds.
 5. Project the immutable plan to PDF, DOCX or ODT and publish through the existing atomic target path.
 
 *** Essential mechanisms
 
 - Geometry :: For intrinsic width =w= and height =h= and configured longest-axis length =L=: if =w >= h=, render =L × Lh/w=; otherwise render =Lw/h × L=. Never crop, stretch or infer a density-based physical size.
-- Order :: Centre the logo horizontally after the last rendered title-group item. An independently positioned author retains its configured placement. If the group contains no text, the logo is its sole item. The word count retains its independent footer placement, centred by default.
-- Fit :: Measure the resolved title group including logo spacing and extents against the page content region reserved above the footer group. Reject overflow before compilation or package publication.
+- Position :: Centre the mark horizontally. Place its lower edge above the bottom margin by the configured offset. Preserve the word count's existing position.
+- Fit :: Check the image dimensions against the available page and detect a collision with visible word-count text before publication.
 
 *** Interfaces and configuration
 
@@ -337,13 +337,13 @@ folio:
     enabled: true
     path: artwork/publisher.svg
     size: 30mm
-    space-before: 1.5em
+    bottom-offset: 0mm
 #+end_src
 
-- =enabled= :: Optional boolean, default =true=. =false= disables the block before all other field validation and file access.
+- =enabled= :: Optional boolean, default =false=. Disabling the block skips all other field validation and file access.
 - =path= :: Optional local PNG, JPEG or SVG path resolved from the first manuscript source directory. Empty or absent disables the feature.
 - =size= :: Positive =mm= length for the longest axis, default =30mm=. Percentages and font-relative units are rejected because office image extents require a stable physical size.
-- =space-before= :: Non-negative =em= or =mm= gap between the preceding title-group item and logo, default =1.5em=. =em= resolves from the manuscript body font.
+- =bottom-offset= :: Non-negative millimetre distance upward from the bottom margin. The default is =0mm=.
 - Compatibility :: Existing documents contain no active path and therefore render byte-for-behaviourally as before. Unknown subkeys continue to follow strict configuration validation. Active use in script or letter mode returns an unsupported-mode error.
 
 *** Data and state
@@ -368,9 +368,9 @@ folio:
 - Decision :: Logo rendering depends only on title-page and publisher-logo controls; word-count rendering remains governed solely by =include-wordcount= and metadata.
 - Verification :: [[#rt-087-3][RT087.3 - Cascade and disabled states preserve compatibility]] and [[#at-087-1][AT087.1 - All manuscript formats render the configured logo]].
 
-*** Use one centred title-group role
+*** Use a bottom-centred publisher mark
 
-- Decision :: Place the image after the author with configurable leading space, not in the footer or an absolute page layer.
+- Decision :: Place the image independently of title, subtitle and author. Preserve the word count and report an overlap when their bounds intersect.
 - Rationale :: This preserves the existing title/footer separation and produces stable editable office documents without a new arbitrary-layout interface.
 - Verification :: [[#rt-087-2][RT087.2 - Shared placement and geometry are deterministic]] and [[#ut-087-1][UT087.1 - Publisher identity is usable in real documents]].
 

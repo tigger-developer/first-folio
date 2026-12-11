@@ -34,7 +34,7 @@
 :END:
 ** Authority and dependencies
 - Product :: [[file:../../docs/folio-manuscript-help.md][Manuscript invocation and cascade]], [[file:../../docs/config.md][configuration reference]] and [[file:../../docs/ARCHITECTURE.md][architecture]].
-- Prerequisite :: Before delivery, verify [[file:../W087-manuscript-publisher-logo/spec.org][W087 manuscript publisher logos]] is delivered on the integration base. Consume its resolved logo and title-group rules.
+- Prerequisite :: Before delivery, verify [[file:../W087-manuscript-publisher-logo/spec.org][W087 manuscript publisher logos]] is delivered on the integration base. Consume its validated artwork and visibility controls. In EPUB the mark flows with the interior title matter; the physical bottom offset applies to paged outputs.
 - Writer contract :: [[https://pandoc.org/MANUAL.html][Pandoc manual]], [[https://www.w3.org/TR/epub-33/][EPUB 3.3]] and [[https://kdp.amazon.com/en_US/help/topic/G200634390][KDP supported inputs]]. A local Pandoc 3.9.0.2 probe with explicit language produced OPF, XHTML navigation, NCX and a spine. EPUBCheck reported zero errors and warnings against 3.3. This establishes writer capability. Store acceptance requires human validation.
 - Scope :: Reflowable books from existing Org and Markdown manuscript inputs, including ordered multi-file input. Fixed layout, EPUB 2 export, Kindle binaries and store submission are outside delivery.
 

@@ -4,28 +4,28 @@
 
 * Execution
 
-** RED RT088.1 - Semantic projection :testdef:
+** GREEN RT088.1 - Semantic projection :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-088-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
-:REVISION: 942c6baf1d12f3d16717596d7cf0664c5052c798
-:EVIDENCE: Org and Markdown manuscript invocations reject .epub.
+:REVISION: 4f8b93af763b82a10f274ced5b4259fd0dc92c1a
+:EVIDENCE: Both native inputs retained numbered headings, prose and multi-paragraph notes with stable package identity.
 :END:
 
-** RED RT088.2 - Shared configuration and asset isolation :testdef:
+** GREEN RT088.2 - Shared configuration and asset isolation :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-088-2-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
-:REVISION: 942c6baf1d12f3d16717596d7cf0664c5052c798
-:EVIDENCE: The shared cover rejects alt or demands script layout mode before conversion.
+:REVISION: 4f8b93af763b82a10f274ced5b4259fd0dc92c1a
+:EVIDENCE: Real CLI tests passed for source cover precedence, print isolation, separate title visibility, ISBN priority, invalid language and sentinel targets.
 :END:
 
-** RED AT088.1 - Rendered book and navigation :testdef:
+** GREEN AT088.1 - Rendered book and navigation :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-088-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
-:REVISION: 942c6baf1d12f3d16717596d7cf0664c5052c798
-:EVIDENCE: Neither multi-file fixture produces a publication for EPUBCheck.
+:REVISION: 4f8b93af763b82a10f274ced5b4259fd0dc92c1a
+:EVIDENCE: EPUBCheck accepted both multi-file packages with warnings treated as failures; manifest, spine, navigation and original artwork checks passed.
 :END:
 
 ** AMBER UT088.1 - Reader and Kindle inspection :testdef:
@@ -33,3 +33,8 @@
 :CUSTOM_ID: ut-088-1-result
 :REASON: Operator reader and KDP preview validation pending.
 :END:
+
+* Execution history
+- At 942c6ba the unsupported EPUB extension and script-only cover validation blocked publication.
+
+- 4f8b93af763b82a10f274ced5b4259fd0dc92c1a :: The real multi-file Org and Markdown EPUB cases, publication metadata checks, asset isolation matrix, navigation and EPUBCheck passed in 10.298 seconds.
