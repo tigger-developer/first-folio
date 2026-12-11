@@ -6,12 +6,60 @@ package manuscript
 
 import (
 	"bytes"
+	"image"
+	"image/png"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func checkLogoPage(t *testing.T, path, format string) {
+	t.Helper()
+	raw, e := exec.Command("pdftoppm", "-f", "1", "-l", "1", "-r", "72", "-png", "-singlefile", path).Output()
+	if e != nil {
+		t.Fatal(e)
+	}
+	img, e := png.Decode(bytes.NewReader(raw))
+	if e != nil {
+		t.Fatal(e)
+	}
+	box := image.Rectangle{}
+	for y := 0; y < img.Bounds().Dy(); y++ {
+		for x := 0; x < img.Bounds().Dx(); x++ {
+			r, g, b, _ := img.At(x, y).RGBA()
+			if r > 170*257 && g < 65*257 && b > 70*257 && b < 175*257 {
+				box = box.Union(image.Rect(x, y, x+1, y+1))
+			}
+		}
+	}
+	// Artwork includes a known transparent border. The SVG fixture starts at (0,0).
+	left, top, w, h := 5., 5., 110., 50.
+	if format == "svg" {
+		left, top, w, h = 0, 0, 100, 50
+	}
+	scale := 30 * pointsPerMillimetre / 120
+	if math.Abs(float64(box.Dx())-w*scale) > 2 || math.Abs(float64(box.Dy())-h*scale) > 2 {
+		t.Fatalf("painted logo bounds %v, want %.1f x %.1f", box, w*scale, h*scale)
+	}
+	centre := float64(box.Min.X) - left*scale + 60*scale
+	if math.Abs(centre-float64(img.Bounds().Dx())/2) > 3 {
+		t.Errorf("logo centre %.2f on page width %d", centre, img.Bounds().Dx())
+	}
+	page := firstPDFBBoxPage(t, commandOutput(t, exec.Command("pdftotext", "-f", "1", "-l", "1", "-bbox", path, "-")))
+	for _, word := range page.Words {
+		if word.Text == "AuthorProbe" {
+			gap := float64(box.Min.Y) - top*scale - word.YMax
+			if math.Abs(gap-4*pointsPerMillimetre) > 5 {
+				t.Errorf("visible gap %.1f pt", gap)
+			}
+			return
+		}
+	}
+	t.Error("author absent on logo page")
+}
 
 func TestAT087RenderedLogo(t *testing.T) {
 	bin := buildFontCLI(t)
@@ -30,6 +78,7 @@ func TestAT087RenderedLogo(t *testing.T) {
 						t.Fatalf("%v %s", e, b)
 					}
 					if ext == "pdf" {
+						checkLogoPage(t, out, assetExt)
 						pix, e := exec.Command("pdftoppm", "-f", "1", "-l", "1", "-r", "72", "-singlefile", out).Output()
 						if e != nil {
 							t.Fatal(e)
