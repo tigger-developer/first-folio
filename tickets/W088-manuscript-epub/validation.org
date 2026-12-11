@@ -1,0 +1,35 @@
+#+TITLE: W088 manuscript EPUB validation
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** RED RT088.1 - Semantic projection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-088-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
+:REVISION: 942c6baf1d12f3d16717596d7cf0664c5052c798
+:EVIDENCE: Org and Markdown manuscript invocations reject .epub.
+:END:
+
+** RED RT088.2 - Shared configuration and asset isolation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-088-2-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
+:REVISION: 942c6baf1d12f3d16717596d7cf0664c5052c798
+:EVIDENCE: The shared cover rejects alt or demands script layout mode before conversion.
+:END:
+
+** RED AT088.1 - Rendered book and navigation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-088-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)088' -count=1
+:REVISION: 942c6baf1d12f3d16717596d7cf0664c5052c798
+:EVIDENCE: Neither multi-file fixture produces a publication for EPUBCheck.
+:END:
+
+** AMBER UT088.1 - Reader and Kindle inspection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-088-1-result
+:REASON: Operator reader and KDP preview validation pending.
+:END:

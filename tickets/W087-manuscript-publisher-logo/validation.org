@@ -6,48 +6,48 @@
 
 * Automated tests
 
-** RED AT087.1 - All manuscript formats render the configured logo :testdef:
+** GREEN AT087.1 - All manuscript formats render the configured logo :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-1-result
-:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
+:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: DOCX, ODT: zero matching original media parts. PDF: zero painted logo bounds.
+:EVIDENCE: The complete Org and Markdown matrix passed package and rendered-page geometry checks across PDF, DOCX and ODT.
 :END:
 
-** RED AT087.2 - Invalid publication preserves existing targets :testdef:
+** GREEN AT087.2 - Invalid publication preserves existing targets :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-087-2-result
-:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
+:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: Invalid active artwork and layout configuration accepted and sentinel targets replaced.
+:EVIDENCE: Invalid assets and settings preserved sentinel outputs.
 :END:
 
 * Automated regression
 
-** RED RT087.1 - Asset validation preserves supported image facts :testdef:
+** GREEN RT087.1 - Asset validation preserves supported image facts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-1-result
-:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
+:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: Original media missing and malformed/unsafe inputs accepted.
+:EVIDENCE: Original bytes, format bounds and static SVG checks passed.
 :END:
 
 - 2026-12-11 :: Directories and oversized raster and SVG files were accepted. A valid same-document fragment SVG was absent from the package.
 
-** RED RT087.2 - Shared placement and geometry are deterministic :testdef:
+** GREEN RT087.2 - Shared placement and geometry are deterministic :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-2-result
-:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
+:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: No matching native extent for portrait, square or landscape.
+:EVIDENCE: Portrait, square, landscape, disabled title fields and overflow checks passed.
 :END:
 
-** RED RT087.3 - Cascade and disabled states preserve compatibility :testdef:
+** GREEN RT087.3 - Cascade and disabled states preserve compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-087-3-result
-:REVISION: 8151a767dcd1b14512cdda40a755f560a249cf25
+:REVISION: 7a32364383a6182b9154d08f2e9fe734059166c2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)087' -count=1
-:EVIDENCE: Winning source artwork absent and active script and letter exports published.
+:EVIDENCE: Source overrides, disabled paths, independent footer visibility and mode guards passed.
 :END:
 
 * User tests
@@ -61,3 +61,5 @@
 * Execution history
 - 2026-12-11 :: Commit 8151a76 exercised all automated cases in 142.370 seconds. Real LibreOffice exports of DOCX and ODT showed empty logo bounds on page one. The underlying packages also lacked the original artwork. Oversized title artwork replaced sentinel targets. Global size inheritance and raster geometry rejection were absent.
 - Earlier candidates :: 535fa65 and 05eff1d reproduced the initial missing artwork and validation failures. The canonical audit record identifies the first test-code assessment and its candidate.
+
+- Candidate 7a32364383a6182b9154d08f2e9fe734059166c2 :: All five automated inventory items passed in 141.855 seconds. Office reader checks used LibreOffice headlessly. User validation remains pending.
