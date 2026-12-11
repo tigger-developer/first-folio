@@ -47,6 +47,9 @@ func logoFixture(t *testing.T, ext string) []byte {
 func logoRun(t *testing.T, bin, dir, mode, input, output string) (string, error) {
 	t.Helper()
 	cmd := exec.Command(bin, mode, input, output)
+	if mode == "letter" {
+		cmd = exec.Command(bin, mode, input, "--format", "docx", "--dir", filepath.Dir(output))
+	}
 	cmd.Dir = t.TempDir()
 	cmd.Env = append(os.Environ(), "HOME="+filepath.Join(dir, "empty-home"))
 	b, e := cmd.CombinedOutput()
@@ -156,12 +159,22 @@ func TestRT087ModeAndVisibility(t *testing.T) {
 		out := filepath.Join(dir, m+".docx")
 		src := filepath.Join(dir, m+".org")
 		writeFile(t, src, "#+TITLE: Probe\n* ACT ONE\n** Scene One\n**** ALICE\nA line.\n")
+		if m == "letter" {
+			writeFile(t, src, "#+AUTHOR: Probe\n* Letters :letter:\n** Subject :subject:\nContent.\n*** Recipient :to:\n**** Theatre :org:\n")
+			out = filepath.Join(t.TempDir(), "letter.docx")
+		}
 		b, e := logoRun(t, bin, dir, m, src, out)
 		if e == nil || !strings.Contains(b, "folio.publisher-logo") {
 			t.Errorf("%s: %v %s", m, e, b)
 		}
 		if _, e = os.Stat(out); !os.IsNotExist(e) {
 			t.Errorf("%s published output", m)
+		}
+		if m == "letter" {
+			entries, err := os.ReadDir(filepath.Dir(out))
+			if err != nil || len(entries) != 0 {
+				t.Errorf("letter output directory: %v %v", entries, err)
+			}
 		}
 	}
 }
