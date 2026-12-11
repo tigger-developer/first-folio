@@ -98,6 +98,12 @@ func TestRT087AssetValidation(t *testing.T) {
 	dir := t.TempDir()
 	src := logoSource(t, dir, "md")
 	t.Run("header dimensions", func(t *testing.T) {
+		writeFile(t, filepath.Join(dir, "pretend.png"), "GIF89a")
+		logoConfig(t, dir, "pretend.png", "")
+		msg, err := logoRun(t, bin, dir, "manuscript", src, filepath.Join(dir, "pretend.docx"))
+		if err == nil || !strings.Contains(msg, "folio.publisher-logo.path") {
+			t.Errorf("GIF with PNG extension: %v %s", err, msg)
+		}
 		for _, size := range [][2]uint32{{32769, 1}, {12000, 10000}} {
 			raw := logoFixture(t, "png")
 			binary.BigEndian.PutUint32(raw[16:20], size[0])
