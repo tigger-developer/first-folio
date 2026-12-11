@@ -50,6 +50,18 @@ func checkLogoPage(t *testing.T, path, format string) {
 		t.Errorf("logo centre %.2f on page width %d", centre, img.Bounds().Dx())
 	}
 	page := firstPDFBBoxPage(t, commandOutput(t, exec.Command("pdftotext", "-f", "1", "-l", "1", "-bbox", path, "-")))
+	counts := map[string]int{}
+	for _, word := range page.Words {
+		counts[word.Text]++
+		if word.Text == "CountProbe" && word.YMax < float64(box.Max.Y) {
+			t.Error("count moved above logo")
+		}
+	}
+	for _, field := range []string{"LogoProbe", "AuthorProbe", "CountProbe"} {
+		if counts[field] != 1 {
+			t.Errorf("%s count on title page = %d", field, counts[field])
+		}
+	}
 	for _, word := range page.Words {
 		if word.Text == "AuthorProbe" {
 			gap := float64(box.Min.Y) - top*scale - word.YMax
