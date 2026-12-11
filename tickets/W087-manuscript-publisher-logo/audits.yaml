@@ -84,3 +84,44 @@ reviews:
       - "No W087 tests or implementation exist or were executed at the definition gate."
       - "Actual office-reader SVG compatibility and visual placement remain for UT087.1 during delivery."
       - "The round-one candidate field contains a transcription error; Git history identifies cdaddfeb707d04227d42f167573cb23c80789417 as the published round-one candidate."
+  - id: test-code-c1-r1
+    timestamp: "2026-12-11T03:16:32Z"
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context
+    candidate:
+      commit: "05eff1d00fbb0e3ac04a0f2ab27d3914768630e0"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: FAIL
+    criteria: ["Approved W087 test definitions, TESTING.md and REVIEW.md test-code criteria"]
+    evidence: ["Published CLI regressions and tagged acceptance tests at the candidate, intended RED results in validation.org and successful test-code readiness check."]
+    findings:
+      - id: TC1
+        severity: blocking
+        location: "TestAT087RenderedLogo and TestRT087Geometry"
+        requirement: "Visible geometry, native placement, live text and fit in all formats"
+        evidence: "Matching media bytes in an office archive cannot prove that the rendered title page references the image. Only PDF checks the gap. Repeated title text, missing author, empty title group and oversized artwork lack sufficient coverage."
+        required_correction: "Check rendered office placement and package wiring, title-page text counts and footer separation, default and explicit lengths, title group edge cases and safe overflow."
+      - id: TC2
+        severity: blocking
+        location: "TestRT087AssetValidation and TestRT087Cascade"
+        requirement: "Validation boundaries and per-field inheritance"
+        evidence: "Input size and unsafe SVG samples are covered, but missing cases include raster geometry limits, mismatched type, SVG complexity, and inherited fields across user/local/source configuration."
+        required_correction: "Exercise the remaining asset boundaries and the three-layer field merge with distinguishable fixtures."
+      - id: TC3
+        severity: blocking
+        location: "TestAT087FailurePreservesOutput"
+        requirement: "Safe publication and diagnostic containment"
+        evidence: "The test checks sentinel bytes but does not detect staging residue or echoed artwork."
+        required_correction: "Inspect target and staging directories after each failure and assert a unique marker inside the asset is absent from diagnostics."
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations: ["Human Word and Writer validation remains pending."]
