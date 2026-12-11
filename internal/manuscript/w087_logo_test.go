@@ -128,6 +128,44 @@ func TestRT087AssetValidation(t *testing.T) {
 		})
 	}
 }
+func TestRT087ModeAndVisibility(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	src := logoSource(t, dir, "md")
+	raw := logoFixture(t, "png")
+	writeFile(t, filepath.Join(dir, "art.png"), string(raw))
+	for _, logo := range []bool{false, true} {
+		for _, count := range []bool{false, true} {
+			logoConfig(t, dir, "art.png", fmt.Sprintf("    enabled: %t\n  manuscript:\n    title-page:\n      include-wordcount: %t\n", logo, count))
+			out := filepath.Join(dir, "matrix.docx")
+			if b, e := logoRun(t, bin, dir, "manuscript", src, out); e != nil {
+				t.Fatal(b, e)
+			}
+			parts := logoMembers(t, out)
+			seen := false
+			for _, p := range parts {
+				seen = seen || bytes.Equal(raw, p)
+			}
+			if seen != logo || bytes.Contains(parts["word/document.xml"], []byte("CountProbe")) != count {
+				t.Errorf("logo=%t count=%t: wrong independent visibility", logo, count)
+			}
+		}
+	}
+	logoConfig(t, dir, "art.png", "")
+	for _, m := range []string{"convert", "letter"} {
+		out := filepath.Join(dir, m+".docx")
+		src := filepath.Join(dir, m+".org")
+		writeFile(t, src, "#+TITLE: Probe\n* ACT ONE\n** Scene One\n**** ALICE\nA line.\n")
+		b, e := logoRun(t, bin, dir, m, src, out)
+		if e == nil || !strings.Contains(b, "folio.publisher-logo") {
+			t.Errorf("%s: %v %s", m, e, b)
+		}
+		if _, e = os.Stat(out); !os.IsNotExist(e) {
+			t.Errorf("%s published output", m)
+		}
+	}
+}
+
 func TestRT087Geometry(t *testing.T) {
 	bin := buildFontCLI(t)
 	dir := t.TempDir()
