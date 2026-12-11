@@ -319,7 +319,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 *** Essential mechanisms
 
 - Geometry :: For intrinsic width =w= and height =h= and configured longest-axis length =L=: if =w >= h=, render =L × Lh/w=; otherwise render =Lw/h × L=. Never crop, stretch or infer a density-based physical size.
-- Order :: Title, subtitle and author retain their existing order. The logo follows the last rendered member of that sequence and precedes no footer item. If none of those text items renders, the logo becomes the sole title-group item.
+- Order :: Centre the logo horizontally after the last rendered title-group item. An independently positioned author retains its configured placement. If the group contains no text, the logo is its sole item. The word count retains its independent footer placement, centred by default.
 - Fit :: Measure the resolved title group including logo spacing and extents against the page content region reserved above the footer group. Reject overflow before compilation or package publication.
 
 *** Interfaces and configuration

@@ -40,7 +40,7 @@ Automatic word count:
 
 Source configuration:
   The first Markdown input may provide folio: and render: frontmatter mappings.
-  Properties merge recursively: presets < global files < source < local files
+  Properties merge recursively: presets < global files < local files < source
   < explicit CLI options. A local font size preserves the source font family.
   Later input files cannot supply another configuration layer.
 
