@@ -63,5 +63,11 @@ func (c Config) PublisherLogo(mode Mode) (*PublisherLogo, error) {
 			return nil, fmt.Errorf("unknown field %s.%s", key, k)
 		}
 	}
+	if _, err := coverLength(logo.Size, key+".size", "mm", true); err != nil {
+		return nil, err
+	}
+	if _, err := coverLength(logo.SpaceBefore, key+".space-before", "em|mm", false); err != nil {
+		return nil, err
+	}
 	return &logo, nil
 }
