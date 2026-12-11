@@ -3,7 +3,7 @@
 #+SUBTITLE: Unified change specification
 #+STARTUP: overview
 #+OPTIONS: toc:2 num:nil
-#+OPERATOR_SIGNOFF: PENDING
+#+OPERATOR_SIGNOFF: APPROVED 2026-12-11
 
 * Synopsis
 :PROPERTIES:
@@ -420,3 +420,7 @@ folio:
 :END:
 
 - Definition remained attended.
+
+** 2026-12-11T03:08:37Z :hands-off:review:
+*** Delivery sequence and test budget
+- Deliver on an isolated feature branch before EPUB integration. No live OT is defined. Human reader validation follows automated delivery.

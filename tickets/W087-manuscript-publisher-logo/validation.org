@@ -1,0 +1,11 @@
+#+TITLE: W087 - Manuscript publisher logo validation
+#+SCHEMA: 2
+#+STARTUP: content
+#+OPTIONS: toc:2 num:nil
+#+TODO: AMBER RED | GREEN
+
+* Automated tests
+
+* Automated regression
+
+* User tests
