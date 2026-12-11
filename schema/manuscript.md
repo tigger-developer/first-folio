@@ -138,4 +138,4 @@ Typst and PDF output do not receive a schema declaration.
 
 ## Publisher logo
 
-The optional `folio.publisher-logo` mapping accepts `enabled`, `path`, `size` and `space-before`. See [publisher logo settings](../docs/folio-manuscript-help.md#publisher-logo).
+The optional `folio.publisher-logo` mapping accepts `enabled`, `path`, `size` and `bottom-offset`. See [publisher logo settings](../docs/folio-manuscript-help.md#publisher-logo).

@@ -1084,4 +1084,4 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Publisher logo
 
-Set `folio.publisher-logo.path` to a local PNG, JPEG or static SVG relative to the first manuscript input. The logo follows the manuscript configuration cascade. See [publisher logo settings](folio-manuscript-help.md#publisher-logo).
+Set `folio.publisher-logo.enabled` to true and `folio.publisher-logo.path` to a local PNG, JPEG or static SVG relative to the first manuscript input. The logo follows the manuscript configuration cascade. See [publisher logo settings](folio-manuscript-help.md#publisher-logo).

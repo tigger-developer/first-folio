@@ -62,11 +62,11 @@ folio:
       letter-spacing: 0em
 
   # Optional publisher mark on the manuscript title page in PDF, DOCX and ODT.
-  # publisher-logo:
-  #   enabled: true          # False skips validation and file access.
-  #   path: art/imprint.svg  # PNG, JPEG or static SVG, relative to the first input.
-  #   size: 30mm             # Physical length of the longest axis.
-  #   space-before: 1.5em    # Gap after title-group text (body-font em or mm).
+  publisher-logo:
+    enabled: false      # Enable to include the mark on a manuscript title page.
+    path: null          # Source-relative PNG, JPEG or static SVG, e.g. art/imprint.svg.
+    size: 30mm          # Physical length of the longest axis.
+    bottom-offset: 0mm  # Raise the lower image edge above the bottom margin.
 
   page: a4
   margin: 25mm

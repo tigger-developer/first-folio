@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-type PublisherLogo struct{ Path, Size, SpaceBefore string }
+type PublisherLogo struct{ Path, Size, BottomOffset string }
 
 func (c Config) PublisherLogo(mode Mode) (*PublisherLogo, error) {
 	const key = "folio.publisher-logo"
@@ -44,12 +44,12 @@ func (c Config) PublisherLogo(mode Mode) (*PublisherLogo, error) {
 	if mode != ModeManuscript {
 		return nil, fmt.Errorf("%s is unsupported in %s mode", key, mode)
 	}
-	logo := PublisherLogo{Path: path, Size: "30mm", SpaceBefore: "1.5em"}
+	logo := PublisherLogo{Path: path, Size: "30mm", BottomOffset: "0mm"}
 	for k, v := range block {
 		switch k {
 		case "enabled", "path":
 			continue
-		case "size", "space-before":
+		case "size", "bottom-offset":
 			s, ok := v.(string)
 			if !ok {
 				return nil, fmt.Errorf("%s.%s requires a length", key, k)
@@ -57,7 +57,7 @@ func (c Config) PublisherLogo(mode Mode) (*PublisherLogo, error) {
 			if k == "size" {
 				logo.Size = s
 			} else {
-				logo.SpaceBefore = s
+				logo.BottomOffset = s
 			}
 		default:
 			return nil, fmt.Errorf("unknown field %s.%s", key, k)
@@ -66,7 +66,7 @@ func (c Config) PublisherLogo(mode Mode) (*PublisherLogo, error) {
 	if _, err := coverLength(logo.Size, key+".size", "mm", true); err != nil {
 		return nil, err
 	}
-	if _, err := coverLength(logo.SpaceBefore, key+".space-before", "em|mm", false); err != nil {
+	if _, err := coverLength(logo.BottomOffset, key+".bottom-offset", "mm", false); err != nil {
 		return nil, err
 	}
 	return &logo, nil

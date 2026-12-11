@@ -200,4 +200,4 @@ the product ODT route. The native DOCX writer serves scripts, manuscripts and le
 
 ## Publisher logo
 
-Manuscript DOCX packages the original publisher artwork as an inline drawing under the author. The title and footer metadata remain editable paragraphs.
+Manuscript DOCX packages the original publisher artwork as an inline drawing at the configured bottom offset. The title and footer metadata remain editable paragraphs.

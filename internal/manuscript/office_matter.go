@@ -57,9 +57,8 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 			if logo.Format == "svg" {
 				mime = "image/svg+xml"
 			}
-			p.PublisherImage = &office.GeneratedImage{Data: logo.Data, MIME: mime, Width: logo.WidthPT, Height: logo.HeightPT}
-			placement := officeTitlePlacement("Author", "group", tp)
-			placement.Horizontal = "center"
+			p.PublisherImage = &office.GeneratedImage{Data: logo.Data, MIME: mime, Width: logo.WidthPT, Height: logo.HeightPT, BottomOffset: logo.BottomOffsetPT, PageMargin: p.Page.Right}
+			placement := office.Placement{Vertical: "bottom", Horizontal: "center", Group: "publisher-logo"}
 			p.Placements[role] = placement
 			style := p.Styles["FolioBody"]
 			style.Align = "center"
@@ -73,9 +72,7 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 					break
 				}
 			}
-			if idx > 0 {
-				style.Before = logo.GapPT
-			}
+			style.Before = 0
 			p.Styles[role] = style
 			title = append(title, office.Node{})
 			copy(title[idx+1:], title[idx:])

@@ -108,4 +108,4 @@ described in the table; the example no longer embeds HTML-comment syntax.
 
 ## Publisher logo
 
-Set `folio.publisher-logo.path` in the first Markdown input's YAML frontmatter to select its publisher mark. Other logo settings inherit through the usual manuscript cascade.
+Set `folio.publisher-logo.enabled` to true and `folio.publisher-logo.path` in the first Markdown input's YAML frontmatter to select its publisher mark. Other logo settings inherit through the usual manuscript cascade.
