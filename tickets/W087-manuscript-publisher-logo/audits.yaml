@@ -1,0 +1,43 @@
+schema: sdlc-audit-record/v1
+ticket: W087
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-11T00:41:12Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "cdaddfe1d9061fd7cf1fd68f2938ca14d542cbe8"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: FAIL
+    criteria:
+      - "Operator-authorized publisher-logo outcome and accepted independence from manuscript word-count rendering through 2026-12-11"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md, docs/config.md, presets/british.yaml and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "Five acceptance criteria cover three-format rendering, artwork preservation, cascade compatibility, safe rejection and the manuscript-only boundary."
+      - "Three RTs, two ATs and one meaningful reader-level UT trace every criterion through public CLI, compiler and package boundaries."
+      - "The specification describes a generic first manuscript source configuration layer, but the current manuscript source configuration implementation accepts folio mappings only from the first Markdown input."
+    findings:
+      - id: F1
+        severity: blocking
+        location: "spec.org: Context / Constraints and dependencies and RT087.3"
+        requirement: "ARCHITECTURE.md compatibility accuracy and context-independent delivery handoff"
+        evidence: "internal/manuscript/source_config.go returns no source configuration for Org and reads folio mappings only from the first resolved Markdown input; the candidate's generic first-source wording could make delivery silently widen Org manuscript configuration scope."
+        required_correction: "Name first-input Markdown frontmatter as the supported source configuration layer, state that Org manuscript source configuration is outside W087, and test Org through the winning non-source configuration instead."
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W087 tests or implementation exist or were executed at the definition gate."

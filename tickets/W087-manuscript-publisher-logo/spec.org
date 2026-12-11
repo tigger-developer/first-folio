@@ -101,7 +101,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 :CUSTOM_ID: constraints-and-dependencies
 :END:
 
-- Delivery must preserve the existing configuration cascade: shipped preset, user configuration, local =script.yaml=, first manuscript source configuration and command-line metadata where applicable, with later layers retaining their documented precedence.
+- Delivery must preserve the existing configuration cascade: shipped preset, user configuration, local =script.yaml= and first-input Markdown frontmatter where currently supported, with later layers retaining their documented precedence. Org manuscript metadata remains supported, but Org manuscript source configuration is not introduced by this ticket.
 - Real PDF compilation and package inspection establish generated structure; current Word-compatible and LibreOffice-compatible readers remain human validation boundaries.
 - No new image-processing library, converter, network access or external process is justified.
 
@@ -197,7 +197,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 
 - Covers :: [[#ac-087-3][AC087.3 - Follow the manuscript cascade and compatibility controls]] and [[#ac-087-5][AC087.5 - Keep the feature manuscript-only]]
 - Boundary :: Persistent CLI regression through manuscript, convert and letter command configuration loading.
-- Setup :: Table-driven global, user, local and first-source configurations override individual logo fields; separate cases omit =path=, set =enabled: false=, disable the manuscript title page, request word-count combinations, point disabled blocks at absent files and activate the block for script and letter modes.
+- Setup :: Table-driven shipped, user, local and first-input Markdown configurations override individual logo fields; an Org manuscript consumes the same winning non-source configuration. Separate cases omit =path=, set =enabled: false=, disable the manuscript title page, request word-count combinations, point disabled blocks at absent files and activate the block for script and letter modes.
 - Action :: Resolve or render each case through the public command.
 - Expected :: Fields merge according to existing precedence; inactive cases neither read nor validate the path and render no logo; every logo/word-count combination follows its own control; active script and letter cases exit non-zero with a mode-specific unsupported diagnostic and publish no output.
 - Retention :: Persistent regression suite under the supported Go test command.
@@ -304,7 +304,7 @@ A manuscript can declare one publisher logo once and obtain equivalent, proporti
 *** Boundaries and dependencies
 
 - Reuse W073's raster file limits: 1 through 100 MiB, maximum 32,768 pixels on either axis and maximum 100,000,000 decoded pixels. Do not copy its treatment or temporary-image pipeline.
-- Bound SVG source to 10 MiB and 100,000 XML tokens. Require a positive =viewBox=, or positive absolute =width= and =height= values that establish an aspect ratio without executing CSS or resolving resources.
+- Bound SVG source to 10 MiB and 100,000 XML tokens. Require a positive =viewBox=, or positive unitless or =px= =width= and =height= values that establish an aspect ratio without executing CSS or resolving resources. Other physical or relative SVG dimension units are rejected when no valid =viewBox= exists.
 - Parse SVG as XML. Reject document type or entity declarations, =script=, =foreignObject=, event-handler attributes, external/data =href= or =xlink:href= values, and =style= elements or attributes containing =url(=, =@import= or =expression(=. Allow same-document fragment references beginning with =#=.
 - Add no external executable, rasterizer or network boundary. Preserve original bytes rather than transcoding valid assets.
 
