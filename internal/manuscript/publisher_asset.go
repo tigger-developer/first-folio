@@ -85,9 +85,23 @@ func readPublisherAsset(dir string, settings sharedconfig.PublisherLogo) (*publi
 	return asset, nil
 }
 
+// Only colour functions are needed by static publisher artwork. Disallow
+// escaping and indirection so a declaration cannot load an external resource.
+func staticSVGStyle(css string) bool {
+	css = strings.ToLower(css)
+	if strings.ContainsAny(css, "\\@") || strings.Contains(css, "/*") {
+		return false
+	}
+	for _, f := range []string{"rgb(", "rgba(", "hsl(", "hsla("} {
+		css = strings.ReplaceAll(css, f, "")
+	}
+	return !strings.Contains(css, "(")
+}
 func publisherSVG(data []byte) (float64, float64, error) {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
 	var width, height float64
+	var style strings.Builder
+	inStyle := false
 	depth := 0
 	seen := false
 	for count := 0; ; count++ {
@@ -109,12 +123,26 @@ func publisherSVG(data []byte) (float64, float64, error) {
 				return 0, 0, fmt.Errorf("unsupported SVG processing instruction")
 			}
 		case xml.CharData:
+			if inStyle {
+				style.Write(t)
+			}
 			if depth == 0 && strings.TrimSpace(string(t)) != "" {
 				return 0, 0, fmt.Errorf("text outside SVG root")
 			}
 		case xml.EndElement:
+			if t.Name.Local == "style" {
+				if !staticSVGStyle(style.String()) {
+					return 0, 0, fmt.Errorf("unsafe SVG style")
+				}
+				inStyle = false
+				style.Reset()
+			}
 			depth--
 		case xml.StartElement:
+			if inStyle {
+				return 0, 0, fmt.Errorf("invalid SVG style content")
+			}
+			inStyle = t.Name.Local == "style"
 			if t.Name.Space != "http://www.w3.org/2000/svg" {
 				return 0, 0, fmt.Errorf("unexpected SVG namespace")
 			}
@@ -155,14 +183,14 @@ func publisherSVG(data []byte) (float64, float64, error) {
 			}
 			depth++
 			switch t.Name.Local {
-			case "svg", "g", "defs", "symbol", "use", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "title", "desc", "text", "tspan", "linearGradient", "radialGradient", "stop", "clipPath", "mask", "pattern", "marker":
+			case "svg", "g", "defs", "symbol", "use", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "title", "desc", "text", "tspan", "linearGradient", "radialGradient", "stop", "clipPath", "mask", "pattern", "marker", "style":
 			default:
 				return 0, 0, fmt.Errorf("unsupported SVG element %s", t.Name.Local)
 			}
 			for _, a := range t.Attr {
 				name := strings.ToLower(a.Name.Local)
 				value := strings.ToLower(strings.TrimSpace(a.Value))
-				if name == "style" && (strings.Contains(value, "url(") || strings.Contains(value, "expression(")) {
+				if name == "style" && !staticSVGStyle(value) {
 					return 0, 0, fmt.Errorf("unsafe SVG style")
 				}
 				if strings.HasPrefix(name, "on") || name == "base" || (name == "href" && !strings.HasPrefix(value, "#")) || strings.ContainsAny(value, "\\@") || strings.Contains(value, "/*") {
