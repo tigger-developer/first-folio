@@ -379,6 +379,24 @@ func TestRT087WordCountCollision(t *testing.T) {
 	}
 }
 
+func TestInkscapePublisherLogo(t *testing.T) {
+	const root = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 120 60">`
+	for _, tc := range []struct {
+		view  string
+		valid bool
+	}{
+		{`<s:namedview id="view"/><path d="M0 0h10"/>`, true},
+		{`<s:namedview onload="bad"/>`, false},
+		{`<s:namedview><script/></s:namedview>`, false},
+		{`<s:other/>`, false},
+	} {
+		_, _, err := publisherSVG([]byte(root + tc.view + "</svg>"))
+		if (err == nil) != tc.valid {
+			t.Errorf("%s: %v", tc.view, err)
+		}
+	}
+}
+
 func TestRT087SVGStyles(t *testing.T) {
 	for _, tc := range []struct {
 		css   string

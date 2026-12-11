@@ -143,7 +143,9 @@ func publisherSVG(data []byte) (float64, float64, error) {
 				return 0, 0, fmt.Errorf("invalid SVG style content")
 			}
 			inStyle = t.Name.Local == "style"
-			if t.Name.Space != "http://www.w3.org/2000/svg" {
+			// Inkscape stores document view settings alongside the drawing.
+			namedView := depth == 1 && t.Name == (xml.Name{Space: "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd", Local: "namedview"})
+			if t.Name.Space != "http://www.w3.org/2000/svg" && !namedView {
 				return 0, 0, fmt.Errorf("unexpected SVG namespace")
 			}
 			if depth == 0 {
@@ -185,7 +187,9 @@ func publisherSVG(data []byte) (float64, float64, error) {
 			switch t.Name.Local {
 			case "svg", "g", "defs", "symbol", "use", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line", "title", "desc", "text", "tspan", "linearGradient", "radialGradient", "stop", "clipPath", "mask", "pattern", "marker", "style":
 			default:
-				return 0, 0, fmt.Errorf("unsupported SVG element %s", t.Name.Local)
+				if !namedView {
+					return 0, 0, fmt.Errorf("unsupported SVG element %s", t.Name.Local)
+				}
 			}
 			for _, a := range t.Attr {
 				name := strings.ToLower(a.Name.Local)
