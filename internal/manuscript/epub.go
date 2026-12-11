@@ -113,7 +113,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		alt = "Cover of " + meta.Title
 	}
 	_, hasDate := md["date"]
-	raw, err = finalizeEPUB(raw, alt, hasDate)
+	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string))
 	if err != nil {
 		return err
 	}

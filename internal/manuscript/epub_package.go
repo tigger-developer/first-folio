@@ -22,7 +22,7 @@ var epubAssumedMetadata = regexp.MustCompile(`(?m)^\s*<meta property="schema:(?:
 var epubGeneratedDate = regexp.MustCompile(`(?m)^\s*<dc:date(?: [^>]*)?>[^<]*</dc:date>\s*$`)
 var epubAlt = regexp.MustCompile(`\s+alt="[^"]*"`)
 
-func finalizeEPUB(raw []byte, alt string, hasDate bool) ([]byte, error) {
+func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string) ([]byte, error) {
 	r, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 	if err != nil {
 		return nil, err
@@ -39,6 +39,9 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool) ([]byte, error) {
 			return nil, fmt.Errorf("EPUB exceeds expanded limit")
 		}
 		expanded += f.UncompressedSize64
+	}
+	if err := verifyEPUBIdentity(r, identifier); err != nil {
+		return nil, err
 	}
 	back, landmarks, err := epubNavigation(r)
 	if err != nil {
@@ -278,4 +281,83 @@ func epubRelative(from, to string) string {
 		return filepath.ToSlash(rel) + "#" + frag
 	}
 	return filepath.ToSlash(rel)
+}
+
+// Resolve the declared rootfile, unique publication identifier and reading order.
+// A malformed writer result must never replace a previously published book.
+func verifyEPUBIdentity(r *zip.Reader, wantID string) error {
+	decode := func(name string, dest any) error {
+		f, err := r.Open(name)
+		if err != nil {
+			return fmt.Errorf("EPUB member %s: %w", name, err)
+		}
+		defer f.Close()
+		return xml.NewDecoder(io.LimitReader(f, office.DataLimit)).Decode(dest)
+	}
+	var container struct {
+		Roots []struct {
+			Path string `xml:"full-path,attr"`
+		} `xml:"rootfiles>rootfile"`
+	}
+	if err := decode("META-INF/container.xml", &container); err != nil {
+		return err
+	}
+	if len(container.Roots) != 1 {
+		return fmt.Errorf("EPUB must identify one package rootfile")
+	}
+	var op struct {
+		Version string `xml:"version,attr"`
+		Unique  string `xml:"unique-identifier,attr"`
+		IDs     []struct {
+			ID    string `xml:"id,attr"`
+			Value string `xml:",chardata"`
+		} `xml:"metadata>identifier"`
+		Title    string `xml:"metadata>title"`
+		Language string `xml:"metadata>language"`
+		Items    []struct {
+			ID         string `xml:"id,attr"`
+			Properties string `xml:"properties,attr"`
+			Media      string `xml:"media-type,attr"`
+		} `xml:"manifest>item"`
+		Spine []struct {
+			ID string `xml:"idref,attr"`
+		} `xml:"spine>itemref"`
+	}
+	if err := decode(container.Roots[0].Path, &op); err != nil {
+		return err
+	}
+	matched := false
+	for _, id := range op.IDs {
+		if id.ID == op.Unique && id.Value == wantID {
+			matched = true
+		}
+	}
+	if !strings.HasPrefix(op.Version, "3.") || !matched || op.Title == "" || op.Language == "" {
+		return fmt.Errorf("EPUB package metadata does not identify the publication")
+	}
+	ids := map[string]bool{}
+	nav, ncx := false, false
+	for _, item := range op.Items {
+		if item.ID == "" || ids[item.ID] {
+			return fmt.Errorf("invalid EPUB manifest identifier")
+		}
+		ids[item.ID] = true
+		for _, property := range strings.Fields(item.Properties) {
+			if property == "nav" {
+				nav = true
+			}
+		}
+		if item.Media == "application/x-dtbncx+xml" {
+			ncx = true
+		}
+	}
+	if !nav || !ncx || len(op.Spine) == 0 {
+		return fmt.Errorf("EPUB requires navigation, NCX and a reading order")
+	}
+	for _, ref := range op.Spine {
+		if !ids[ref.ID] {
+			return fmt.Errorf("unresolved EPUB spine entry %s", ref.ID)
+		}
+	}
+	return nil
 }
