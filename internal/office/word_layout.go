@@ -395,8 +395,16 @@ func (p *Prose) wordPlacement(n *docxNode, role string, placement Placement) {
 		// the horizontal position. Identical frame properties join neighbours.
 		horizontal = "left"
 	}
-	frame := dx("framePr").attr("w:hAnchor", "margin").attr("w:vAnchor", "margin").attr("w:yAlign", vertical).attr("w:xAlign", horizontal).attr("w:wrap", "around").attr("w:w", twip(p.Page.Width-p.Page.Left-p.Page.Right-p.Page.Gutter))
+	frame := dx("framePr").attr("w:hAnchor", "margin").attr("w:vAnchor", "margin").attr("w:xAlign", horizontal).attr("w:wrap", "around").attr("w:w", twip(p.Page.Width-p.Page.Left-p.Page.Right-p.Page.Gutter))
+	if placement.Group == "publisher-logo" {
+
+		frame.set("w:vAnchor", "page")
+		frame.set("w:y", twip(p.Page.Height-p.PublisherImage.PageMargin-p.PublisherImage.BottomOffset-p.PublisherImage.Height))
+	} else {
+		frame.set("w:yAlign", vertical)
+	}
 	pr.children = append(pr.children, frame)
+
 }
 
 // Word joins adjacent paragraphs with identical frame properties. Collect each

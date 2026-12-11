@@ -90,7 +90,7 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 		}
 	}
 
-	if err := checkLogoFit(doc.Metadata, cfg); err != nil {
+	if err := checkLogoFit(doc.Metadata, cfg, false); err != nil {
 		return err
 	}
 	if opts.DryRun {

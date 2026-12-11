@@ -63,16 +63,12 @@ func checkLogoPage(t *testing.T, path, format string) {
 			t.Errorf("%s count on title page = %d", field, counts[field])
 		}
 	}
-	for _, word := range page.Words {
-		if word.Text == "AuthorProbe" {
-			gap := float64(box.Min.Y) - top*scale - word.YMax
-			if math.Abs(gap-4*pointsPerMillimetre) > 5 {
-				t.Errorf("visible gap %.1f pt", gap)
-			}
-			return
-		}
+	bottom := float64(box.Min.Y) - top*scale + 60*scale
+	want := float64(img.Bounds().Dy()) - 40*pointsPerMillimetre
+	if math.Abs(bottom-want) > 3 {
+		t.Errorf("logo bottom %.1f, want %.1f (20mm above 20mm margin)", bottom, want)
 	}
-	t.Error("author absent on logo page")
+
 }
 
 func TestAT087RenderedLogo(t *testing.T) {
@@ -84,7 +80,7 @@ func TestAT087RenderedLogo(t *testing.T) {
 			name := "art." + assetExt
 			raw := logoFixture(t, assetExt)
 			writeFile(t, filepath.Join(dir, name), string(raw))
-			logoConfig(t, dir, name, "    size: 30mm\n    space-before: 4mm\n")
+			logoConfig(t, dir, name, "    size: 30mm\n    bottom-offset: 20mm\n")
 			for _, ext := range []string{"pdf", "docx", "odt"} {
 				t.Run(srcExt+"-"+assetExt+"-"+ext, func(t *testing.T) {
 					out := filepath.Join(dir, "book."+ext)
@@ -137,7 +133,7 @@ func TestAT087FailurePreservesOutput(t *testing.T) {
 	src := logoSource(t, dir, "md")
 	writeFile(t, filepath.Join(dir, "art.svg"), logoSVG)
 	writeFile(t, filepath.Join(dir, "bad.svg"), strings.Replace(logoSVG, "</svg>", "<script>PRIVATE_ARTWORK_MARKER</script></svg>", 1))
-	for _, c := range []struct{ name, fields, key string }{{"missing.svg", "", "path"}, {"bad.svg", "", "path"}, {"art.svg", "    size: -1mm\n", "size"}, {"art.svg", "    space-before: -1mm\n", "space-before"}} {
+	for _, c := range []struct{ name, fields, key string }{{"missing.svg", "", "path"}, {"bad.svg", "", "path"}, {"art.svg", "    size: -1mm\n", "size"}, {"art.svg", "    bottom-offset: -1mm\n", "bottom-offset"}} {
 		logoConfig(t, dir, c.name, c.fields)
 		for _, ext := range []string{"pdf", "docx", "odt"} {
 			out := filepath.Join(dir, "existing."+ext)

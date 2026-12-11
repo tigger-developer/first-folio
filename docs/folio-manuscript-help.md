@@ -89,7 +89,7 @@ External ISBN barcode SVG:
 
 ## Publisher logo
 
-PDF, DOCX and ODT place the publisher logo horizontally centred beneath the author. The word count retains its independent footer position. The first input determines the directory for relative paths. Omitting the path, disabling the logo or disabling the manuscript title page skips artwork loading.
+PDF, DOCX and ODT place the publisher logo horizontally centred with its lower edge at the bottom margin plus the configured upward offset. The word count retains its independent footer position. An overlap with visible word-count text stops conversion and preserves existing output. The first input determines the directory for relative paths. Omitting the path, disabling the logo or disabling the manuscript title page skips artwork loading.
 
 ```yaml
 folio:
@@ -97,5 +97,5 @@ folio:
     enabled: true
     path: art/publisher.svg  # Local PNG, JPEG or static SVG
     size: 30mm               # Longest axis, with proportions preserved
-    space-before: 1.5em      # Non-negative body-font em or mm
+    bottom-offset: 20mm      # Raise the logo 20mm to clear a centred word count
 ```

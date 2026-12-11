@@ -166,4 +166,4 @@ conversion leaves an existing destination unchanged.
 
 ## Publisher logo
 
-Manuscript ODT embeds the publisher artwork on the interior title page. The logo shares the title group's placement and preserves its proportions.
+Manuscript ODT embeds the publisher artwork on the interior title page. The logo is centred above the bottom margin and preserves its proportions.
