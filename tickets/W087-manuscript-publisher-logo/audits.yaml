@@ -41,3 +41,46 @@ reviews:
     limitations:
       - "Same-context author self-review; this is not independent assurance."
       - "No W087 tests or implementation exist or were executed at the definition gate."
+  - id: definition-c1-r2
+    timestamp: "2026-12-11T00:42:16Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context; not independent
+    candidate:
+      commit: "60a16fdaa6c3af5b6ab10158daea68f820a8f41b"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: true
+      reviewer_confirmed: true
+    verdict: PASS
+    criteria:
+      - "Operator-authorized publisher-logo outcome and accepted independence from manuscript word-count rendering through 2026-12-11"
+      - "ISSUES.md, TESTING.md, ARCHITECTURE.md, CODING.md, SECURITY.md, DOCUMENTATION.md, ORGMODE.md, ORG-SCHEMA.md, SELF-AUDIT.md and REVIEW.md"
+      - "Project authorities README.md, docs/vision.md, docs/ARCHITECTURE.md, docs/config.md, presets/british.yaml and docs/work.org"
+      - "Project-selected API, Go, Rust and shell standards"
+    evidence:
+      - "Five bounded acceptance criteria cover three-format rendering, artwork preservation, cascade compatibility, safe rejection and the manuscript-only boundary."
+      - "RT087.1 exercises original-byte media detection, source-relative path resolution, raster bounds and self-contained SVG safety at the shared loader boundary."
+      - "RT087.2 covers longest-axis geometry, title-group order, spacing, live text and footer separation in shared PDF and office projections."
+      - "RT087.3 now names first-input Markdown frontmatter as the only manuscript source-configuration layer and verifies Org through supported non-source configuration without widening W087."
+      - "AT087.1 uses the built CLI, real Typst compiler and native office packages for PNG, JPEG and SVG; AT087.2 proves pre-publication target preservation; UT087.1 is a meaningful real-reader visual and editing check."
+      - "The design generalizes barcode-only office image assumptions into a bounded image role, preserves original artwork, adds no converter or network dependency, and retains format-specific package rules in each writer."
+      - "Raster and SVG bounds, active-content rejection, exact physical sizing, overflow failure, source-path confidentiality and atomic publication are defined before implementation."
+      - "The specification was processed with sanitize without proposed changes; Git whitespace checks were clean; tagged AC and test headings, traceability, edge cases, documentation handoff and security impact are present; no annotation record, authoring placeholder or unresolved blocker remains."
+    findings: []
+    prior_finding_dispositions:
+      - finding_id: F1
+        disposition: resolved
+        reason: "The specification now limits source configuration to first-input Markdown frontmatter and explicitly keeps Org manuscript source configuration outside W087."
+        evidence: "spec.org at 60a16fdaa6c3af5b6ab10158daea68f820a8f41b"
+    provisional_conditions: []
+    limitations:
+      - "Same-context author self-review; this is not independent assurance."
+      - "No W087 tests or implementation exist or were executed at the definition gate."
+      - "Actual office-reader SVG compatibility and visual placement remain for UT087.1 during delivery."
+      - "The round-one candidate field contains a transcription error; Git history identifies cdaddfeb707d04227d42f167573cb23c80789417 as the published round-one candidate."
