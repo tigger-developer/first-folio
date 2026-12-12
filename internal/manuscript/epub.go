@@ -240,7 +240,8 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 			if err = os.WriteFile(name, cfg.Logo.Data, 0600); err != nil {
 				return doc, false, err
 			}
-			title = append(title, office.N("Para", []office.Node{office.N("Image", []any{office.Attr("", nil), office.Text("Publisher logo"), []string{name, ""}})}))
+			logoAttr := office.Attr("", nil, []string{"style", fmt.Sprintf("width: %.3fpt", cfg.Logo.WidthPT)})
+			title = append(title, office.N("Para", []office.Node{office.N("Image", []any{logoAttr, office.Text("Publisher logo"), []string{name, ""}})}))
 		default:
 			if strings.HasPrefix(role, "FolioLegal") {
 				legal = append(legal, parts[1].([]office.Node)...)

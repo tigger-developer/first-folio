@@ -23,7 +23,13 @@ func TestAT088PublishedBook(t *testing.T) {
 			logo := logoFixture(t, "png")
 			writeFile(t, filepath.Join(dir, "cover.jpg"), string(cover))
 			writeFile(t, filepath.Join(dir, "logo.png"), string(logo))
-			writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: cover.jpg\n  publisher-logo:\n    enabled: true\n    path: logo.png\n")
+			sizeSetting := ""
+			wantWidth := "width: 62.362pt" // 22 mm on the landscape fixture.
+			if ext == "org" {
+				sizeSetting = "    size: 1in\n"
+				wantWidth = "width: 72.000pt"
+			}
+			writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: cover.jpg\n  publisher-logo:\n    enabled: true\n    path: logo.png\n"+sizeSetting)
 			if msg, err := epubConvert(t, bin, dir, append(inputs, out)...); err != nil {
 				t.Fatal(err, msg)
 			}
@@ -32,6 +38,9 @@ func TestAT088PublishedBook(t *testing.T) {
 				t.Fatalf("EPUBCheck: %v %s", err, raw)
 			}
 			_, body, nav, ncx := inspectEpub(t, out)
+			if !strings.Contains(body, wantWidth) {
+				t.Errorf("publisher width %q missing from EPUB title page", wantWidth)
+			}
 			if !strings.Contains(body, "Cover of Orchard") || !strings.Contains(body, "Publisher logo") || nav == "" || ncx == "" {
 				t.Error("missing artwork descriptions or navigation")
 			}

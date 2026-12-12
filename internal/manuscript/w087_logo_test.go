@@ -268,7 +268,7 @@ func TestRT087Geometry(t *testing.T) {
 				t.Fatal(err, msg)
 			}
 			body := logoMembers(t, out)["word/document.xml"]
-			if !bytes.Contains(body, []byte(`cx="1080000"`)) || bytes.Contains(body, []byte("AuthorProbe")) {
+			if !bytes.Contains(body, []byte(`cx="792000"`)) || bytes.Contains(body, []byte("AuthorProbe")) {
 				t.Error("expected default-sized image without author")
 			}
 		}

@@ -44,7 +44,7 @@ func (c Config) PublisherLogo(mode Mode) (*PublisherLogo, error) {
 	if mode != ModeManuscript {
 		return nil, fmt.Errorf("%s is unsupported in %s mode", key, mode)
 	}
-	logo := PublisherLogo{Path: path, Size: "30mm", BottomOffset: "0mm"}
+	logo := PublisherLogo{Path: path, Size: "22mm", BottomOffset: "0mm"}
 	for k, v := range block {
 		switch k {
 		case "enabled", "path":

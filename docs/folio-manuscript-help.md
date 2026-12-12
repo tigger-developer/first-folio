@@ -96,7 +96,7 @@ folio:
   publisher-logo:
     enabled: true
     path: art/publisher.svg  # Local PNG, JPEG or static SVG
-    size: 30mm               # Longest axis, with proportions preserved
+    size: 22mm               # Longest axis, with proportions preserved
     bottom-offset: 20mm      # Raise the logo 20mm to clear a centred word count
 ```
 
@@ -122,7 +122,7 @@ folio:
     alt: An apple tree in winter
 ```
 
-The optional cover uses the original PNG or JPEG relative to the first input. Its default description is "Cover of" followed by the resolved title. The interior publisher logo follows its own switch. Within the EPUB it appears in the reflowable title matter. The bottom offset applies to printed pages.
+The optional cover uses the original PNG or JPEG relative to the first input. Its default description is "Cover of" followed by the resolved title. The interior publisher logo follows its own switch. Within the EPUB it appears in the reflowable title matter and follows `folio.publisher-logo.size` (22mm by default on its longest axis). The bottom offset applies to printed pages.
 
 Visible contents follow the manuscript TOC setting. Reader navigation remains available. Part and chapter labels follow manuscript numbering. Reader settings control text size and page breaks. Running headers, footers, print page numbers and blank pages are omitted.
 
