@@ -31,6 +31,13 @@ func notocBook(t *testing.T, bin, format, target string, marked, all, contents b
 	}
 	source := meta + heading(1, "Orchard", false) + heading(2, "Invitation", true) + "OfferBodyProbe.\n\n" + heading(3, "Bonus", false) + "NestedBodyProbe.\n\n" + heading(2, "Afterword", false) + "PublicBodyProbe.\n\n" + heading(2, "Private"+private, true) + "PrivateBodyProbe.\n"
 	if target == "epub" && !all {
+		literal := "\n\n```\n## Example <!-- notoc -->\n```\n\n"
+		if format == "org" {
+			literal = "\n\n#+BEGIN_SRC text\n** Example :notoc:\n#+END_SRC\n\n"
+		}
+		source = strings.Replace(source, "PublicBodyProbe.", "PublicBodyProbe."+literal, 1)
+	}
+	if target == "epub" && !all {
 		link := "[Read offer](#folio-heading-1)"
 		if format == "org" {
 			link = "[[#folio-heading-1][Read offer]]"
@@ -52,6 +59,9 @@ func TestRT089Branch(t *testing.T) {
 			for _, toc := range []bool{false, true} {
 				out := notocBook(t, bin, format, "epub", true, all, toc)
 				_, body, nav, ncx := inspectEpub(t, out)
+				if !all && !strings.Contains(body, "Example") {
+					t.Error("literal heading example missing")
+				}
 				if !all && (!strings.Contains(body, "#folio-heading-1\">Read offer</a>") || !strings.Contains(body, "id=\"folio-heading-1\"")) {
 					t.Error("body link or chapter destination missing")
 				}
@@ -60,7 +70,7 @@ func TestRT089Branch(t *testing.T) {
 						t.Errorf("%s all=%t invalid navigation: %s", format, all, menu)
 					}
 				}
-				if strings.Count(body, "OfferBodyProbe") != 1 || strings.Count(body, "NestedBodyProbe") != 1 || strings.Contains(body, "PrivateBodyProbe") || strings.Contains(body, "<!-- notoc -->") || strings.Contains(body, ":notoc:") || strings.Contains(body, "id=\"folio-contents\"") != toc {
+				if strings.Count(body, "OfferBodyProbe") != 1 || strings.Count(body, "NestedBodyProbe") != 1 || strings.Contains(body, "PrivateBodyProbe") || strings.Contains(body, "<!-- notoc -->") || strings.Contains(body, "id=\"folio-contents\"") != toc {
 					t.Errorf("%s invalid body or contents page", format)
 				}
 				if all && toc {
