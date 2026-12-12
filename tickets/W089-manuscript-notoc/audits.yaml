@@ -99,3 +99,39 @@ reviews:
   provisional_conditions: []
   limitations:
   - Internal author review. Reader and editor verification remains with the operator.
+- id: delivery-code-c1-r1
+  timestamp: '2026-12-12T17:24:23Z'
+  profile: SDLC
+  gate: delivery-code
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 8d048f10b5ac5e6751109b30bcf27e3a87817f0a
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - delivery-code rules in REVIEW.md and the approved W089 specification
+  evidence:
+  - Delivery-code readiness passed with AT and RT GREEN, UT AMBER. make lint, make
+    test and the tagged W089 acceptance and regression runs passed on the published
+    candidate.
+  - Reviewed marker recognition and inheritance, literal blocks, noexport precedence,
+    print bookmark independence, Office heading and anchor retention, and neutral
+    navigation in the EPUB writer. Fallback targets the actual first heading rather
+    than adding an empty chapter.
+  - Reviewed the input schemas, both manuscript format guides and CLI help. The sample
+    EPUB menu omits Keep reading and A sample while the exported PDF outline contains
+    both. The operator-directed merge contains the candidate and preserves the primary
+    ticket records.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Internal author review. Reader and editor verification remains with the operator.
