@@ -127,3 +127,11 @@ The optional cover uses the original PNG or JPEG relative to the first input. It
 Visible contents follow the manuscript TOC setting. Reader navigation remains available. Part and chapter labels follow manuscript numbering. Reader settings control text size and page breaks. Running headers, footers, print page numbers and blank pages are omitted.
 
 For reader validation, check the library cover, chapter navigation and footnote return links at two text sizes in Apple Books and a second reader. Use a KDP draft preview for Amazon import validation.
+
+### Keep a section out of the contents
+
+Use `## Keep reading <!-- notoc -->` in Markdown or `** Keep reading :notoc:`
+in Org. The heading and its descendants stay in reading order, with their
+usual numbering, links, PDF bookmarks and Office heading navigation. Generated
+contents omit the branch, including the EPUB reader menu. Use `noexport` to
+remove the branch from the book altogether.

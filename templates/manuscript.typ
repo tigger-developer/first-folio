@@ -80,15 +80,15 @@
   page(numbering: none, header: none, footer: none)[]
 }
 
-#let folio-section(body) = {
+#let folio-section(notoc: false, body) = {
   v(1.2em)
   align(left)[#text(
     {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
-  )[#heading(level: 3, outlined: {{.Config.Folio.Manuscript.TOC.IncludeSections}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]]]
+  )[#heading(level: 3, outlined: {{.Config.Folio.Manuscript.TOC.IncludeSections}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeSections}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]]]
   v(0.4em)
 }
 
-#let folio-part(first: false, skip-header: false, skip-footer: false, name: "", number: "", prefix: "", full: "", body) = {
+#let folio-part(first: false, skip-header: false, skip-footer: false, notoc: false, name: "", number: "", prefix: "", full: "", body) = {
   // Legacy state for backward compat (returns the full body as content).
   state("folio-current-part").update(body)
   state("folio-current-chapter").update([])
@@ -131,12 +131,12 @@
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
     )[
-      #heading(level: 1, outlined: {{.Config.Folio.Manuscript.TOC.IncludeParts}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]
+      #heading(level: 1, outlined: {{.Config.Folio.Manuscript.TOC.IncludeParts}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeParts}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]
     ]
   ]
 }
 
-#let folio-chapter(first: false, skip-header: false, skip-footer: false, name: "", number: "", prefix: "", full: "", body) = {
+#let folio-chapter(first: false, skip-header: false, skip-footer: false, notoc: false, name: "", number: "", prefix: "", full: "", body) = {
   // Update state BEFORE pagebreak so the new chapter page's header/footer context sees the
   // new chapter title (state updates take effect from their source position onward, and the
   // pagebreak's new page is a later source position).
@@ -175,7 +175,7 @@
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
     )[
-      #heading(level: 2, outlined: {{.Config.Folio.Manuscript.TOC.IncludeChapters}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]
+      #heading(level: 2, outlined: {{.Config.Folio.Manuscript.TOC.IncludeChapters}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeChapters}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]
     ]
   ]
   v({{.Config.Folio.Manuscript.Chapter.SpaceAfter}})

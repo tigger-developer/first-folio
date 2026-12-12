@@ -106,7 +106,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		_, err = fmt.Fprintln(stdout, "output format: epub")
 		return err
 	}
-	projection, err := epubProjection(doc, meta, cfg, dir)
+	projection, neutralNavigation, err := epubProjection(doc, meta, cfg, dir)
 	if err != nil {
 		return err
 	}
@@ -134,7 +134,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		alt = "Cover of " + meta.Title
 	}
 	_, hasDate := md["date"]
-	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string), artwork)
+	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string), artwork, neutralNavigation)
 	if err != nil {
 		return err
 	}
@@ -144,12 +144,12 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 func epubSection(id, title string) office.Node {
 	return office.N("Header", []any{1, office.Attr(id, []string{"unnumbered", "unlisted"}), office.Text(title)})
 }
-func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) (office.Document, error) {
+func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) (office.Document, bool, error) {
 	// officePlan formats heading inlines on its own AST; retain the native prose
 	// blocks for code, tables, quotations and notes without print presentation.
 	plan, err := officePlan(doc, meta, cfg)
 	if err != nil {
-		return doc, err
+		return doc, false, err
 	}
 	headings := map[string]office.Node{}
 	for _, node := range plan.Document.Blocks {
@@ -162,6 +162,7 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		}
 	}
 	firstHeading := -1
+	hasMarkedHeading := false
 	var entries []office.Node
 	ms := cfg.Folio.Manuscript
 	for i, node := range doc.Blocks {
@@ -176,11 +177,15 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		role := fmt.Sprintf("FolioHeadingLevel%dInstance%d", level, i)
 		h := headings[role]
 		if h.Type == "" {
-			return doc, fmt.Errorf("missing manuscript heading %d", i)
+			return doc, false, fmt.Errorf("missing manuscript heading %d", i)
 		}
 		// The print style name has no semantic role in reflowable XHTML.
 		hc := h.Content.([]any)
 		include := level == 1 && ms.TOC.IncludeParts || level == 2 && ms.TOC.IncludeChapters || level > 2 && ms.TOC.IncludeSections
+		if headingUnlisted(hc) {
+			include = false
+			hasMarkedHeading = true
+		}
 		var classes []string
 		if !include {
 			classes = []string{"unlisted"}
@@ -193,6 +198,7 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		label := h.Content.([]any)[2]
 		entries = append(entries, office.N("Para", []office.Node{office.N("Link", []any{office.Attr("", nil), label, []string{fmt.Sprintf("#folio-heading-%d", i), ""}})}))
 	}
+	neutralNavigation := len(entries) == 0 && hasMarkedHeading
 	if len(entries) == 0 {
 		id := "folio-body"
 		if firstHeading < 0 {
@@ -226,13 +232,13 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		case "FolioBarcode":
 			name := filepath.Join(dir, "isbn.svg")
 			if err = os.WriteFile(name, plan.Images[role], 0600); err != nil {
-				return doc, err
+				return doc, false, err
 			}
 			legal = append(legal, office.N("Para", []office.Node{office.N("Image", []any{office.Attr("", nil), office.Text("ISBN barcode"), []string{name, ""}})}))
 		case "FolioPublisherLogo":
 			name := filepath.Join(dir, "publisher."+cfg.Logo.Format)
 			if err = os.WriteFile(name, cfg.Logo.Data, 0600); err != nil {
-				return doc, err
+				return doc, false, err
 			}
 			title = append(title, office.N("Para", []office.Node{office.N("Image", []any{office.Attr("", nil), office.Text("Publisher logo"), []string{name, ""}})}))
 		default:
@@ -259,7 +265,7 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		front = append(front, legal...)
 	}
 	doc.Blocks = append(front, doc.Blocks...)
-	return doc, nil
+	return doc, neutralNavigation, nil
 }
 
 // Stage each permitted local image once so Pandoc never resolves source URLs.

@@ -105,7 +105,7 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 			}
 			h := children[0].Content.([]any)
 			level := int(h[0].(float64))
-			if level == 1 && !ms.TOC.IncludeParts || level == 2 && !ms.TOC.IncludeChapters || level > 2 && !ms.TOC.IncludeSections {
+			if headingUnlisted(h) || level == 1 && !ms.TOC.IncludeParts || level == 2 && !ms.TOC.IncludeChapters || level > 2 && !ms.TOC.IncludeSections {
 				continue
 			}
 			role := fmt.Sprintf("FolioContentsEntryLevel%dInstance%d", level, i)

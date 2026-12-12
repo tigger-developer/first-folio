@@ -1,7 +1,7 @@
 #+SCHEMA: https://github.com/tigger-developer/first-folio/blob/master/schema/manuscript.org
 #+TITLE: First Folio Org Manuscript Schema
-#+VERSION: 0.3
-#+DATE: 2026-09-10
+#+VERSION: 0.4
+#+DATE: 2026-12-12
 #+STARTUP: overview
 #+OPTIONS: toc:2 num:nil
 
@@ -89,6 +89,8 @@ line follows the manuscript code-block layout.
 The supported supporting blocks are Org quote blocks, source blocks, links,
 lists, and tables, as illustrated by the linked example. Their typography and
 spacing belong to [[file:../docs/config.md][manuscript configuration]].
+
+A terminal =:notoc:= tag omits a heading and its descendants from generated contents, including EPUB navigation. Body headings, numbering, links and PDF bookmarks retain their ordinary behaviour. A peer or shallower heading ends the exclusion. If both tags occur, =:noexport:= takes precedence.
 
 A heading tagged =:noexport:= excludes that heading and its descendants until
 the next heading of the same or a higher level.
