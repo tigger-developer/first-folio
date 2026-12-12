@@ -69,7 +69,7 @@ reviews:
   provisional_conditions: []
   limitations:
   - Internal author review. Reader and editor verification remains with the operator.
-- id: test-code-c1-r1
+- id: test-code-c1-r2
   timestamp: '2026-12-12T17:12:40Z'
   profile: SDLC
   gate: test-code
