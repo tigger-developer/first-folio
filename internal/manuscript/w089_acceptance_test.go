@@ -45,7 +45,14 @@ func TestAT089Contents(t *testing.T) {
 						if target == "odt" {
 							key = "content.xml"
 						}
-						text = notocVisible(t, logoMembers(t, out)[key])
+						raw := logoMembers(t, out)[key]
+						text = notocVisible(t, raw)
+						if target == "docx" && (!bytes.Contains(raw, []byte("w:outlineLvl")) || !bytes.Contains(raw, []byte("folio-heading-1"))) {
+							t.Error("body outline level or chapter anchor missing")
+						}
+						if target == "odt" && !bytes.Contains(raw, []byte("text:outline-level=")) {
+							t.Error("ODT body heading levels missing")
+						}
 					case "epub":
 						_, body, nav, ncx := inspectEpub(t, out)
 						text = notocVisible(t, []byte("<book>"+stripEPUBDocuments(body)+"</book>"))

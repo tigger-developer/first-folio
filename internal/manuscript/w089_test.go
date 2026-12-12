@@ -30,6 +30,13 @@ func notocBook(t *testing.T, bin, format, target string, marked, all, contents b
 		return strings.Repeat(sig, level) + " " + name + "\n\n"
 	}
 	source := meta + heading(1, "Orchard", false) + heading(2, "Invitation", true) + "OfferBodyProbe.\n\n" + heading(3, "Bonus", false) + "NestedBodyProbe.\n\n" + heading(2, "Afterword", false) + "PublicBodyProbe.\n\n" + heading(2, "Private"+private, true) + "PrivateBodyProbe.\n"
+	if target == "epub" && !all {
+		link := "[Read offer](#folio-heading-1)"
+		if format == "org" {
+			link = "[[#folio-heading-1][Read offer]]"
+		}
+		source = strings.Replace(source, "PublicBodyProbe.", "PublicBodyProbe. "+link, 1)
+	}
 	src := filepath.Join(dir, "book."+format)
 	out := filepath.Join(dir, "book."+target)
 	writeFile(t, src, source)
@@ -45,6 +52,9 @@ func TestRT089Branch(t *testing.T) {
 			for _, toc := range []bool{false, true} {
 				out := notocBook(t, bin, format, "epub", true, all, toc)
 				_, body, nav, ncx := inspectEpub(t, out)
+				if !all && (!strings.Contains(body, "#folio-heading-1\">Read offer</a>") || !strings.Contains(body, "id=\"folio-heading-1\"")) {
+					t.Error("body link or chapter destination missing")
+				}
 				for _, menu := range []string{nav, ncx} {
 					if strings.Contains(menu, "Invitation") || strings.Contains(menu, "Bonus") || strings.Contains(menu, "Afterword") == all || (all && !strings.Contains(menu, "Start of text")) {
 						t.Errorf("%s all=%t invalid navigation: %s", format, all, menu)
