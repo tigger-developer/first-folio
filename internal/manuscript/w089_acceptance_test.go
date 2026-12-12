@@ -99,6 +99,17 @@ func TestAT089Contents(t *testing.T) {
 		}
 	}
 }
+
+// EPUBCheck belongs to the opt-in acceptance toolchain.
+func TestAT089EmptyMenu(t *testing.T) {
+	bin := buildFontCLI(t)
+	for _, format := range []string{"md", "org"} {
+		out := notocBook(t, bin, format, "epub", true, true, true)
+		if msg, err := exec.Command("epubcheck", "--failonwarnings", out).CombinedOutput(); err != nil {
+			t.Fatal(err, string(msg))
+		}
+	}
+}
 func stripEPUBDocuments(s string) string {
 	for _, tag := range []string{"<?xml", "<!DOCTYPE"} {
 		for {

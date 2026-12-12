@@ -3,7 +3,6 @@
 package manuscript
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -73,11 +72,7 @@ func TestRT089Branch(t *testing.T) {
 				if strings.Count(body, "OfferBodyProbe") != 1 || strings.Count(body, "NestedBodyProbe") != 1 || strings.Contains(body, "PrivateBodyProbe") || strings.Contains(body, "<!-- notoc -->") || strings.Contains(body, "id=\"folio-contents\"") != toc {
 					t.Errorf("%s invalid body or contents page", format)
 				}
-				if all && toc {
-					if msg, err := exec.Command("epubcheck", "--failonwarnings", out).CombinedOutput(); err != nil {
-						t.Errorf("%v: %s", err, msg)
-					}
-				}
+
 			}
 		}
 	}
