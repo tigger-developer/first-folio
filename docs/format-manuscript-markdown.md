@@ -1,7 +1,7 @@
 ---
 title: Markdown Manuscript Format
-version: "0.9"
-last-updated: 2026-10-19
+version: "0.10"
+last-updated: 2026-12-12
 ---
 
 # Markdown Manuscript Format
@@ -35,6 +35,7 @@ Supported frontmatter fields are `title`, `subtitle`, `author`, `attribution`, `
 | `--` and `---` | En dash and em dash |
 | `[^name]` and `[^name]: text` | Footnote reference and definition |
 | Blockquotes, links, lists, and tables | Supporting prose elements illustrated by the manuscript example |
+| `## Keep reading <!-- notoc -->` | Keep this section and its children in reading order and omit them from generated contents and EPUB navigation. PDF bookmarks and editor headings remain available. |
 | HTML comments | Private notes, excluded |
 | Heading ending with an HTML comment containing `noexport` | Private section excluded until the next same-or-higher heading |
 

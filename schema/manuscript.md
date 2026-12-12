@@ -1,9 +1,9 @@
 ---
 schema: https://github.com/tigger-developer/first-folio/blob/master/schema/manuscript.md
 title: First Folio Markdown Manuscript Schema
-version: "0.4"
-updated: "2026-09-25"
-last-updated: 2026-09-25
+version: "0.5"
+updated: 2026-12-12
+last-updated: 2026-12-12
 ---
 
 # Markdown Manuscript Schema
@@ -105,6 +105,8 @@ supported quotations, links, lists, tables, and emphasis together.
 HTML blocks, source-document images, and Fountain input are outside the
 manuscript contract. Support for the listed constructs does not imply support
 for a general Markdown standard or every extension available in the parser.
+
+A trailing `<!-- notoc -->` on an ATX heading omits its branch from generated contents, including EPUB navigation. Body headings, numbering, links and PDF bookmarks retain their ordinary behaviour. A peer or shallower heading ends the exclusion. `noexport` takes precedence when both directives occur.
 
 The existing parser excludes private sections marked by a heading followed by
 an HTML comment containing the word `noexport`, ending at the next heading of

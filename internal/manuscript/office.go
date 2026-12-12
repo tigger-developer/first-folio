@@ -143,9 +143,33 @@ func parseOffice(format, text string, imageSource func(string) (string, error)) 
 		}
 		text = promoteStandaloneMarkdownCodeSpans(removeMarkdownPrivateSections(text))
 	}
+	text, marker := prepareContents(format, text)
 	blocks, err := nativesource.ProseWithImages(format, text, imageSource)
 	if err != nil {
 		return office.Document{}, meta, err
+	}
+	if marker != "" {
+		for _, b := range blocks {
+			if b.Type != "Header" {
+				continue
+			}
+			h := b.Content.([]any)
+			spans := h[2].([]nativesource.Node)
+			if len(spans) == 0 || spans[0].Type != "Str" {
+				continue
+			}
+			first := spans[0].Content.(string)
+			if !strings.HasPrefix(first, marker) {
+				continue
+			}
+			rest := strings.TrimLeft(strings.TrimPrefix(first, marker), " ")
+			if rest == "" {
+				h[2] = spans[1:]
+			} else {
+				spans[0].Content = rest
+			}
+			h[1] = office.Attr("", []string{"unlisted"})
+		}
 	}
 	raw, err := json.Marshal(office.Document{API: []int{1, 23, 1, 1}, Meta: map[string]any{}, Blocks: blocks})
 	if err != nil {
@@ -267,7 +291,11 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 				plan.Boundaries[role] = boundary
 				plan.Ends[role] = office.Boundary{Before: boundary.After}
 			}
-			c[1] = office.Attr(fmt.Sprintf("folio-heading-%d", i), nil, []string{"custom-style", role})
+			var classes []string
+			if headingUnlisted(c) {
+				classes = []string{"unlisted"}
+			}
+			c[1] = office.Attr(fmt.Sprintf("folio-heading-%d", i), classes, []string{"custom-style", role})
 			node.Content = c
 			// Pandoc custom paragraph styles are carried by a Div around the heading.
 			blocks = append(blocks, office.N("Div", []any{office.Attr("", nil, []string{"custom-style", role}), []office.Node{node}}))
@@ -309,6 +337,25 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 	}
 	return plan, nil
 }
+func headingUnlisted(h []any) bool {
+	attr := h[1].([]any)
+	switch classes := attr[1].(type) {
+	case []any:
+		for _, c := range classes {
+			if c == "unlisted" {
+				return true
+			}
+		}
+	case []string:
+		for _, c := range classes {
+			if c == "unlisted" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func officeInlineText(value any) string {
 	raw, err := json.Marshal(value)
 	if err != nil {

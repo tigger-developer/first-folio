@@ -34,7 +34,7 @@ func verifyArtworkMember(r *zip.Reader, member, ref string, asset *publisherAsse
 	return err == nil && bytes.Equal(data, asset.Data)
 }
 
-func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwork epubArtwork) ([]byte, error) {
+func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwork epubArtwork, neutralNavigation bool) ([]byte, error) {
 	r, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 	if err != nil {
 		return nil, err
@@ -88,6 +88,12 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwo
 			data = epubAssumedMetadata.ReplaceAll(data, nil)
 			if !hasDate {
 				data = epubGeneratedDate.ReplaceAll(data, nil)
+			}
+		}
+		if neutralNavigation && (path.Base(f.Name) == "nav.xhtml" || path.Ext(f.Name) == ".ncx") {
+			data, err = neutralContentsLabel(data, path.Ext(f.Name) == ".ncx")
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", f.Name, err)
 			}
 		}
 		switch path.Ext(f.Name) {
@@ -391,4 +397,61 @@ func verifyEPUBIdentity(r *zip.Reader, wantID string) error {
 		}
 	}
 	return nil
+}
+
+// The all-excluded navigation still points to the real opening heading.
+// Replace only its menu label, preserving body content, spine and landmarks.
+func neutralContentsLabel(data []byte, ncx bool) ([]byte, error) {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	inContents := false
+	for {
+		token, err := decoder.Token()
+		if err == io.EOF {
+			return nil, fmt.Errorf("missing EPUB start-of-text navigation entry")
+		}
+		if err != nil {
+			return nil, err
+		}
+		el, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		if el.Name.Local == "navMap" && ncx {
+			inContents = true
+		}
+		if el.Name.Local == "nav" && !ncx {
+			inContents = false
+			for _, a := range el.Attr {
+				if a.Name.Local == "type" && a.Value == "toc" {
+					inContents = true
+				}
+			}
+		}
+		if !inContents || !(ncx && el.Name.Local == "text" || !ncx && el.Name.Local == "a") {
+			continue
+		}
+		start := decoder.InputOffset()
+		// Preserve both enclosing tags, even if the original label contains spans.
+		depth := 1
+		for depth > 0 {
+			end := decoder.InputOffset()
+			child, err := decoder.Token()
+			if err != nil {
+				return nil, err
+			}
+			switch child.(type) {
+			case xml.StartElement:
+				depth++
+			case xml.EndElement:
+				depth--
+			}
+			if depth == 0 {
+				var out bytes.Buffer
+				out.Write(data[:start])
+				out.WriteString("Start of text")
+				out.Write(data[end:])
+				return out.Bytes(), nil
+			}
+		}
+	}
 }

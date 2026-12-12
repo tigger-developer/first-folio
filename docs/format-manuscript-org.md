@@ -1,7 +1,7 @@
 ---
 title: Org-mode Manuscript Format
-version: "0.10"
-last-updated: 2026-12-02
+version: "0.11"
+last-updated: 2026-12-12
 ---
 
 # Org-mode Manuscript Format
@@ -45,6 +45,7 @@ Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, 
 | `--`, `---`, `...` and `\-` | En dash, em dash, ellipsis and discretionary soft hyphen |
 | `[fn:name]` and `[fn:name] Text` | Footnote reference and definition |
 | Quotes, links, lists, and tables | Standard org-mode document elements |
+| `** Keep reading :notoc:` | Keep the heading and its descendants in the book and omit them from generated contents and EPUB navigation. PDF bookmarks and editor headings remain available. |
 | Heading tagged `:noexport:` | Private section excluded with children |
 | Level-one heading with terminal `:letter:` tag | Embedded correspondence excluded with children |
 

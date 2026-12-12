@@ -365,6 +365,10 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 	firstPageBlock := true
 	currentPartNumber := 0
 	for _, block := range blocks {
+		notocArg := ""
+		if block.OmitContents {
+			notocArg = "notoc: true, "
+		}
 		switch block.Kind {
 		case "part":
 			hc := cfg.Folio.Manuscript.Part
@@ -376,7 +380,7 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			currentPartNumber = effectiveHeadingNumber(block, hc)
 			lines = emitPartState(lines, composed)
 			lines = append(lines, fmt.Sprintf(
-				"#folio-part(first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
+				"#folio-part("+notocArg+"first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
 				firstPageBlock,
 				partSkipHeader,
 				partSkipFooter,
@@ -397,7 +401,7 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			composed := composeChapterHeadingParts(block, hc, currentPartNumber)
 			lines = emitChapterState(lines, composed)
 			lines = append(lines, fmt.Sprintf(
-				"#folio-chapter(first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
+				"#folio-chapter("+notocArg+"first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
 				firstPageBlock,
 				chapterSkipHeader,
 				chapterSkipFooter,
@@ -410,7 +414,11 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			lines = emitDirective(lines, hc.BlankPageAfter.TypstDirective())
 			firstPageBlock = false
 		case "section":
-			lines = append(lines, "#folio-section["+typstInline(block.Text)+"]")
+			call := "#folio-section"
+			if block.OmitContents {
+				call += "(notoc: true)"
+			}
+			lines = append(lines, call+"["+typstInline(block.Text)+"]")
 		case "paragraph":
 			paragraph := typstInline(block.Text)
 			if block.ChapterOpening {

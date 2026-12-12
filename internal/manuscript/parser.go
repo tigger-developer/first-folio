@@ -45,14 +45,40 @@ func splitHeadingPrefix(heading string, re *regexp.Regexp) (name, sourceNumber, 
 }
 
 func Parse(format string, text string) (Document, error) {
+	text, marker := prepareContents(format, text)
+	var doc Document
+	var err error
 	switch format {
 	case "markdown":
-		return parseMarkdown(text)
+		doc, err = parseMarkdown(text)
 	case "org":
-		return parseOrg(text)
+		doc, err = parseOrg(text)
 	default:
 		return Document{}, fmt.Errorf("unsupported manuscript format: %s", format)
 	}
+	if marker != "" && err == nil {
+		for i := range doc.Blocks {
+			b := &doc.Blocks[i]
+			// Pandoc represents deep Org headings as list items at the default
+			// headline depth. Such blocks have no contents entry of their own.
+			if b.Level == 0 {
+				b.Text = strings.ReplaceAll(b.Text, marker+" ", "")
+				continue
+			}
+			if !strings.HasPrefix(b.Text, marker) {
+				continue
+			}
+			b.OmitContents = true
+			b.Text = strings.TrimSpace(strings.TrimPrefix(b.Text, marker))
+			switch b.Kind {
+			case "part":
+				b.Name, b.SourceNumber, b.SourceSeparator = splitHeadingPrefix(b.Text, partPrefixRE)
+			case "chapter":
+				b.Name, b.SourceNumber, b.SourceSeparator = splitHeadingPrefix(b.Text, chapterPrefixRE)
+			}
+		}
+	}
+	return doc, err
 }
 
 func parseMarkdown(text string) (Document, error) {
@@ -413,50 +439,31 @@ func isHTMLBlockStart(line string) bool {
 }
 
 func removeMarkdownPrivateSections(text string) string {
+	return removePrivateSections("markdown", text)
+}
+func removeOrgPrivateSections(text string) string { return removePrivateSections("org", text) }
+func removePrivateSections(format, text string) string {
 	var out []string
-	inNoExport := false
-	noExportLevel := 0
-	scanner := bufio.NewScanner(strings.NewReader(text))
-	for scanner.Scan() {
-		line := scanner.Text()
-		level, heading := markdownHeading(line)
-		if level > 0 {
-			if inNoExport && level <= noExportLevel {
-				inNoExport = false
+	privateLevel := 0
+	fence := ""
+	for _, line := range source.Lines(text) {
+		if manuscriptLiteralLine(format, line, &fence) {
+			if privateLevel == 0 {
+				out = append(out, line)
 			}
-			if strings.Contains(heading, "<!-- noexport -->") {
-				inNoExport = true
-				noExportLevel = level
-				continue
-			}
-		}
-		if inNoExport || strings.HasPrefix(strings.TrimSpace(line), "<!--") {
 			continue
 		}
-		out = append(out, line)
-	}
-	return strings.Join(out, "\n")
-}
-
-func removeOrgPrivateSections(text string) string {
-	var out []string
-	inNoExport := false
-	noExportLevel := 0
-	scanner := bufio.NewScanner(strings.NewReader(text))
-	for scanner.Scan() {
-		line := scanner.Text()
-		level, heading := orgHeading(line)
-		if level > 0 {
-			if inNoExport && level <= noExportLevel {
-				inNoExport = false
-			}
-			if strings.Contains(strings.ToLower(heading), ":noexport:") {
-				inNoExport = true
-				noExportLevel = level
+		h := source.Recognize(format, line)
+		if h.Kind == "heading" {
+			if privateLevel != 0 && h.Level > privateLevel {
 				continue
 			}
+			privateLevel = 0
+			if (format == "markdown" && strings.Contains(h.Text, "<!-- noexport -->")) || (format == "org" && strings.Contains(strings.ToLower(h.Text), ":noexport:")) {
+				privateLevel = h.Level
+			}
 		}
-		if inNoExport {
+		if privateLevel != 0 || format == "markdown" && strings.HasPrefix(strings.TrimSpace(line), "<!--") {
 			continue
 		}
 		out = append(out, line)
