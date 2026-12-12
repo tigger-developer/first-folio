@@ -69,3 +69,33 @@ reviews:
   provisional_conditions: []
   limitations:
   - Internal author review. Reader and editor verification remains with the operator.
+- id: test-code-c1-r1
+  timestamp: '2026-12-12T17:12:40Z'
+  profile: SDLC
+  gate: test-code
+  cycle: 1
+  round: 2
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 8d048f10b5ac5e6751109b30bcf27e3a87817f0a
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - test-code rules in REVIEW.md and the approved W089 specification
+  evidence:
+  - Rechecked the published test code after relocating the all-excluded EPUBCheck
+    to the acceptance build tag. The normal regression still parses the spine, nav
+    and NCX in all eight combinations. No checks were removed or replaced by mocks.
+  - The original failures were reproduced before implementation. At the final revision
+    all W089 tests passed and the validator returned test-code ready.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Internal author review. Reader and editor verification remains with the operator.

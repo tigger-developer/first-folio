@@ -4,21 +4,25 @@
 
 * Execution
 
-** RED RT089.1 - Persist branch and syntax boundaries :testdef:
+** GREEN RT089.1 - Persist branch and syntax boundaries :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-089-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)089' -count=1
-:REVISION: bd5b2262821bcaccf27190df80ce9af22bb458c4
-:EVIDENCE: EPUB nav and NCX still listed Invitation and Bonus in the marked branch.
+:REVISION: 8d048f10b5ac5e6751109b30bcf27e3a87817f0a
+:EVIDENCE: 2026-12-12: Markdown and Org EPUB retained branch content, links and peers. Nav and NCX passed for enabled, disabled and all-marked cases.
 :END:
 
-** RED AT089.1 - Inspect generated contents across targets :testdef:
+- 2026-12-12 RED at bd5b226: both navigation documents exposed the marked chapter and its child.
+
+** GREEN AT089.1 - Inspect generated contents across targets :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-089-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)089' -count=1
-:REVISION: bd5b2262821bcaccf27190df80ce9af22bb458c4
-:EVIDENCE: Ten marked CLI cases included both headings in contents and body. Unmarked controls passed.
+:REVISION: 8d048f10b5ac5e6751109b30bcf27e3a87817f0a
+:EVIDENCE: 2026-12-12: Unmarked controls and marked variants passed across PDF, compiled Typst, DOCX, ODT and EPUB. EPUBCheck accepted both all-marked publications.
 :END:
+
+- 2026-12-12 RED at bd5b226: marked chapters occurred twice in generated output, including contents.
 
 ** AMBER UT089.1 - Read and navigate an omitted chapter :testdef:
 :PROPERTIES:
