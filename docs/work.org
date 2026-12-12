@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** TODO W089 - Omit selected manuscript sections from contents :feature:
+** REVIEW W089 - Omit selected manuscript sections from contents :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-089
 :PRIORITY: UNASSIGNED
@@ -86,7 +86,7 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-12
 :END:
 - Specification :: [[file:../tickets/W089-manuscript-notoc/spec.org][W089 - Omit selected manuscript sections from contents]].
-- Reservation :: Definition pending.
+- Audit :: [[file:../tickets/W089-manuscript-notoc/audits.yaml][Definition self-audit]].
 
 ** ACTIVE W088 - Publish reflowable manuscript EPUBs :feature:
 :PROPERTIES:

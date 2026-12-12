@@ -1,0 +1,40 @@
+---
+schema: sdlc-audit-record/v1
+ticket: W089
+history: []
+resets: []
+reviews:
+- id: definition-c1-r1
+  timestamp: '2026-12-12T16:58:50Z'
+  profile: SDLC
+  gate: definition
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: aa8736abe207d48efa3b2d6bd4abe167eadc8967
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Definition gate under REVIEW.md, SELF-AUDIT.md, TESTING.md and ORG-SCHEMA.md
+  evidence:
+  - Four criteria trace to CLI regression, cross-format acceptance and reader/editor
+    user validation. Internal anchors resolve.
+  - Office contents are assembled separately from body headings. The Typst template
+    emits an outline. The design isolates contents membership from bookmarks and outline
+    levels.
+  - The fallback in epub.go can re-list the first heading. The all-marked case explicitly
+    requires neutral navigation, EPUBCheck and preserved reading order.
+  - Both marker forms, inheritance, noexport dominance, disabled contents, numbering,
+    links and scope are specified.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Definition only. No product implementation or reader validation performed.
