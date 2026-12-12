@@ -26,7 +26,7 @@ func TestAT088PublishedBook(t *testing.T) {
 			sizeSetting := ""
 			wantWidth := "width: 62.362pt" // 22 mm on the landscape fixture.
 			if ext == "org" {
-				sizeSetting = "    size: 1in\n"
+				sizeSetting = "    size: 25.4mm\n"
 				wantWidth = "width: 72.000pt"
 			}
 			writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  cover-image:\n    path: cover.jpg\n  publisher-logo:\n    enabled: true\n    path: logo.png\n"+sizeSetting)
