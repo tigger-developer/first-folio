@@ -1,0 +1,172 @@
+#+TITLE: W089 - Omit selected manuscript sections from contents
+#+SCHEMA: 12
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- A reader can reach *unlisted back matter* by turning the page or following a link.
+
+** Before
+
+- Existing contents settings select *heading levels*. The existing noexport marker removes an entire branch from the book.
+
+** After
+
+- An author can omit one *heading and its descendants* from generated contents while retaining normal body headings.
+
+** Changes
+
+- Recognize a *Markdown heading comment* and an *Org heading tag* in manuscript conversions to PDF, Typst, DOCX, ODT and EPUB.
+
+** Unchanged
+
+- Preserve *numbering, bookmarks and editor navigation*. The book's reading order and ordinary links still include the branch.
+
+** Edge cases
+
+- A peer ends inheritance. *Noexport takes precedence*. Empty EPUB navigation uses a neutral start link.
+
+** Decisions
+
+- Apply the same exclusion to *EPUB navigation and NCX*. Chapter search, indexing and script conversion are outside scope.
+
+** Next step
+
+- Operator sign-off precedes delivery.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+A "Keep reading" chapter belongs in the book and may have a link from earlier prose. Removing its subtree with noexport prevents both uses. The new marker expresses *contents membership* independently of publication and heading structure.
+
+- Product authority :: [[file:../../docs/folio-manuscript-help.md][Manuscript command]] and [[file:../../docs/ARCHITECTURE.md][project architecture]].
+- Starting point :: [[file:../../internal/manuscript/parser.go][Manuscript parsing]], [[file:../../internal/manuscript/office_matter.go][editable contents]], [[file:../../internal/manuscript/epub.go][EPUB projection]] and [[file:../../templates/manuscript.typ][Typst manuscript template]].
+- Decisions :: Use =notoc= for this purpose. No new CLI flag, YAML key, numbering mode or =noindex= alias.
+- Dependencies :: Existing manuscript writers and their existing local validation tools.
+- Unresolved blockers :: None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC089.1 - Marked branches stay readable :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-089-1
+:END:
+
+- Criterion :: In either source language, every exported heading and paragraph in a marked branch appears *once in reading order*, with the same displayed heading text, numbering and structure as its unmarked equivalent.
+- Proven by :: [[#rt-089-1][RT089.1 - Persist branch and syntax boundaries]]; [[#at-089-1][AT089.1 - Inspect generated contents across targets]].
+
+** AC089.2 - Contents omit the marked branch :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-089-2
+:END:
+
+- Criterion :: Every generated contents list *omits marked headings and their descendants*. Unmarked eligible siblings resume at their original level. This includes the EPUB contents page, navigation document and compatibility NCX.
+- Proven by :: [[#rt-089-1][RT089.1 - Persist branch and syntax boundaries]]; [[#at-089-1][AT089.1 - Inspect generated contents across targets]]; [[#ut-089-1][UT089.1 - Read and navigate an omitted chapter]].
+
+** AC089.3 - Bookmarks, heading navigation and links survive :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-089-3
+:END:
+
+- Criterion :: A heading normally available through PDF bookmarks or Office heading navigation *remains navigable*. Existing body links to the marked section resolve to their original destination.
+- Proven by :: [[#at-089-1][AT089.1 - Inspect generated contents across targets]]; [[#ut-089-1][UT089.1 - Read and navigate an omitted chapter]].
+
+** AC089.4 - Markers respect syntax and export boundaries :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-089-4
+:END:
+
+- Criterion :: Only heading markers act as directives. *Noexport removes the branch* even when notoc is present. Existing level filters and TOC visibility still apply; ordinary unmarked books retain existing behaviour.
+- Proven by :: [[#rt-089-1][RT089.1 - Persist branch and syntax boundaries]]; [[#at-089-1][AT089.1 - Inspect generated contents across targets]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT089.1 - Persist branch and syntax boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-089-1
+:END:
+
+- Covers :: [[#ac-089-1][AC089.1 - Marked branches stay readable]]; [[#ac-089-2][AC089.2 - Contents omit the marked branch]]; [[#ac-089-4][AC089.4 - Markers respect syntax and export boundaries]].
+- Setup :: Paired Markdown and Org manuscripts, with a part, listed chapter, linked marked chapter, nested section, eligible peer, noexport branch, and marker lookalikes in prose and code. Use distinct body probes and enable all supported contents levels.
+- Action :: Run the actual manuscript CLI on both fixtures to EPUB, then repeat with both markers on a heading, every heading marked, and TOC disabled. Compare against an unmarked control.
+- Expected :: Inspect spine XHTML and resolve nav and NCX links. Assert retained probes once in spine order, identical numbered labels, no directive in displayed headings, no excluded contents labels, surviving peer, no private text anywhere and a resolvable neutral entry for the all-marked case. The disabled optional contents page stays absent.
+- Retention :: Normal regression suite.
+
+** AT089.1 - Inspect generated contents across targets :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-089-1
+:END:
+
+- Covers :: [[#ac-089-1][AC089.1 - Marked branches stay readable]]; [[#ac-089-2][AC089.2 - Contents omit the marked branch]]; [[#ac-089-3][AC089.3 - Bookmarks, heading navigation and links survive]]; [[#ac-089-4][AC089.4 - Markers respect syntax and export boundaries]].
+- Action :: Through the CLI, produce PDF, Typst, DOCX, ODT and EPUB from each paired source and control. Compile the Typst target as well. Use existing archive, PDF inspection and EPUBCheck tooling.
+- Expected :: Compare contents separately from body. PDF contents omit the branch while outline entries and destinations match the control. In Office packages inspect generated contents entries separately from body heading styles, outline levels, anchors and internal links. In EPUB resolve the contents page, nav and NCX against spine targets, check body links and run EPUBCheck including the all-marked case. Existing level exclusions remain effective on a following sibling. Compare logical destinations and labels across builds; pagination may change.
+- Retention :: Repeatable ticket acceptance test outside normal regression.
+
+** UT089.1 - Read and navigate an omitted chapter :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-089-1
+:END:
+
+- Covers :: [[#ac-089-2][AC089.2 - Contents omit the marked branch]]; [[#ac-089-3][AC089.3 - Bookmarks, heading navigation and links survive]].
+- Procedure :: Open the paired outputs in an EPUB reader, a PDF viewer with bookmarks, and native Office editors for DOCX/ODT. Look for "Keep reading" in the contents, turn from the preceding chapter, follow its body link, and use the PDF bookmark and editor heading panes.
+- Expected :: The offer reads normally and is absent from generated contents and the EPUB menu. Bookmarks and heading panes still reach it wherever the control exposes it.
+- Record :: Record the operator's dated observations in =validation.org=.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+- Nested marks :: Resume listing only after leaving *all marked ancestors*. A heading at the initiating level, or a shallower one, ends that branch.
+- All entries excluded :: Preserve a valid EPUB nav and NCX with a *neutral Start of text* link to the body; never relabel an excluded chapter as a listed chapter. Honour existing frontmatter landmarks and optional contents-page policy.
+- False positives :: Plain text, fenced/source examples, and inline code showing the syntax do not initiate an exclusion. Unrelated Org tags retain their existing handling.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Source contract
+
+- Markdown :: Append the literal comment in =## Keep reading <!-- notoc -->=. Recognize a trailing run of supported directive comments, allowing trailing whitespace and either order with noexport.
+- Org :: Use =** Keep reading :notoc:= or include =notoc= as a whole tag in the trailing Org tag group. Strip the directive before formatting labels and deriving anchors. A substring in a title or a longer tag is ordinary input.
+- Invocation :: Use the existing =folio manuscript input.md output.epub= form with any supported manuscript target or Org source.
+
+** Projection
+
+1. At source heading recognition, before stripping comments, tags or parsing chapter prefixes, carry *contents exclusion* with the semantic heading. Handle existing noexport exclusion first. Use source outline depth to propagate exclusion, including when a heading level is otherwise omitted by a contents setting.
+2. Keep body headings, counters and canonical targets on their existing paths. Exclude only at *contents-entry selection*, alongside current level filters. Carry the decision across both native and Pandoc-mediated manuscript paths without leaking internal markers into visible text.
+3. For Typst/PDF, select entries independently of bookmark eligibility. Keep the existing bookmark and link destinations. For Office, filter entries in the generated contents plan and retain the body heading role and anchor.
+4. For EPUB, apply the decision to explicit contents entries and writer navigation. Retain the heading and target in the spine. The existing empty-list fallback resets the first heading's classes; handle that path explicitly so it cannot re-list a marked title. Verify the resulting navigation in both package formats.
+
+** Security impact
+
+- Trust boundary :: Markers are inert source metadata. They introduce *no new execution or file access*. Keep noexport processing ahead of every contents projection to prevent private material reaching the publication.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Entry :: Explicit operator sign-off, delivery authority and current [[file:audits.yaml][definition audit]].
+- Start :: Write [[#rt-089-1][RT089.1 - Persist branch and syntax boundaries]] and [[#at-089-1][AT089.1 - Inspect generated contents across targets]] first. Capture failure on new behaviour and retain the unmarked controls.
+- Documentation :: Update [[file:../../docs/format-manuscript-markdown.md][Markdown manuscript syntax]], [[file:../../docs/format-manuscript-org.md][Org manuscript syntax]], both manuscript schemas and the manuscript CLI guide. Show a "Keep reading" example and distinguish noexport from notoc.
+- Validation :: Create =validation.org= at delivery admission. Record the human reader and editor check separately. No additional one-off test is required; the acceptance matrix and UT cover the package and application boundaries.
