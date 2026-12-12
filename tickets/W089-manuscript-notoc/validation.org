@@ -1,0 +1,28 @@
+#+TITLE: W089 manuscript contents validation
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** RED RT089.1 - Persist branch and syntax boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-089-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)089' -count=1
+:REVISION: bd5b2262821bcaccf27190df80ce9af22bb458c4
+:EVIDENCE: EPUB nav and NCX still listed Invitation and Bonus in the marked branch.
+:END:
+
+** RED AT089.1 - Inspect generated contents across targets :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-089-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)089' -count=1
+:REVISION: bd5b2262821bcaccf27190df80ce9af22bb458c4
+:EVIDENCE: Ten marked CLI cases included both headings in contents and body. Unmarked controls passed.
+:END:
+
+** AMBER UT089.1 - Read and navigate an omitted chapter :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-089-1-result
+:REASON: Operator reader, PDF bookmark and Office editor inspection pending.
+:END:
+

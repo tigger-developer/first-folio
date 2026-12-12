@@ -38,3 +38,34 @@ reviews:
   provisional_conditions: []
   limitations:
   - Definition only. No product implementation or reader validation performed.
+- id: test-code-c1-r1
+  timestamp: '2026-12-12T17:05:33Z'
+  profile: SDLC
+  gate: test-code
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: bd5b2262821bcaccf27190df80ce9af22bb458c4
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - test-code rules in REVIEW.md and the approved W089 specification
+  evidence:
+  - Test-code readiness validated the four criteria and three test definitions. The
+    tests execute the real CLI with paired sources, unmarked controls and all five
+    targets. No implementation scaffolding.
+  - The intended RED is two displayed occurrences instead of one, including PDF compiled
+    from Typst. EPUB fixtures inspect spine, nav, NCX, linked destination and all-excluded
+    fallback; PDF bookmark and Office package checks distinguish structure from contents.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Internal author review. Reader and editor verification remains with the operator.
