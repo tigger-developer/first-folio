@@ -16,11 +16,22 @@ func TestEPUBDisplayFonts(t *testing.T) {
 	writeFile(t, input, `---
 title: A Mixed Title
 author: Taḋg Paul
+subtitle: The Subtitle
+date: "2026-12-13"
+version: v1
+contact-name: Contact Name
+wordcount: 23711 words
 folio:
   manuscript:
     heading:
       font: {family: Iosevka Publish, weight: regular}
     title-page:
+      title: {font: {family: Iosevka Publish}}
+      subtitle: {font: {family: Iosevka Publish}}
+      date: {font: {family: Iosevka Publish}}
+      version: {font: {family: Iosevka Publish}}
+      contact: {font: {family: Iosevka Publish}}
+      wordcount: {font: {family: Iosevka Publish}}
       author:
         font: {family: Iosevka Publish, weight: regular, case: upper}
 ---
@@ -45,7 +56,7 @@ Reader-selected body.
 			html += string(data)
 		}
 	}
-	for _, want := range []string{"@font-face", ".folio-part", ".folio-chapter", ".folio-author"} {
+	for _, want := range []string{"@font-face", ".folio-part", ".folio-chapter", "#folio-title > h1", ".folio-author", ".folio-subtitle", ".folio-date", ".folio-version", ".folio-contact", ".folio-wordcount"} {
 		if !strings.Contains(css, want) {
 			t.Errorf("stylesheet lacks %s", want)
 		}
