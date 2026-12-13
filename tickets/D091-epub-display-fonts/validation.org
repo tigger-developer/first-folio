@@ -33,3 +33,9 @@
 :CUSTOM_ID: ut-091-1-result
 :REASON: Operator visual inspection pending.
 :END:
+
+* Candidate verification
+
+- Font resources :: The published display-font proof at =f72b0a2= contained four distinct faces for the selected families, weights and styles. EPUBCheck reported zero errors and zero warnings.
+- Navigation regression :: The first full run exposed a missing NCX fallback when all headings were unlisted. The candidate restores the neutral entry and retains the heading font class. The existing all-unlisted regression and both navigation acceptance tests passed.
+- Role coverage :: The permanent EPUB package test exercises every title-page role and checks the actual part and chapter XHTML headings, local font URLs, manifest and creator metadata.

@@ -1,0 +1,60 @@
+---
+schema: sdlc-audit-record/v1
+ticket: W090
+history: []
+resets: []
+reviews:
+- id: delivery-code-c1-r1
+  timestamp: '2026-12-13T17:56:47Z'
+  profile: SDLC
+  gate: delivery-code
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: f72b0a2c1b7393a7cecd915050f0f553eb08d582
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Delivery criteria in REVIEW.md, including implementation, regression coverage and affected documentation.
+  evidence:
+  - Checked configuration validation and nested inheritance, target-specific rendering of visible text, and original creator metadata. The title-page example retains the mixed-case spelling and the dotted D.
+  - Full make test and make lint passed. Targeted manuscript tests and EPUB and navigation acceptance tests passed. Delivery readiness passed with operator UT outstanding.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Internal author review. Visual review in the operator's reader is pending.
+- id: definition-c1-r1
+  timestamp: '2026-12-13T17:56:47Z'
+  profile: SDLC
+  gate: definition
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: f72b0a2c1b7393a7cecd915050f0f553eb08d582
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Retrospective requirements, design and verification coverage against the operator request.
+  evidence:
+  - Checked configuration validation and nested inheritance, target-specific rendering of visible text, and original creator metadata. The title-page example retains the mixed-case spelling and the dotted D.
+  - The specification covers explicit settings, fallback and reader verification. Automated and one-off tests have concrete results.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Internal author review. Visual review in the operator's reader is pending.

@@ -33,3 +33,7 @@
 :CUSTOM_ID: ut-090-1-result
 :REASON: Operator visual inspection pending.
 :END:
+
+* Candidate verification
+
+At =f72b0a2= the manuscript display-case test passed through PDF, DOCX and ODT. The EPUB package test retained the mixed-case creator. An explicit as-written setting for inline code preserved =MyCode= within uppercase body prose.
