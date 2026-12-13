@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -236,7 +237,10 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, 
 			doc.Blocks = append([]office.Node{office.N("Header", []any{1, office.Attr(id, nil), office.Text("Start of text")})}, doc.Blocks...)
 		} else {
 			id = fmt.Sprintf("folio-heading-%d", firstHeading)
-			doc.Blocks[firstHeading].Content.([]any)[1].([]any)[0] = id
+			attr := doc.Blocks[firstHeading].Content.([]any)[1].([]any)
+			attr[0] = id
+			// Pandoc needs a listed target to generate the neutral start entry.
+			attr[1] = slices.DeleteFunc(attr[1].([]string), func(class string) bool { return class == "unlisted" })
 		}
 		entries = append(entries, office.N("Para", []office.Node{office.N("Link", []any{office.Attr("", nil), office.Text("Start of text"), []string{"#" + id, ""}})}))
 	}
