@@ -46,6 +46,7 @@ func (w *docxWriter) sourceRuns(nodes []source.Node, properties docxNode, depth 
 			if err != nil {
 				return nil, err
 			}
+			props.fontCase = mono.fontCase
 			props.children = append(props.children, mono.children...)
 			out = append(out, docxRun(c[1].(string), props))
 		case "NoteReference":

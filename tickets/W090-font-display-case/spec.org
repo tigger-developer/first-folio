@@ -1,0 +1,76 @@
+#+TITLE: W090 - Display case for configured font roles
+#+SCHEMA: 12
+#+STARTUP: overview
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+Render mixed-case source using upper or lower case. Preserve the source and publication metadata.
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+Operator requested this change directly on master for manuscript publishing.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC090.1 - Display case for configured font roles :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-090-1
+:END:
+
+Every font role accepts upper, lower and as-written. Omission inherits the enclosing font case. Existing heading formatting precedes the display transform.
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT090.1 - Render mixed-case author metadata :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-090-1
+:END:
+
+Run =TestFontCaseProperty|TestNestedFontCase=. Verify [[#ac-090-1][Display case for configured font roles]].
+
+** OT090.1 - Inspect the published sample :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-090-1
+:END:
+
+Produce PDF, DOCX, ODT and EPUB from the same mixed-case author. Check visible text or display styling, and inspect the EPUB creator.
+
+** UT090.1 - Review the reader presentation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-090-1
+:END:
+
+Open the manuscript title page and check the dot above the capital D.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+An explicit as-written setting retains the mixed-case spelling. Unsupported values raise a configuration error.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Validate the case setting during configuration resolution. Apply it in the target format to visible text. Keep original strings for metadata and identifiers.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Operator visual review is outstanding.

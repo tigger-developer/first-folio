@@ -104,6 +104,8 @@ folio:
 
 Run a single file or supply several chapters in reading order.
 
+The EPUB embeds the fonts used for part and chapter headings and title-page metadata. Set them in the usual manuscript heading and title-page font blocks. Readers retain control over the body font. See [EPUB display fonts](font-embedding.md#manuscript-epub-display-fonts).
+
 ```sh
 folio manuscript 1.md 1.epub
 folio manuscript part-one.org part-two.org novel.epub

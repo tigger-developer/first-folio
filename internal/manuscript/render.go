@@ -237,7 +237,7 @@ func RenderTypst(doc Document, cfg Config) (string, error) {
 	}
 	tmpl, err := template.New("manuscript.typ").Funcs(template.FuncMap{
 		"fontArgs":       manuscriptFontArgs,
-		"normalFontArgs": manuscriptNormalFontArgs,
+		"normalFontArgs": manuscriptNormalFontArgs, "caseArg": typstutil.CaseArgument,
 	}).Parse(string(raw))
 	if err != nil {
 		return "", fmt.Errorf("parsing Typst template: %w", err)
@@ -424,7 +424,7 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			if block.ChapterOpening {
 				paragraph = wrapChapterOpeningParagraph(paragraph)
 			}
-			if cfg.Folio.Manuscript.Font.Stretch != "100%" {
+			if f := cfg.Folio.Manuscript.Font; f.Stretch != "100%" || f.Case == "upper" || f.Case == "lower" {
 				paragraph = "#folio-prose-stretch[" + paragraph + "]"
 			}
 			lines = append(lines, paragraph)
@@ -439,7 +439,7 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			if block.ChapterOpening {
 				raw = wrapChapterOpeningParagraph(raw)
 			}
-			if cfg.Folio.Manuscript.Font.Stretch != "100%" {
+			if f := cfg.Folio.Manuscript.Font; f.Stretch != "100%" || f.Case == "upper" || f.Case == "lower" {
 				raw = "#folio-prose-stretch[" + raw + "]"
 			}
 			lines = append(lines, raw)

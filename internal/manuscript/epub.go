@@ -106,7 +106,8 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		_, err = fmt.Fprintln(stdout, "output format: epub")
 		return err
 	}
-	projection, neutralNavigation, err := epubProjection(doc, meta, cfg, dir)
+	displayRoles := map[string]office.Style{}
+	projection, neutralNavigation, err := epubProjection(doc, meta, cfg, dir, displayRoles)
 	if err != nil {
 		return err
 	}
@@ -116,7 +117,29 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		return err
 	}
 	css := filepath.Join(dir, "manuscript.css")
-	if err = os.WriteFile(css, []byte("img,svg { max-width: 100%; height: auto } pre { white-space: pre-wrap }"), 0600); err != nil {
+	styles := "img,svg { max-width: 100%; height: auto } pre { white-space: pre-wrap }"
+	ms := cfg.Folio.Manuscript
+	for _, rule := range []struct {
+		selector string
+		font     FontConfig
+	}{
+		{"body", ms.Font}, {"blockquote", ms.QuotedBlock.Font}, {"pre,code", ms.Mono.Font},
+		{"h1,h2,h3,h4,h5,h6", ms.Heading.Font}, {"#folio-title > h1", ms.TitlePage.Title.Font},
+		{"#folio-contents > h1", ms.TOC.Heading.Font},
+	} {
+		switch rule.font.Case {
+		case "upper", "lower":
+			styles += fmt.Sprintf("\n%s { text-transform: %scase }", rule.selector, rule.font.Case)
+		case "as-written":
+			styles += fmt.Sprintf("\n%s { text-transform: none }", rule.selector)
+		}
+	}
+	fontCSS, fontArgs, err := epubDisplayFonts(dir, displayRoles, stderr)
+	if err != nil {
+		return err
+	}
+	args = append(args, fontArgs...)
+	if err = os.WriteFile(css, []byte(styles+fontCSS), 0600); err != nil {
 		return err
 	}
 	args = append(args, "--css="+css)
@@ -144,7 +167,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 func epubSection(id, title string) office.Node {
 	return office.N("Header", []any{1, office.Attr(id, []string{"unnumbered", "unlisted"}), office.Text(title)})
 }
-func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) (office.Document, bool, error) {
+func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, displayRoles map[string]office.Style) (office.Document, bool, error) {
 	// officePlan formats heading inlines on its own AST; retain the native prose
 	// blocks for code, tables, quotations and notes without print presentation.
 	plan, err := officePlan(doc, meta, cfg)
@@ -190,6 +213,14 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		if !include {
 			classes = []string{"unlisted"}
 		}
+		if level == 1 || level == 2 {
+			class, tag := "folio-part", "h1"
+			if level == 2 {
+				class, tag = "folio-chapter", "h2"
+			}
+			classes = append(classes, class)
+			displayRoles[tag+"."+class] = plan.Styles[role]
+		}
 		hc[1] = office.Attr(fmt.Sprintf("folio-heading-%d", i), classes)
 		doc.Blocks[i] = h
 		if !include {
@@ -205,7 +236,7 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 			doc.Blocks = append([]office.Node{office.N("Header", []any{1, office.Attr(id, nil), office.Text("Start of text")})}, doc.Blocks...)
 		} else {
 			id = fmt.Sprintf("folio-heading-%d", firstHeading)
-			doc.Blocks[firstHeading].Content.([]any)[1] = office.Attr(id, nil)
+			doc.Blocks[firstHeading].Content.([]any)[1].([]any)[0] = id
 		}
 		entries = append(entries, office.N("Para", []office.Node{office.N("Link", []any{office.Attr("", nil), office.Text("Start of text"), []string{"#" + id, ""}})}))
 	}
@@ -226,9 +257,22 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string) 
 		role := pairs[0][1]
 		switch role {
 		case "FolioTitle":
-			title = append([]office.Node{epubSection("folio-title", meta.Title)}, title...)
+			displayRoles["#folio-title > h1"] = plan.Styles[role]
+			title = append([]office.Node{epubSection("folio-title", ms.TitlePage.Title.Font.Display(meta.Title))}, title...)
 		case "FolioAuthor", "FolioSubtitle", "FolioWordcount", "FolioVersion", "FolioDate", "FolioContact":
-			title = append(title, parts[1].([]office.Node)...)
+			blocks := parts[1].([]office.Node)
+			style := plan.Styles[role]
+			class := "folio-" + strings.ToLower(strings.TrimPrefix(role, "Folio"))
+			displayRoles["."+class] = style
+			attr := office.Attr("", []string{class})
+			switch style.Font.Case {
+			case "upper", "lower":
+				attr = office.Attr("", []string{class}, []string{"style", "text-transform: " + style.Font.Case + "case"})
+			case "as-written":
+				attr = office.Attr("", []string{class}, []string{"style", "text-transform: none"})
+			}
+			blocks = []office.Node{office.N("Div", []any{attr, blocks})}
+			title = append(title, blocks...)
 		case "FolioBarcode":
 			name := filepath.Join(dir, "isbn.svg")
 			if err = os.WriteFile(name, plan.Images[role], 0600); err != nil {

@@ -4,6 +4,7 @@ package manuscript
 
 import (
 	"fmt"
+	typstutil "github.com/tigger-developer/first-folio/internal/typst"
 	"regexp"
 	"strconv"
 	"strings"
@@ -50,7 +51,7 @@ func renderCopyrightPage(meta Metadata, cfg Config) string {
 
 	// Content wrapper: font + alignment + block layout.
 	b.WriteString(fmt.Sprintf("#text(%s)[\n", manuscriptNormalFontArgs(c.Font)))
-	b.WriteString(fmt.Sprintf("#folio-font-stretch(%s, role: \"copyright\")[\n", c.Font.Stretch))
+	b.WriteString(fmt.Sprintf("#folio-font-stretch(%s, role: \"copyright\")[\n", c.Font.Stretch+typstutil.CaseArgument(c.Font.Case)))
 	b.WriteString(fmt.Sprintf("#set par(leading: %s)\n", copyrightLeading(c.LineSpacing)))
 	b.WriteString(fmt.Sprintf("#align(%s)[\n", copyrightAlignExpr(c.Align)))
 
@@ -142,13 +143,13 @@ func composeCopyrightBlocks(meta Metadata, cfg Config, c CopyrightConfig) (top, 
 	if c.Publisher != "" {
 		bottom = append(bottom, fmt.Sprintf("%s #text(%s)[#folio-font-stretch(%s, role: \"copyright-label\")[%s]]",
 			escapeTypst(c.PublisherPreposition),
-			manuscriptNormalFontArgs(c.Label.Font), c.Label.Font.Stretch,
+			manuscriptNormalFontArgs(c.Label.Font), c.Label.Font.Stretch+typstutil.CaseArgument(c.Label.Font.Case),
 			escapeTypst(c.Publisher),
 		))
 	}
 	if c.ISBN != "" {
 		bottom = append(bottom, fmt.Sprintf("#text(%s)[#folio-font-stretch(%s, role: \"copyright-label\")[%s]]: %s",
-			manuscriptNormalFontArgs(c.Label.Font), c.Label.Font.Stretch,
+			manuscriptNormalFontArgs(c.Label.Font), c.Label.Font.Stretch+typstutil.CaseArgument(c.Label.Font.Case),
 			escapeTypst(c.ISBNLabel),
 			escapeTypst(c.ISBN),
 		))

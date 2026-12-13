@@ -5,7 +5,18 @@
 #set par(leading: 0.8em, spacing: 1.2em)
 
 #let folio-font-role = state("folio-font-role", "role")
-#let folio-font-stretch(ratio, body, role: "role") = {
+#let folio-display-case(casing, body) = {
+  if casing == "upper" { upper(body) }
+  else if casing == "lower" { lower(body) }
+  else if casing == "as-written" {
+    // Restore the original case within a transformed parent role.
+    show regex("\p{Ll}+"): lower
+    show regex("\p{Lu}+"): upper
+    body
+  } else { body }
+}
+#let folio-font-stretch(ratio, body, role: "role", casing: "") = {
+  let body = folio-display-case(casing, body)
   if ratio == 100% {
     body
   } else {
@@ -25,10 +36,10 @@
 }
 
 #let mono-text(body) = text(font: "{{.MonoFont}}", size: {{.MonoFontSize}}, weight: {{.MonoWeight}}, stretch: 100%, style: "{{.MonoStyle}}", tracking: {{.MonoSpacing}})[
-  #folio-font-stretch({{.MonoStretch}}, body, role: "mono")
+  #folio-font-stretch({{.MonoStretch}}{{caseArg .MonoCase}}, body, role: "mono")
 ]
 
-#folio-font-stretch({{.Stretch}})[
+#folio-font-stretch({{.Stretch}}{{caseArg .Case}})[
 
 #align(right)[#block(width: auto)[#align(left)[
 {{.Sender}}{{if .Contact}}

@@ -19,6 +19,7 @@ const docxXMLLimit = 128 << 20
 
 // Names and attribute keys are fixed by the writer; values are always encoded.
 type docxNode struct {
+	fontCase string // Rendering metadata, never serialized.
 	name     string
 	attrs    []xml.Attr
 	text     string

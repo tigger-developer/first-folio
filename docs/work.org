@@ -78,6 +78,24 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** REVIEW D091 - Embed manuscript display fonts in EPUB :defect:
+:PROPERTIES:
+:CUSTOM_ID: d-091
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-13
+:END:
+- Specification :: [[file:../tickets/D091-epub-display-fonts/spec.org][D091 - Embed manuscript display fonts in EPUB]].
+
+** REVIEW W090 - Display case for configured font roles :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-090
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-13
+:END:
+- Specification :: [[file:../tickets/W090-font-display-case/spec.org][W090 - Display case for configured font roles]].
+
 ** REVIEW W089 - Omit selected manuscript sections from contents :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-089

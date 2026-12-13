@@ -1,9 +1,11 @@
-// ABOUTME: Defines and validates the uniform six-property font contract.
+// ABOUTME: Defines and validates the uniform font contract.
 // ABOUTME: Validates role fonts, including the frontmatter paragraph body-font fallback.
 package config
 
 import (
 	"fmt"
+	"golang.org/x/text/cases"
+	"golang.org/x/text/language"
 	"maps"
 	"math"
 	"regexp"
@@ -13,6 +15,7 @@ import (
 
 // Font is the complete effective value shared by every configurable text role.
 type Font struct {
+	Case          string `yaml:"case"`
 	Family        string `yaml:"family"`
 	Size          string `yaml:"size"`
 	Weight        string `yaml:"weight"`
@@ -75,7 +78,7 @@ var validFontWeights = map[string]bool{
 
 var fontProperties = map[string]bool{
 	"family": true, "size": true, "weight": true, "stretch": true,
-	"style": true, "letter-spacing": true,
+	"case": true, "style": true, "letter-spacing": true,
 }
 
 // Font returns a validated effective font block.
@@ -104,9 +107,25 @@ func (c Config) Font(path string) (Font, error) {
 		values = append(values, value)
 	}
 	return Font{
-		Family: values[0], Size: values[1], Weight: values[2],
+		Case: c.fontCase(path), Family: values[0], Size: values[1], Weight: values[2],
 		Stretch: values[3], Style: values[4], LetterSpacing: values[5],
 	}, nil
+}
+
+func (c Config) fontCase(path string) string {
+	for prefix := strings.TrimSuffix(path, ".font"); prefix != ""; {
+		if value, ok := c.Get(prefix + ".font.case"); ok {
+			if mode, ok := value.(string); ok {
+				return mode
+			}
+		}
+		index := strings.LastIndexByte(prefix, '.')
+		if index < 0 {
+			break
+		}
+		prefix = prefix[:index]
+	}
+	return ""
 }
 
 func validateFonts(data map[string]any, mode Mode) error {
@@ -135,6 +154,11 @@ func validateFonts(data map[string]any, mode Mode) error {
 			block = inherited
 			setPath(data, path, block)
 		}
+		if _, exists := block["case"]; !exists {
+			if mode := cfg.fontCase(path); mode != "" {
+				block["case"] = mode
+			}
+		}
 		if err := validateFontBlock(path, block); err != nil {
 			return err
 		}
@@ -150,6 +174,9 @@ func validateFontBlock(path string, block map[string]any) error {
 	}
 	for property := range fontProperties {
 		value, ok := block[property]
+		if property == "case" && !ok {
+			continue
+		}
 		if !ok {
 			return fmt.Errorf("%s.%s is missing", path, property)
 		}
@@ -168,6 +195,12 @@ func validateFontProperty(path, property string, value any) (string, error) {
 	}
 	text, isString := value.(string)
 	switch property {
+	case "case":
+		switch text {
+		case "upper", "lower", "as-written":
+			return text, nil
+		}
+		return "", fmt.Errorf("%s must be upper, lower or as-written", path)
 	case "family":
 		if !isString || strings.TrimSpace(text) == "" {
 			return "", fmt.Errorf("%s must be a non-empty string", path)
@@ -327,4 +360,15 @@ func isRetiredPrefixedFontPath(path string) bool {
 		}
 	}
 	return name == "toc.heading-font" || strings.HasPrefix(name, "toc.heading-font-") || name == "copyright.heading-font-weight"
+}
+
+func (f Font) Display(value string) string {
+	switch f.Case {
+	case "upper":
+		return cases.Upper(language.Und).String(value)
+	case "lower":
+		return cases.Lower(language.Und).String(value)
+	default:
+		return value
+	}
 }

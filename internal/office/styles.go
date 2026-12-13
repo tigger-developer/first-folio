@@ -4,6 +4,7 @@ package office
 
 import (
 	"fmt"
+	"github.com/tigger-developer/first-folio/internal/config"
 	"math"
 	"sort"
 	"strconv"
@@ -66,7 +67,7 @@ func (s Style) odtFont() docxNode {
 	if !strings.HasSuffix(stretch, "%") {
 		stretch += "%"
 	}
-	n := ox("style:text-properties").attr("style:font-name", s.Font.Family).attr("fo:font-family", s.Font.Family).attr("fo:font-size", point(s.Size)).attr("fo:font-weight", weight).attr("fo:font-style", italic).attr("style:text-scale", stretch).attr("fo:letter-spacing", point(s.Tracking)).attr("fo:hyphenate", boolean(s.Hyphenate))
+	n := ox("style:text-properties").odtCase(s.Font.Case).attr("style:font-name", s.Font.Family).attr("fo:font-family", s.Font.Family).attr("fo:font-size", point(s.Size)).attr("fo:font-weight", weight).attr("fo:font-style", italic).attr("style:text-scale", stretch).attr("fo:letter-spacing", point(s.Tracking)).attr("fo:hyphenate", boolean(s.Hyphenate))
 	if s.Character && s.BaselineShift != 0 && s.FontBox > 0 {
 		n = n.attr("style:text-position", strconv.FormatFloat(s.BaselineShift/s.FontBox*100, 'f', 5, 64)+"% 100%")
 	}
@@ -241,4 +242,38 @@ func (p *Prose) configurePage(files map[string][]byte, format string) error {
 	masters.children = []docxNode{ox("style:master-page").attr("style:name", "Standard").attr("style:page-layout-name", "FolioPage")}
 	files["styles.xml"], err = docxEncode(*root, DataLimit)
 	return err
+}
+
+func (n docxNode) odtCase(mode string) docxNode {
+	switch mode {
+	case "upper", "lower":
+		return n.attr("fo:text-transform", mode+"case")
+	case "as-written":
+		return n.attr("fo:text-transform", "none")
+	}
+	return n
+}
+
+// Apply paragraph and character roles only to visible runs. Hyperlink targets,
+// fields, bookmarks, relationships and document properties retain their spelling.
+func applyWordCase(n *docxNode, modes map[string]string, mode string) {
+	for _, pair := range [][2]string{{"w:pPr", "w:pStyle"}, {"w:rPr", "w:rStyle"}} {
+		if props := n.child(pair[0]); props != nil {
+			if style := props.child(pair[1]); style != nil {
+				if defined, ok := modes[style.get("w:val")]; ok {
+					mode = defined
+				}
+			}
+			if props.fontCase != "" {
+				mode = props.fontCase
+			}
+		}
+	}
+	if n.name == "w:t" {
+		n.text = (config.Font{Case: mode}).Display(n.text)
+		return
+	}
+	for i := range n.children {
+		applyWordCase(&n.children[i], modes, mode)
+	}
 }

@@ -371,7 +371,7 @@ font:
   letter-spacing: 0em
 ```
 
-The six properties are:
+Font properties are listed below.
 
 | Property | Accepted values |
 |---|---|
@@ -380,6 +380,7 @@ The six properties are:
 | `weight` | `thin`, `extralight`, `light`, `regular`, `medium`, `semibold`, `bold`, `extrabold`, `black`, or an integer from 100 through 900 |
 | `stretch` | Positive finite decimal, optionally followed by `%`; a plain number means percent |
 | `style` | `regular`, `italic`, or `oblique` |
+| `case` | Optional display casing: `upper`, `lower`, or `as-written`. Omission inherits the enclosing font case. The default preserves source spelling. |
 | `letter-spacing` | Signed decimal with `pt`, `mm`, `cm`, `in`, or `em`; zero is valid |
 
 For **PDF and Typst output**, every script, letter and manuscript role's `stretch` scales glyphs and word spaces horizontally from the normal-width face: 50% is half width and 200% is twice the width, with unchanged glyph height. Scaling works independently of the width faces available in the selected family, and words remain available to normal line wrapping. Nested roles are scaled once, not again by their container. DOCX and ODT retain their native editable stretch properties. `letter-spacing` separately adjusts the space between characters.
@@ -403,9 +404,9 @@ The exhaustive [British base](../presets/british.yaml) is both the lowest-preced
 `folio.positioning.frontmatter.paragraph.font` controls introduction paragraphs
 in PDF, DOCX and ODT. It does not change introduction headings, cast lists or
 speech. Both `presets/british.yaml` and `presets/us.yaml` expose `font: {}` with
-all six properties documented; an empty block retains the body font.
+all font properties documented; an empty block retains the body font.
 
-For smaller introductions, set only `size`. All six properties can be overridden:
+For smaller introductions, set only `size`. All font properties can be overridden:
 
 ```yaml
 folio:
@@ -427,7 +428,7 @@ path. The existing font validation and office-format support limits apply.
 
 ### Letter settings (`folio.letter:`)
 
-Letters use one layout rather than British/US variants. Supported keys are `font` using the uniform six-property block, `page`, `margin-top`, `margin-bottom`, `margin-left`, `margin-right`, `space-before-closing`, `space-before-signoff`, `space-after-sender`, `space-after-recipient`, `space-after-date`, and `space-after-subject`.
+Letters use one layout rather than British/US variants. Supported keys are `font` using the uniform font block, `page`, `margin-top`, `margin-bottom`, `margin-left`, `margin-right`, `space-before-closing`, `space-before-signoff`, `space-after-sender`, `space-after-recipient`, `space-after-date`, and `space-after-subject`.
 
 Letters are supplementary correspondence, not manuscript pages. They never inherit `folio.page-header` or `folio.page-footer`; those settings are ignored without warnings in letter mode.
 
@@ -497,7 +498,7 @@ Common manuscript keys:
 
 #### Complete manuscript key inventory
 
-The built-in [British base](../presets/british.yaml) is the canonical default and exhaustive inventory. The [US overlay](../presets/us.yaml) contains only differences. Every font entry below means the uniform six-property block.
+The built-in [British base](../presets/british.yaml) is the canonical default and exhaustive inventory. The [US overlay](../presets/us.yaml) contains only differences. Every font entry below means the uniform font block.
 
 | Group | Accepted keys |
 |---|---|

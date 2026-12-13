@@ -19,6 +19,7 @@ import (
 )
 
 type templateData struct {
+	Case, MonoCase                                                           string
 	Page, Font, FontSize, Weight, Stretch, Style, LetterSpacing              string
 	MonoFont, MonoFontSize, MonoWeight, MonoStretch, MonoStyle, MonoSpacing  string
 	MarginTop, MarginBottom, MarginLeft, MarginRight                         string
@@ -45,7 +46,7 @@ func RenderTypst(letter Letter, cfg config.Config) (string, error) {
 	}
 	data := templateData{
 		Page: cfg.String("folio.letter.page", "a4"), Font: escapeString(font.Family), FontSize: font.Size,
-		Weight: letterWeight(font.Weight), Stretch: font.Stretch, Style: letterStyle(font.Style), LetterSpacing: font.LetterSpacing,
+		Case: font.Case, MonoCase: mono.Case, Weight: letterWeight(font.Weight), Stretch: font.Stretch, Style: letterStyle(font.Style), LetterSpacing: font.LetterSpacing,
 		MonoFont: escapeString(mono.Family), MonoFontSize: mono.Size, MonoWeight: letterWeight(mono.Weight), MonoStretch: mono.Stretch, MonoStyle: letterStyle(mono.Style), MonoSpacing: mono.LetterSpacing,
 		MarginTop: cfg.String("folio.letter.margin-top", "25mm"), MarginBottom: cfg.String("folio.letter.margin-bottom", "25mm"), MarginLeft: cfg.String("folio.letter.margin-left", "30mm"), MarginRight: cfg.String("folio.letter.margin-right", "25mm"),
 		SpaceBeforeClosing: cfg.String("folio.letter.space-before-closing", "1.2em"), SpaceBeforeSignoff: cfg.String("folio.letter.space-before-signoff", "1.5em"),
@@ -65,7 +66,7 @@ func RenderTypst(letter Letter, cfg config.Config) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("loading letter template: %w", err)
 	}
-	tmpl, err := template.New("letter.typ").Parse(string(raw))
+	tmpl, err := template.New("letter.typ").Funcs(template.FuncMap{"caseArg": typstutil.CaseArgument}).Parse(string(raw))
 	if err != nil {
 		return "", fmt.Errorf("parsing letter template: %w", err)
 	}

@@ -362,3 +362,37 @@ func ExampleFont() {
 	fmt.Println(len(FontRolePaths) * len(fontPropertyNames))
 	// Output: 222
 }
+
+func TestFontCaseProperty(t *testing.T) {
+	for _, value := range []string{"upper", "lower", "as-written"} {
+		got, err := validateFontProperty("folio.font.case", "case", value)
+		if err != nil || got != value {
+			t.Errorf("case %q returned %q, %v", value, got, err)
+		}
+	}
+	if _, err := validateFontProperty("folio.font.case", "case", "title"); err == nil {
+		t.Error("accepted unsupported title case")
+	}
+}
+
+func TestNestedFontCase(t *testing.T) {
+	data := map[string]any{}
+	setPath(data, "folio.font.case", "upper")
+	setPath(data, "folio.manuscript.font.case", "lower")
+	setPath(data, "folio.manuscript.title-page.author.font.case", "as-written")
+	cfg := Config{data: data}
+	for path, want := range map[string]string{
+		"folio.manuscript.title-page.title.font":  "lower",
+		"folio.manuscript.title-page.author.font": "as-written",
+		"folio.positioning.speech.dialogue.font":  "upper",
+	} {
+		if got := cfg.fontCase(path); got != want {
+			t.Errorf("%s = %s; want %s", path, got, want)
+		}
+	}
+	for mode, want := range map[string]string{"upper": "TAḊG PAUL", "lower": "taḋg paul", "as-written": "Taḋg Paul"} {
+		if got := (Font{Case: mode}).Display("Taḋg Paul"); got != want {
+			t.Errorf("%s = %s; want %s", mode, got, want)
+		}
+	}
+}

@@ -6,7 +6,18 @@
 #set par(leading: 0.6em)
 
 #let folio-font-role = state("folio-font-role", "role")
-#let folio-font-stretch(ratio, body, role: "role") = {
+#let folio-display-case(casing, body) = {
+  if casing == "upper" { upper(body) }
+  else if casing == "lower" { lower(body) }
+  else if casing == "as-written" {
+    // Restore the original case within a transformed parent role.
+    show regex("\p{Ll}+"): lower
+    show regex("\p{Lu}+"): upper
+    body
+  } else { body }
+}
+#let folio-font-stretch(ratio, body, role: "role", casing: "") = {
+  let body = folio-display-case(casing, body)
   if ratio == 100% {
     body
   } else {
@@ -25,10 +36,10 @@
   }
 }
 
-#let root-text(body) = text({{.RootFont.Args}})[#folio-font-stretch({{.RootFont.Stretch}}, body)]
-#let mono-text(body) = text({{.MonoFont.Args}})[#folio-font-stretch({{.MonoFont.Stretch}}, body, role: "mono")]
-#let frontmatter-paragraph(body) = text({{.FrontmatterParagraphFont.Args}})[#folio-font-stretch({{.FrontmatterParagraphFont.Stretch}}, body)]
-#show heading: it => text({{.HeadingFont.Args}})[#folio-font-stretch({{.HeadingFont.Stretch}}, it)]
+#let root-text(body) = text({{.RootFont.Args}})[#folio-font-stretch({{.RootFont.Stretch}}{{caseArg .RootFont.Case}}, body)]
+#let mono-text(body) = text({{.MonoFont.Args}})[#folio-font-stretch({{.MonoFont.Stretch}}{{caseArg .MonoFont.Case}}, body, role: "mono")]
+#let frontmatter-paragraph(body) = text({{.FrontmatterParagraphFont.Args}})[#folio-font-stretch({{.FrontmatterParagraphFont.Stretch}}{{caseArg .FrontmatterParagraphFont.Case}}, body)]
+#show heading: it => text({{.HeadingFont.Args}})[#folio-font-stretch({{.HeadingFont.Stretch}}{{caseArg .HeadingFont.Case}}, it)]
 
 {{if .DialogueSameLine}}
 #let dialogue(name, direction: none, body) = {
@@ -36,12 +47,12 @@
     #grid(
       columns: ({{.DialogueWrap}}, 1fr),
       gutter: 0pt,
-      [#text({{.SpeakerFont.Args}})[#folio-font-stretch({{.SpeakerFont.Stretch}})[{{.SpeakerContent}}]]],
+      [#text({{.SpeakerFont.Args}})[#folio-font-stretch({{.SpeakerFont.Stretch}}{{caseArg .SpeakerFont.Case}})[{{.SpeakerContent}}]]],
       [
         #if direction != none [
-          #text({{.InstructionFont.Args}})[#folio-font-stretch({{.InstructionFont.Stretch}})[{{.InstructionPrefix}}#direction{{.InstructionSuffix}}]] \
+          #text({{.InstructionFont.Args}})[#folio-font-stretch({{.InstructionFont.Stretch}}{{caseArg .InstructionFont.Case}})[{{.InstructionPrefix}}#direction{{.InstructionSuffix}}]] \
         ]
-        #text({{.DialogueFont.Args}})[#folio-font-stretch({{.DialogueFont.Stretch}}, body)]
+        #text({{.DialogueFont.Args}})[#folio-font-stretch({{.DialogueFont.Stretch}}{{caseArg .DialogueFont.Case}}, body)]
       ],
     )
   ]
@@ -51,11 +62,11 @@
   block(width: 100%, above: {{.SpeechSpace}}, below: 0.2em, breakable: true, spacing: 0em)[
     #set par(spacing: 0.6em)
     #pad(left: {{.DialogueIndent}}, right: {{.DialogueWrap}})[
-      #pad(left: {{.SpeakerIndent}})[#align({{.SpeakerAlign}})[#text({{.SpeakerFont.Args}})[#folio-font-stretch({{.SpeakerFont.Stretch}})[{{.SpeakerContent}}]]{{if .InstructionInline}}#if direction != none [ #text({{.InstructionFont.Args}})[#folio-font-stretch({{.InstructionFont.Stretch}})[{{.InstructionPrefix}}#direction{{.InstructionSuffix}}]]]{{end}}]]
+      #pad(left: {{.SpeakerIndent}})[#align({{.SpeakerAlign}})[#text({{.SpeakerFont.Args}})[#folio-font-stretch({{.SpeakerFont.Stretch}}{{caseArg .SpeakerFont.Case}})[{{.SpeakerContent}}]]{{if .InstructionInline}}#if direction != none [ #text({{.InstructionFont.Args}})[#folio-font-stretch({{.InstructionFont.Stretch}}{{caseArg .InstructionFont.Case}})[{{.InstructionPrefix}}#direction{{.InstructionSuffix}}]]]{{end}}]]
       {{if not .InstructionInline}}#if direction != none [
-        #align({{.InstructionAlign}})[#text({{.InstructionFont.Args}})[#folio-font-stretch({{.InstructionFont.Stretch}})[{{.InstructionPrefix}}#direction{{.InstructionSuffix}}]]]
+        #align({{.InstructionAlign}})[#text({{.InstructionFont.Args}})[#folio-font-stretch({{.InstructionFont.Stretch}}{{caseArg .InstructionFont.Case}})[{{.InstructionPrefix}}#direction{{.InstructionSuffix}}]]]
       ]{{end}}
-      #text({{.DialogueFont.Args}})[#folio-font-stretch({{.DialogueFont.Stretch}}, body)]
+      #text({{.DialogueFont.Args}})[#folio-font-stretch({{.DialogueFont.Stretch}}{{caseArg .DialogueFont.Case}}, body)]
     ]
   ]
 }
@@ -63,35 +74,35 @@
 
 #let stage-direction(body) = {
   block(width: 100%, above: {{.DirectionSpace}}, below: {{.DirectionAfter}})[
-    #pad(left: {{.DirectionIndent}})[#align({{.DirectionAlign}})[#text({{.DirectionFont.Args}})[#folio-font-stretch({{.DirectionFont.Stretch}})[{{.DirectionOpen}}#body{{.DirectionClose}}]]]]
+    #pad(left: {{.DirectionIndent}})[#align({{.DirectionAlign}})[#text({{.DirectionFont.Args}})[#folio-font-stretch({{.DirectionFont.Stretch}}{{caseArg .DirectionFont.Case}})[{{.DirectionOpen}}#body{{.DirectionClose}}]]]]
   ]
 }
 
 #let transition(body) = {
   v({{.TransitionSpace}})
-  pad(left: {{.TransitionIndent}})[#align({{.TransitionAlign}})[#text({{.TransitionFont.Args}})[#folio-font-stretch({{.TransitionFont.Stretch}}, body)]]]
+  pad(left: {{.TransitionIndent}})[#align({{.TransitionAlign}})[#text({{.TransitionFont.Args}})[#folio-font-stretch({{.TransitionFont.Stretch}}{{caseArg .TransitionFont.Case}}, body)]]]
 }
 
 #let act-header(title) = {
   v({{.ActSpace}})
-  align({{.ActAlign}})[#text({{.ActFont.Args}})[#folio-font-stretch({{.ActFont.Stretch}})[{{.ActOpen}}#title{{.ActClose}}]]]
+  align({{.ActAlign}})[#text({{.ActFont.Args}})[#folio-font-stretch({{.ActFont.Stretch}}{{caseArg .ActFont.Case}})[{{.ActOpen}}#title{{.ActClose}}]]]
   v(0.3em)
 }
 
 #let scene-header(title) = {
   v({{.SceneSpace}})
-  align({{.SceneAlign}})[#text({{.SceneFont.Args}})[#folio-font-stretch({{.SceneFont.Stretch}})[{{.SceneOpen}}#title{{.SceneClose}}]]]
+  align({{.SceneAlign}})[#text({{.SceneFont.Args}})[#folio-font-stretch({{.SceneFont.Stretch}}{{caseArg .SceneFont.Case}})[{{.SceneOpen}}#title{{.SceneClose}}]]]
   v({{.SceneAfter}})
 }
 
 #let frontmatter-header(title) = {
   v({{.FrontmatterSpace}})
-  align({{.FrontmatterAlign}})[#text({{.FrontmatterFont.Args}})[#folio-font-stretch({{.FrontmatterFont.Stretch}}, title)]]
+  align({{.FrontmatterAlign}})[#text({{.FrontmatterFont.Args}})[#folio-font-stretch({{.FrontmatterFont.Stretch}}{{caseArg .FrontmatterFont.Case}}, title)]]
 }
 
 #let prop-text(body) = {
   v(1.6em)
-  align(center)[#text(style: "italic", weight: "bold")[#folio-font-stretch({{.RootFont.Stretch}}, body)]]
+  align(center)[#text(style: "italic", weight: "bold")[#folio-font-stretch({{.RootFont.Stretch}}{{caseArg .RootFont.Case}}, body)]]
   v(0.6em)
 }
 
@@ -101,7 +112,7 @@
   let first-body = state("folio-script-body-page", 0).final()
   let is-body = first-body > 0 and pg >= first-body
   {{if and .TitleSkipHeader (or (not .TitlePageEnabled) .HasTitle .Cover)}}if pg != 1 { {{end}}
-  align({{.RunningHeader.Align}})[#text({{.RunningHeader.Font.Args}})[#folio-font-stretch({{.RunningHeader.Font.Stretch}})[{{.RunningHeader.Format}}]]]
+  align({{.RunningHeader.Align}})[#text({{.RunningHeader.Font.Args}})[#folio-font-stretch({{.RunningHeader.Font.Stretch}}{{caseArg .RunningHeader.Font.Case}})[{{.RunningHeader.Format}}]]]
   {{if and .TitleSkipHeader (or (not .TitlePageEnabled) .HasTitle .Cover)}}}{{end}}
 }
 {{end}}
@@ -111,7 +122,7 @@
   let first-body = state("folio-script-body-page", 0).final()
   let is-body = first-body > 0 and pg >= first-body
   {{if and .TitleSkipFooter (or (not .TitlePageEnabled) .HasTitle .Cover)}}if pg != 1 { {{end}}
-  align({{.RunningFooter.Align}})[#text({{.RunningFooter.Font.Args}})[#folio-font-stretch({{.RunningFooter.Font.Stretch}})[{{.RunningFooter.Format}}]]]
+  align({{.RunningFooter.Align}})[#text({{.RunningFooter.Font.Args}})[#folio-font-stretch({{.RunningFooter.Font.Stretch}}{{caseArg .RunningFooter.Font.Case}})[{{.RunningFooter.Format}}]]]
   {{if and .TitleSkipFooter (or (not .TitlePageEnabled) .HasTitle .Cover)}}}{{end}}
 }
 {{end}}
@@ -253,13 +264,13 @@
   #v({{.AuthorSpace}})
   {{range $index, $line := .AuthorPrefixLines}}
   {{if $index}}#v(0.3em){{end}}
-  #text({{$.AuthorFont.Args}})[#folio-font-stretch({{$.AuthorFont.Stretch}})[{{$line}}]]
+  #text({{$.AuthorFont.Args}})[#folio-font-stretch({{$.AuthorFont.Stretch}}{{caseArg $.AuthorFont.Case}})[{{$line}}]]
   {{end}}
   #v(0.3em)
-  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}})[{{.Author}}]]
+  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}}{{caseArg .AuthorFont.Case}})[{{.Author}}]]
   {{else}}
   #v({{.AuthorSpace}})
-  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}})[{{.AuthorPrefixInline}}{{.Author}}]]
+  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}}{{caseArg .AuthorFont.Case}})[{{.AuthorPrefixInline}}{{.Author}}]]
   {{end}}
   {{end}}
 ]
@@ -270,14 +281,14 @@
 #stack(
   dir: ttb,
   spacing: {{.SubtitleSpace}},
-  [#text({{.TitleFont.Args}})[#folio-font-stretch({{.TitleFont.Stretch}})[{{.Title}}]]],
-  [#text({{.SubtitleFont.Args}})[#folio-font-stretch({{.SubtitleFont.Stretch}})[{{.Subtitle}}]]],
+  [#text({{.TitleFont.Args}})[#folio-font-stretch({{.TitleFont.Stretch}}{{caseArg .TitleFont.Case}})[{{.Title}}]]],
+  [#text({{.SubtitleFont.Args}})[#folio-font-stretch({{.SubtitleFont.Stretch}}{{caseArg .SubtitleFont.Case}})[{{.Subtitle}}]]],
 )
 {{else}}
-{{if .HasTitle}}#text({{.TitleFont.Args}})[#folio-font-stretch({{.TitleFont.Stretch}})[{{.Title}}]]{{end}}
+{{if .HasTitle}}#text({{.TitleFont.Args}})[#folio-font-stretch({{.TitleFont.Stretch}}{{caseArg .TitleFont.Case}})[{{.Title}}]]{{end}}
 {{if .HasSubtitle}}
 #v({{.SubtitleSpace}})
-#text({{.SubtitleFont.Args}})[#folio-font-stretch({{.SubtitleFont.Stretch}})[{{.Subtitle}}]]
+#text({{.SubtitleFont.Args}})[#folio-font-stretch({{.SubtitleFont.Stretch}}{{caseArg .SubtitleFont.Case}})[{{.Subtitle}}]]
 {{end}}
 {{end}}
 {{end}}
@@ -294,12 +305,12 @@
   {{if .AuthorPrefixLines}}
   {{range $index, $line := .AuthorPrefixLines}}
   {{if $index}}#v(0.3em){{end}}
-  #text({{$.AuthorFont.Args}})[#folio-font-stretch({{$.AuthorFont.Stretch}})[{{$line}}]]
+  #text({{$.AuthorFont.Args}})[#folio-font-stretch({{$.AuthorFont.Stretch}}{{caseArg $.AuthorFont.Case}})[{{$line}}]]
   {{end}}
   #v(0.3em)
-  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}})[{{.Author}}]]
+  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}}{{caseArg .AuthorFont.Case}})[{{.Author}}]]
   {{else}}
-  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}})[{{.AuthorPrefixInline}}{{.Author}}]]
+  #text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}}{{caseArg .AuthorFont.Case}})[{{.AuthorPrefixInline}}{{.Author}}]]
   {{end}}
 ]
 {{end}}
@@ -320,12 +331,12 @@
 {{if .AuthorPrefixLines}}
 {{range $index, $line := .AuthorPrefixLines}}
 {{if $index}}#v(0.3em){{end}}
-#text({{$.AuthorFont.Args}})[#folio-font-stretch({{$.AuthorFont.Stretch}})[{{$line}}]]
+#text({{$.AuthorFont.Args}})[#folio-font-stretch({{$.AuthorFont.Stretch}}{{caseArg $.AuthorFont.Case}})[{{$line}}]]
 {{end}}
 #v(0.3em)
-#text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}})[{{.Author}}]]
+#text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}}{{caseArg .AuthorFont.Case}})[{{.Author}}]]
 {{else}}
-#text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}})[{{.AuthorPrefixInline}}{{.Author}}]]
+#text({{.AuthorFont.Args}})[#folio-font-stretch({{.AuthorFont.Stretch}}{{caseArg .AuthorFont.Case}})[{{.AuthorPrefixInline}}{{.Author}}]]
 {{end}}
 {{end}}
 {{end}}

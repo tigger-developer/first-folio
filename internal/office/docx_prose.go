@@ -35,6 +35,13 @@ func (p *Prose) nativeDOCX(blocks []Node) ([]byte, error) {
 	if len(b.numbering) > 0 {
 		parts = append(parts, docxPart{name: "word/numbering.xml", contentType: "numbering", relationship: "numbering", root: dxRoot("numbering", b.numbering...)})
 	}
+	modes := map[string]string{}
+	for name, style := range p.Styles {
+		modes[name] = style.Font.Case
+	}
+	for i := range parts {
+		applyWordCase(&parts[i].root, modes, "")
+	}
 	raw, err := docxPackage(parts)
 	if err != nil {
 		return nil, err

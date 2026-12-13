@@ -166,7 +166,7 @@ type scriptTemplateData struct {
 }
 
 type typstFontData struct {
-	Family, Size, Weight, Stretch, Style, LetterSpacing string
+	Family, Size, Weight, Stretch, Style, LetterSpacing, Case string
 }
 
 func renderPlayDocument(doc play.Document, cfg config.Config, format play.Format, target string, toStdout bool, force bool, stdout io.Writer) error {
@@ -216,7 +216,7 @@ func renderPlayTypstWithCoverActor(doc play.Document, cfg config.Config, format 
 	if err != nil {
 		return "", fmt.Errorf("loading script Typst template: %w", err)
 	}
-	tmpl, err := template.New("script.typ").Parse(string(raw))
+	tmpl, err := template.New("script.typ").Funcs(template.FuncMap{"caseArg": typstutil.CaseArgument}).Parse(string(raw))
 	if err != nil {
 		return "", fmt.Errorf("parsing script Typst template: %w", err)
 	}
@@ -248,7 +248,7 @@ func newScriptTemplateDataWithCoverActor(doc play.Document, cfg config.Config, f
 		}
 		return typstFontData{
 			Family: escapeTypstString(value.Family), Size: value.Size,
-			Weight: typstWeight(value.Weight), Stretch: value.Stretch,
+			Weight: typstWeight(value.Weight), Stretch: value.Stretch, Case: value.Case,
 			Style: typstStyle(value.Style), LetterSpacing: value.LetterSpacing,
 		}
 	}
@@ -722,7 +722,7 @@ func titleFooter(doc play.Document, cfg config.Config, dateFont, versionFont typ
 		{doc.Metadata["date"], cfg.String("folio.title-page.date.position", "bottom-left"), dateFont},
 	} {
 		if item.value != "" {
-			slots[item.position] = append(slots[item.position], "#text("+item.font.Args()+")[#folio-font-stretch("+item.font.Stretch+")["+escapeTypstContent(item.value)+"]]")
+			slots[item.position] = append(slots[item.position], "#text("+item.font.Args()+")[#folio-font-stretch("+item.font.Stretch+typstutil.CaseArgument(item.font.Case)+")["+escapeTypstContent(item.value)+"]]")
 		}
 	}
 	return strings.Join(slots["bottom-left"], " #linebreak() "), strings.Join(slots["bottom-right"], " #linebreak() ")

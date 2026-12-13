@@ -2,7 +2,18 @@
 
 // Shared by body and TOC in their own font contexts.
 #let folio-font-role = state("folio-font-role", "prose")
-#let folio-font-stretch(ratio, body, role: "role") = {
+#let folio-display-case(casing, body) = {
+  if casing == "upper" { upper(body) }
+  else if casing == "lower" { lower(body) }
+  else if casing == "as-written" {
+    // Restore the original case within a transformed parent role.
+    show regex("\p{Ll}+"): lower
+    show regex("\p{Lu}+"): upper
+    body
+  } else { body }
+}
+#let folio-font-stretch(ratio, body, role: "role", casing: "") = {
+  let body = folio-display-case(casing, body)
   if ratio == 100% {
     body
   } else {
@@ -84,7 +95,7 @@
   v(1.2em)
   align(left)[#text(
     {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
-  )[#heading(level: 3, outlined: {{.Config.Folio.Manuscript.TOC.IncludeSections}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeSections}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]]]
+  )[#heading(level: 3, outlined: {{.Config.Folio.Manuscript.TOC.IncludeSections}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeSections}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.Heading.Font.Case}}, body)]]]
   v(0.4em)
 }
 
@@ -131,7 +142,7 @@
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
     )[
-      #heading(level: 1, outlined: {{.Config.Folio.Manuscript.TOC.IncludeParts}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeParts}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]
+      #heading(level: 1, outlined: {{.Config.Folio.Manuscript.TOC.IncludeParts}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeParts}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.Heading.Font.Case}}, body)]
     ]
   ]
 }
@@ -175,7 +186,7 @@
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
     )[
-      #heading(level: 2, outlined: {{.Config.Folio.Manuscript.TOC.IncludeChapters}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeChapters}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}, body)]
+      #heading(level: 2, outlined: {{.Config.Folio.Manuscript.TOC.IncludeChapters}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeChapters}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.Heading.Font.Case}}, body)]
     ]
   ]
   v({{.Config.Folio.Manuscript.Chapter.SpaceAfter}})
@@ -183,7 +194,7 @@
 
 #let folio-scene-break() = {
   v(1em)
-  align(center)[#folio-font-stretch({{.Config.Folio.Manuscript.Font.Stretch}})[{{.SceneBreakMarker}}]]
+  align(center)[#folio-font-stretch({{.Config.Folio.Manuscript.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.Font.Case}})[{{.SceneBreakMarker}}]]
   v(1em)
 }
 
@@ -192,6 +203,7 @@
 // Words scale independently and inter-word spacing scales with them: paragraphs still break
 // between code words, and code blocks keep both their column alignment and their pagination.
 #let folio-mono-stretch(body) = {
+  let body = folio-display-case("{{.Config.Folio.Manuscript.Mono.Font.Case}}", body)
   folio-font-role.update("mono")
   // Scale the normal-width face so condensed variants do not compound stretch.
   set text(stretch: 100%, spacing: {{.Config.Folio.Manuscript.Mono.Font.Stretch}}, hyphenate: false)
@@ -208,7 +220,8 @@
 
 // Prose and quotations retain independent font roles, including nested inline code.
 #let folio-hyphenation = {{.HyphenationDictionary}}
-#let folio-prose-stretch(body) = context {
+#let folio-prose-stretch(body, casing: "{{.Config.Folio.Manuscript.Font.Case}}") = context {
+  let body = folio-display-case(casing, body)
   let role-ratio = text.spacing.ratio
   if role-ratio == 100% {
     body
@@ -314,7 +327,7 @@
         {{fontArgs .Config.Folio.Manuscript.QuotedBlock.Font}}
       )[
         #set par(first-line-indent: 0pt)
-        #folio-prose-stretch(it.body)
+        #folio-prose-stretch(it.body, casing: "{{.Config.Folio.Manuscript.QuotedBlock.Font.Case}}")
       ]]
     ]
   }
@@ -344,15 +357,15 @@
       columns: (1fr, 1fr, 1fr),
       align: (left, {{.FooterGroupAlignExpr}}, right),
       [
-        {{if and .Config.Folio.Manuscript.TitlePage.IncludeVersion (not .VersionAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}})[{{.Meta.Version}}]]{{end}}
+        {{if and .Config.Folio.Manuscript.TitlePage.IncludeVersion (not .VersionAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Version.Font.Case}})[{{.Meta.Version}}]]{{end}}
       ],
       [
         {{if and .Config.Folio.Manuscript.TitlePage.IncludeWordCount (not .WordCountAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.WordCount.Font}})[
-          #if "{{.Meta.WordCount}}" != "" [#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.WordCount.Font.Stretch}})[{{.Meta.WordCount}}]]
+          #if "{{.Meta.WordCount}}" != "" [#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.WordCount.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.WordCount.Font.Case}})[{{.Meta.WordCount}}]]
         ]{{end}}
       ],
       [
-        {{if and .Config.Folio.Manuscript.TitlePage.IncludeDate (not .DateAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Date.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Date.Font.Stretch}})[{{.Meta.Date}}]]{{end}}
+        {{if and .Config.Folio.Manuscript.TitlePage.IncludeDate (not .DateAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Date.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Date.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Date.Font.Case}})[{{.Meta.Date}}]]{{end}}
       ],
     )
   ],
@@ -364,11 +377,11 @@
   #stack(
     dir: ttb,
     spacing: 0.25em,
-    {{if and .Config.Folio.Manuscript.TitlePage.IncludeContactName .Meta.ContactName}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}})[{{.Meta.ContactName}}]]],{{end}}
-    {{if and .Config.Folio.Manuscript.TitlePage.IncludeAddress .Meta.Address}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}})[{{.Meta.Address}}]]],{{end}}
-    {{if and .Config.Folio.Manuscript.TitlePage.IncludePhone .Meta.Phone}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}})[{{.Meta.Phone}}]]],{{end}}
-    {{if and .Config.Folio.Manuscript.TitlePage.IncludeEmail .Meta.Email}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}})[{{.Meta.Email}}]]],{{end}}
-    {{if and .Config.Folio.Manuscript.TitlePage.IncludeWebsite .Meta.Website}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}})[{{.Meta.Website}}]]],{{end}}
+    {{if and .Config.Folio.Manuscript.TitlePage.IncludeContactName .Meta.ContactName}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Contact.Font.Case}})[{{.Meta.ContactName}}]]],{{end}}
+    {{if and .Config.Folio.Manuscript.TitlePage.IncludeAddress .Meta.Address}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Contact.Font.Case}})[{{.Meta.Address}}]]],{{end}}
+    {{if and .Config.Folio.Manuscript.TitlePage.IncludePhone .Meta.Phone}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Contact.Font.Case}})[{{.Meta.Phone}}]]],{{end}}
+    {{if and .Config.Folio.Manuscript.TitlePage.IncludeEmail .Meta.Email}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Contact.Font.Case}})[{{.Meta.Email}}]]],{{end}}
+    {{if and .Config.Folio.Manuscript.TitlePage.IncludeWebsite .Meta.Website}}[#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Contact.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Contact.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Contact.Font.Case}})[{{.Meta.Website}}]]],{{end}}
   )
 ]
 {{end}}
@@ -376,46 +389,46 @@
   {{if .Config.Folio.Manuscript.TitlePage.IncludeTitle}}
   #text(
     {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Title.Font}}
-  )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Title.Font.Stretch}})[{{.Meta.Title}}]]
+  )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Title.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Title.Font.Case}})[{{.Meta.Title}}]]
   {{end}}
 ]{{end}}
 {{if .SubtitleAlignExpr}}#place({{.SubtitleAlignExpr}}{{if .SubtitleFloatable}}, float: true{{end}})[
   {{if .Config.Folio.Manuscript.TitlePage.IncludeSubtitle}}#if "{{.Meta.Subtitle}}" != "" [
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Subtitle.Font}}
-    )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Subtitle.Font.Stretch}})[{{.Meta.Subtitle}}]]
+    )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Subtitle.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Subtitle.Font.Case}})[{{.Meta.Subtitle}}]]
   ]{{end}}
 ]{{end}}
 {{if .AuthorAlignExpr}}#place({{.AuthorAlignExpr}}{{if .AuthorFloatable}}, float: true{{end}})[
   {{if .Config.Folio.Manuscript.TitlePage.IncludeAuthor}}#if "{{.Meta.Author}}" != "" [
-    #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
+    #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Author.Font.Case}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
   ]{{end}}
 ]{{end}}
 {{if .DateAlignExpr}}#place({{.DateAlignExpr}}{{if .DateFloatable}}, float: true{{end}})[
-  {{if .Config.Folio.Manuscript.TitlePage.IncludeDate}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Date.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Date.Font.Stretch}})[{{.Meta.Date}}]]{{end}}
+  {{if .Config.Folio.Manuscript.TitlePage.IncludeDate}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Date.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Date.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Date.Font.Case}})[{{.Meta.Date}}]]{{end}}
 ]{{end}}
 {{if .WordCountAlignExpr}}#place({{.WordCountAlignExpr}}{{if .WordCountFloatable}}, float: true{{end}})[
-  {{if .Config.Folio.Manuscript.TitlePage.IncludeWordCount}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.WordCount.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.WordCount.Font.Stretch}})[{{.Meta.WordCount}}]]{{end}}
+  {{if .Config.Folio.Manuscript.TitlePage.IncludeWordCount}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.WordCount.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.WordCount.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.WordCount.Font.Case}})[{{.Meta.WordCount}}]]{{end}}
 ]{{end}}
 {{if .VersionAlignExpr}}#place({{.VersionAlignExpr}}{{if .VersionFloatable}}, float: true{{end}})[
-  {{if .Config.Folio.Manuscript.TitlePage.IncludeVersion}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}})[{{.Meta.Version}}]]{{end}}
+  {{if .Config.Folio.Manuscript.TitlePage.IncludeVersion}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Version.Font.Case}})[{{.Meta.Version}}]]{{end}}
 ]{{end}}
 {{with .Config.Logo}}#place(bottom + center, dy: -{{.BottomOffsetPT}}pt, image("publisher.{{.Format}}", width: {{.WidthPT}}pt, height: {{.HeightPT}}pt)){{end}}
 #align({{.TitleBlockAlignExpr}})[
   {{if and .Config.Folio.Manuscript.TitlePage.IncludeTitle (not .TitleAlignExpr)}}
   #text(
     {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Title.Font}}
-  )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Title.Font.Stretch}})[{{.Meta.Title}}]]
+  )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Title.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Title.Font.Case}})[{{.Meta.Title}}]]
   {{end}}
   {{if and .Config.Folio.Manuscript.TitlePage.IncludeSubtitle (not .SubtitleAlignExpr)}}#if "{{.Meta.Subtitle}}" != "" [
     #v(1em)
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Subtitle.Font}}
-    )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Subtitle.Font.Stretch}})[{{.Meta.Subtitle}}]]
+    )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Subtitle.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Subtitle.Font.Case}})[{{.Meta.Subtitle}}]]
   ]{{end}}
   {{if and .Config.Folio.Manuscript.TitlePage.IncludeAuthor (not .AuthorAlignExpr)}}#if "{{.Meta.Author}}" != "" [
     #v(2em)
-    #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
+    #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Author.Font.Case}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
   ]{{end}}
 
 ]
@@ -425,9 +438,9 @@
   #grid(
     columns: (1fr, 1fr, 1fr),
     align: (left, {{.FooterGroupAlignExpr}}, right),
-    [{{if and .Config.Folio.Manuscript.TitlePage.IncludeVersion (not .VersionAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}})[{{.Meta.Version}}]]{{end}}],
-    [{{if and .Config.Folio.Manuscript.TitlePage.IncludeWordCount (not .WordCountAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.WordCount.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.WordCount.Font.Stretch}})[{{.Meta.WordCount}}]]{{end}}],
-    [{{if and .Config.Folio.Manuscript.TitlePage.IncludeDate (not .DateAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Date.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Date.Font.Stretch}})[{{.Meta.Date}}]]{{end}}],
+    [{{if and .Config.Folio.Manuscript.TitlePage.IncludeVersion (not .VersionAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Version.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Version.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Version.Font.Case}})[{{.Meta.Version}}]]{{end}}],
+    [{{if and .Config.Folio.Manuscript.TitlePage.IncludeWordCount (not .WordCountAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.WordCount.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.WordCount.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.WordCount.Font.Case}})[{{.Meta.WordCount}}]]{{end}}],
+    [{{if and .Config.Folio.Manuscript.TitlePage.IncludeDate (not .DateAlignExpr)}}#text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Date.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Date.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Date.Font.Case}})[{{.Meta.Date}}]]{{end}}],
   )
 ]
 {{end}}
@@ -452,10 +465,10 @@
 #place(top + left, dy: -folio-toc-continuation-padding)[
   #text(
     {{normalFontArgs .Config.Folio.Manuscript.TOC.Heading.Font}}
-  )[#folio-font-stretch({{.Config.Folio.Manuscript.TOC.Heading.Font.Stretch}})[{{.Config.Folio.Manuscript.TOC.Title}}]]
+  )[#folio-font-stretch({{.Config.Folio.Manuscript.TOC.Heading.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TOC.Heading.Font.Case}})[{{.Config.Folio.Manuscript.TOC.Title}}]]
 ]
 #text({{normalFontArgs .Config.Folio.Manuscript.TOC.Font}})[
-  #show: body => folio-font-stretch({{.Config.Folio.Manuscript.TOC.Font.Stretch}}, body)
+  #show: body => folio-font-stretch({{.Config.Folio.Manuscript.TOC.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TOC.Font.Case}}, body)
   #set text(top-edge: "cap-height", bottom-edge: "baseline")
   #context [
   #let leading = folio-line-leading({{.Config.Folio.Manuscript.TOC.LineSpacing}})
@@ -545,7 +558,7 @@
       align({{.FooterAlignExpr}})[
         #text(
           {{normalFontArgs .Config.Folio.Manuscript.PageFooter.Font}}
-        )[#folio-font-stretch({{.Config.Folio.Manuscript.PageFooter.Font.Stretch}})[{{if .HasFooterFrontmatter}}#{ if is-body { {{if .HasFooterAlt}}if calc.odd(pg) { [{{.FooterAlt}}] } else { [{{.Footer}}] }{{else}}[{{.Footer}}]{{end}} } else { {{if .HasFooterAltFrontmatter}}if calc.odd(pg) { [{{.FooterAltFrontmatter}}] } else { [{{.FooterFrontmatter}}] }{{else}}[{{.FooterFrontmatter}}]{{end}} } }{{else}}{{if .HasFooterAlt}}#{ if calc.odd(pg) { [{{.FooterAlt}}] } else { [{{.Footer}}] } }{{else}}{{.Footer}}{{end}}{{end}}]]
+        )[#folio-font-stretch({{.Config.Folio.Manuscript.PageFooter.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.PageFooter.Font.Case}})[{{if .HasFooterFrontmatter}}#{ if is-body { {{if .HasFooterAlt}}if calc.odd(pg) { [{{.FooterAlt}}] } else { [{{.Footer}}] }{{else}}[{{.Footer}}]{{end}} } else { {{if .HasFooterAltFrontmatter}}if calc.odd(pg) { [{{.FooterAltFrontmatter}}] } else { [{{.FooterFrontmatter}}] }{{else}}[{{.FooterFrontmatter}}]{{end}} } }{{else}}{{if .HasFooterAlt}}#{ if calc.odd(pg) { [{{.FooterAlt}}] } else { [{{.Footer}}] } }{{else}}{{.Footer}}{{end}}{{end}}]]
       ]
     }
   },{{else}}footer: none,{{end}}
@@ -558,7 +571,7 @@
       align({{.HeaderAlignExpr}})[
         #text(
           {{normalFontArgs .Config.Folio.Manuscript.PageHeader.Font}}
-        )[#folio-font-stretch({{.Config.Folio.Manuscript.PageHeader.Font.Stretch}})[{{if .HasHeaderFrontmatter}}#{ if is-body { {{if .HasHeaderAlt}}if calc.odd(pg) { [{{.HeaderAlt}}] } else { [{{.Header}}] }{{else}}[{{.Header}}]{{end}} } else { {{if .HasHeaderAltFrontmatter}}if calc.odd(pg) { [{{.HeaderAltFrontmatter}}] } else { [{{.HeaderFrontmatter}}] }{{else}}[{{.HeaderFrontmatter}}]{{end}} } }{{else}}{{if .HasHeaderAlt}}#{ if calc.odd(pg) { [{{.HeaderAlt}}] } else { [{{.Header}}] } }{{else}}{{.Header}}{{end}}{{end}}]]
+        )[#folio-font-stretch({{.Config.Folio.Manuscript.PageHeader.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.PageHeader.Font.Case}})[{{if .HasHeaderFrontmatter}}#{ if is-body { {{if .HasHeaderAlt}}if calc.odd(pg) { [{{.HeaderAlt}}] } else { [{{.Header}}] }{{else}}[{{.Header}}]{{end}} } else { {{if .HasHeaderAltFrontmatter}}if calc.odd(pg) { [{{.HeaderAltFrontmatter}}] } else { [{{.HeaderFrontmatter}}] }{{else}}[{{.HeaderFrontmatter}}]{{end}} } }{{else}}{{if .HasHeaderAlt}}#{ if calc.odd(pg) { [{{.HeaderAlt}}] } else { [{{.Header}}] } }{{else}}{{.Header}}{{end}}{{end}}]]
       ]
     }
   },{{else}}header: none,{{end}}

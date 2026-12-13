@@ -318,7 +318,7 @@ func (p *Prose) wordBand(text string, band Band, variant string, state Boundary,
 		if token.field != "" {
 			value = p.runningValue(token.field, state)
 		}
-		n.children = append(n.children, dx("r", style.wordFont(), dxText(value)))
+		n.children = append(n.children, dx("r", style.wordFont(), dxText(style.Font.Display(value))))
 	}
 	return n
 }

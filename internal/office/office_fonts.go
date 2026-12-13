@@ -264,3 +264,15 @@ func ResolveFonts(families []string, dirs []string) ([]FontFace, []string) {
 	}
 	return fonts, warnings
 }
+
+// ResolveDisplayFonts uses the same local discovery and embedding permissions
+// as editable exports. The caller selects the faces used by its display roles.
+func ResolveDisplayFonts(families []string) ([]FontFace, []string) {
+	return ResolveFonts(families, officeFontDirs())
+}
+
+func (f FontFace) Matches(style Style) bool {
+	return f.family == style.Font.Family && (f.face&1 != 0) == style.Bold && (f.face&2 != 0) == style.Italic
+}
+
+func (f FontFace) Extension() string { return f.ext }

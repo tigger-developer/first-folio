@@ -163,6 +163,7 @@ func (w *docxWriter) font(path string) (docxNode, float64, error) {
 	if f.Style == "oblique" {
 		w.warnings = append(w.warnings, path+".style oblique uses native italic")
 	}
+	props.fontCase = f.Case
 	return props, size, nil
 }
 

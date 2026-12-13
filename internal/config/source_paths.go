@@ -9,6 +9,9 @@ import "strings"
 // a second configuration schema.
 func ScriptSourcePaths() (map[string]struct{}, error) {
 	paths := map[string]struct{}{}
+	for _, font := range FontRolePaths {
+		paths[font+".case"] = struct{}{}
+	}
 	for _, name := range []string{"presets/british.yaml", "presets/us.yaml", "presets/screenplay.yaml"} {
 		data, err := readEmbedded(name)
 		if err != nil {

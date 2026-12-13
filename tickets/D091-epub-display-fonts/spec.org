@@ -1,0 +1,76 @@
+#+TITLE: D091 - Embed manuscript display fonts in EPUB
+#+SCHEMA: 12
+#+STARTUP: overview
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+Carry the configured fonts into a reflowable book for part and chapter headings and title-page metadata. Leave body font selection to the reader.
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+Operator requested this change directly on master for manuscript publishing.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC091.1 - Embed manuscript display fonts in EPUB :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-091-1
+:END:
+
+Use each rendered title-page field's font and the manuscript heading font for part and chapter headings. Every referenced face must resolve to one packaged file and manifest entry. Warn and fall back when a face cannot be embedded.
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT091.1 - Inspect published EPUB display fonts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-091-1
+:END:
+
+Run =TestEPUBDisplayFonts|TestEPUBUnavailableDisplayFace=. Verify [[#ac-091-1][Embed manuscript display fonts in EPUB]].
+
+** OT091.1 - Inspect the published sample :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-091-1
+:END:
+
+Validate the resulting EPUB with EPUBCheck. Resolve CSS font URLs against the actual archive entries.
+
+** UT091.1 - Review the reader presentation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-091-1
+:END:
+
+Open the book with publisher fonts enabled. Check the title, subtitle, byline and chapter heading, then change the reader body font.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+Missing and ineligible font files produce warnings. Multiple roles selecting one face share one file.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Use the existing permission-aware local Office font resolver. Generate scoped CSS selectors and pass each selected face to the EPUB writer once. Do not copy print page geometry.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Operator visual review is outstanding.

@@ -54,7 +54,7 @@ func odtParagraphProperties(props docxNode) docxNode {
 	return n
 }
 func odtTextProperties(props docxNode) docxNode {
-	n := ox("style:text-properties")
+	n := ox("style:text-properties").odtCase(props.fontCase)
 	for _, c := range props.children {
 		v := odtValue(c, "val")
 		switch c.name {

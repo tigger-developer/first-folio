@@ -42,6 +42,15 @@ func ExportScriptWithCover(doc play.Document, cfg config.Config, sourceFormat pl
 		if e != nil {
 			return nil, nil, e
 		}
+		modes := map[string]string{}
+		for _, style := range layout.styles {
+			if props := style.child("w:rPr"); props != nil {
+				modes[style.get("w:styleId")] = props.fontCase
+			}
+		}
+		for i := range parts {
+			applyWordCase(&parts[i].root, modes, "")
+		}
 		raw, err = docxPackage(parts)
 	case "odt":
 		body, e := layout.body()

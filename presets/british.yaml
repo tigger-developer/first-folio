@@ -42,6 +42,7 @@ folio:
   style: british
 
   font:
+    # case: as-written  # upper, lower or as-written; inherited by nested roles.
     family: Libertinus Sans
     size: 12pt
     weight: regular

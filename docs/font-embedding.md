@@ -80,3 +80,9 @@ PDF generation continues through the existing Typst font path.
 - 1.1 (2026-10-16): Document manuscript and letter office output.
 
 - 1.0 (2026-10-12): Add full-face embedding to DOCX and ODT exports.
+
+## Manuscript EPUB display fonts
+
+Part and chapter headings use `folio.manuscript.heading.font`. The title, subtitle, author, date, version, word count and contact details use their respective title-page fonts when those fields appear. Folio embeds the selected faces once per EPUB and leaves the body font family to the reader.
+
+The same local discovery and embedding checks apply as for Office. If a face cannot be embedded, Folio warns and lets the reader supply the font for that role.

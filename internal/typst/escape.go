@@ -28,3 +28,17 @@ func EscapeString(value string) string {
 		"\r", `\r`,
 	).Replace(value)
 }
+
+// CaseArgument selects a display transform for the template's font wrapper.
+func CaseArgument(mode string) string {
+	switch mode {
+	case "as-written":
+		return `, casing: "as-written"`
+	case "upper":
+		return `, casing: "upper"`
+	case "lower":
+		return `, casing: "lower"`
+	default:
+		return ""
+	}
+}
