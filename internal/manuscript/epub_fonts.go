@@ -19,7 +19,7 @@ func epubDisplayFonts(dir string, roles map[string]office.Style, stderr io.Write
 	for _, style := range roles {
 		families[style.Font.Family] = true
 	}
-	faces, warnings := office.ResolveDisplayFonts(slices.Sorted(maps.Keys(families)))
+	faces, warnings := office.ResolveDisplayFonts(slices.Sorted(maps.Keys(families)), roles, dir)
 	for _, warning := range warnings {
 		fmt.Fprintln(stderr, "Warning:", warning)
 	}
@@ -39,6 +39,9 @@ func epubDisplayFonts(dir string, roles map[string]office.Style, stderr io.Write
 			weight, slant := "normal", "normal"
 			if style.Bold {
 				weight = "bold"
+			}
+			if w := face.InstanceWeight(); w != 0 {
+				weight = fmt.Sprint(w)
 			}
 			if style.Italic {
 				slant = "italic"

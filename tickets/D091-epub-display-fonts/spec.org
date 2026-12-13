@@ -75,6 +75,8 @@ Missing and ineligible font files produce warnings. Multiple roles selecting one
 
 Use the existing permission-aware local Office font resolver. Generate scoped CSS selectors and pass each selected face to the EPUB writer once. Do not copy print page geometry.
 
+For eligible variable TTF/OTF weight-axis sources, use FontTools to generate and verify an exact-weight static display face when a matching static face is unavailable. Share the generated resource across matching roles. This extends EPUB font discovery only.
+
 * Delivery Handoff
 :PROPERTIES:
 :CUSTOM_ID: delivery-handoff

@@ -86,3 +86,5 @@ PDF generation continues through the existing Typst font path.
 Part and chapter headings use `folio.manuscript.heading.font`. The title, subtitle, author, date, version, word count and contact details use their respective title-page fonts when those fields appear. Folio embeds the selected faces once per EPUB and leaves the body font family to the reader.
 
 The same local discovery and embedding checks apply as for Office. If a face cannot be embedded, Folio warns and lets the reader supply the font for that role.
+
+EPUB also supports installed variable TTF and OTF display fonts with a weight axis. Folio prefers a matching static face. When it needs a variable font, it runs the local `fonttools varLib.instancer` command to generate a static face at the requested weight, with the other axes at their defaults. Roles using the same instance share one embedded file. Install FontTools to use this fallback. The original font needs embedding permission.
