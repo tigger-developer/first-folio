@@ -40,6 +40,13 @@ Use each rendered title-page field's font and the manuscript heading font for pa
 
 Run =TestEPUBDisplayFonts|TestEPUBUnavailableDisplayFace=. Verify [[#ac-091-1][Embed manuscript display fonts in EPUB]].
 
+** AT091.1 - Publish Org and Markdown books with valid package resources :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-091-1
+:END:
+
+Run =go test -tags folio_acceptance ./internal/manuscript -run '^TestAT088PublishedBook$' -count=1=. Real Org and Markdown publications passed the existing EPUB acceptance checks, including validation with EPUBCheck.
+
 ** OT091.1 - Inspect the published sample :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-091-1

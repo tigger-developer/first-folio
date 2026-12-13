@@ -1,0 +1,35 @@
+#+TITLE: Embed manuscript display fonts in EPUB validation
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT091.1 - Inspect published EPUB display fonts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-091-1-result
+:COMMAND: go test ./internal/config ./internal/manuscript -run 'TestEPUBDisplayFonts|TestEPUBUnavailableDisplayFace' -count=1
+:REVISION: 34b5a307a23bf7cd883573cbd362de57ef6236fc
+:EVIDENCE: Original test failed on missing faces, selectors and resources. Candidate passed archive checks for matching heading elements, valid local font URLs, manifest entries and unchanged creator. Missing-face fallback also passed.
+:END:
+
+** GREEN AT091.1 - Publish Org and Markdown books with valid package resources :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-091-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run '^TestAT088PublishedBook$' -count=1
+:REVISION: 79edfa81cd81b119a5a759045b507b8e1a7ad2ae
+:EVIDENCE: Real Org and Markdown publications passed the existing EPUB acceptance checks, including validation with EPUBCheck.
+:END:
+
+** GREEN OT091.1 - Inspect the published sample :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-091-1-result
+:COMMAND: epubcheck display.epub
+:REVISION: 34b5a307a23bf7cd883573cbd362de57ef6236fc
+:EVIDENCE: Two distinct packaged OTF files. EPUBCheck 3.3 rules reported zero errors and zero warnings. Markdown and Org publication acceptance also passed.
+:END:
+
+** AMBER UT091.1 - Review the reader presentation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-091-1-result
+:REASON: Operator visual inspection pending.
+:END:

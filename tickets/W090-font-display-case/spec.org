@@ -40,6 +40,13 @@ Every font role accepts upper, lower and as-written. Omission inherits the enclo
 
 Run =TestFontCaseProperty|TestNestedFontCase=. Verify [[#ac-090-1][Display case for configured font roles]].
 
+** AT090.1 - Check the mixed-case manuscript across print formats :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-090-1
+:END:
+
+Run =go test ./internal/manuscript -run '^TestManuscriptDisplayCase$' -count=1=. Actual CLI PDF and DOCX display the uppercase author and lowercase title and preserve inline MyCode. ODT contains the three native case settings.
+
 ** OT090.1 - Inspect the published sample :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-090-1

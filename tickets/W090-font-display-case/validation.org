@@ -1,0 +1,35 @@
+#+TITLE: Display case for configured font roles validation
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT090.1 - Render mixed-case author metadata :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-090-1-result
+:COMMAND: go test ./internal/config ./internal/manuscript -run 'TestFontCaseProperty|TestNestedFontCase|TestManuscriptDisplayCase' -count=1
+:REVISION: 34b5a307a23bf7cd883573cbd362de57ef6236fc
+:EVIDENCE: New configuration test first failed on all three case values. The candidate passed the configuration, PDF, DOCX and ODT checks, including original spelling in a nested code span.
+:END:
+
+** GREEN AT090.1 - Check the mixed-case manuscript across print formats :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-090-1-result
+:COMMAND: go test ./internal/manuscript -run '^TestManuscriptDisplayCase$' -count=1
+:REVISION: 79edfa81cd81b119a5a759045b507b8e1a7ad2ae
+:EVIDENCE: Actual CLI PDF and DOCX display the uppercase author and lowercase title and preserve inline MyCode. ODT contains the three native case settings.
+:END:
+
+** GREEN OT090.1 - Inspect the published sample :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-090-1-result
+:COMMAND: pdftotext -layout test.pdf - and inspect the generated office and EPUB XML
+:REVISION: 34b5a307a23bf7cd883573cbd362de57ef6236fc
+:EVIDENCE: Mixed-case author displayed as TAḊG PAUL in PDF and DOCX. ODT emitted uppercase styling. EPUB retained the creator spelling.
+:END:
+
+** AMBER UT090.1 - Review the reader presentation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-090-1-result
+:REASON: Operator visual inspection pending.
+:END:
