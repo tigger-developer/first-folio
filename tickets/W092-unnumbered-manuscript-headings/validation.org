@@ -1,0 +1,27 @@
+#+TITLE: W092 unnumbered heading validation
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT092.1 - Count only numbered headings :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-092-1-result
+:COMMAND: go test ./internal/manuscript -run TestUnnumbered -count=1
+:REVISION: bc7a08bcfd78a7eb65da320e4662c5c1a6056ed3
+:EVIDENCE: Before implementation the Markdown and Org counts were 1,2,1,2,3. Both now give 0,1,1,0,2. Mixed notoc tags, source numbers, and parent numbering passed.
+:END:
+
+** GREEN AT092.1 - Inspect exported titles and contents :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-092-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run TestAT092Unnumbered -count=1
+:REVISION: bc7a08bcfd78a7eb65da320e4662c5c1a6056ed3
+:EVIDENCE: Both sources passed in PDF, compiled Typst, DOCX, ODT and EPUB. EPUB navigation retained Foreword and Interlude.
+:END:
+
+** AMBER UT092.1 - Review a foreword in the manuscript :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-092-1-result
+:REASON: Operator visual inspection of the foreword and epilogue proof is pending.
+:END:

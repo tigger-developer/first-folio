@@ -1,0 +1,60 @@
+---
+schema: sdlc-audit-record/v1
+ticket: W092
+history: []
+resets: []
+reviews:
+- id: delivery-code-c1-r1
+  timestamp: '2026-12-23T18:43:58Z'
+  profile: SDLC
+  gate: delivery-code
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: bc7a08bcfd78a7eb65da320e4662c5c1a6056ed3
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Delivery criteria in REVIEW.md including tests, implementation and source documentation.
+  evidence:
+  - Reviewed both source readers, title formatting, counter resets and navigation labels. The ten source and target combinations passed, as did the notoc regression and acceptance tests, make lint and make test.
+  - Existing parser and output boundaries are retained. The change introduces no dependencies or external service calls.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Operator visual review of the manuscript remains outstanding.
+- id: definition-c1-r1
+  timestamp: '2026-12-23T18:43:58Z'
+  profile: SDLC
+  gate: definition
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: bc7a08bcfd78a7eb65da320e4662c5c1a6056ed3
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Retrospective scope, design, tests and compatibility under emergency delivery.
+  evidence:
+  - The approved local marker applies to both H1 and H2, preserves contents membership and leaves child numbering independent. Both source schemas describe that contract.
+  - Existing parser and output boundaries are retained. The change introduces no dependencies or external service calls.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Operator visual review of the manuscript remains outstanding.
