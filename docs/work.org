@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** REVIEW W092 - Unnumbered manuscript parts and chapters :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-092
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-23
+:END:
+- Specification :: [[file:../tickets/W092-unnumbered-manuscript-headings/spec.org][Unnumbered manuscript parts and chapters]].
+
 ** REVIEW D091 - Embed manuscript display fonts in EPUB :defect:
 :PROPERTIES:
 :CUSTOM_ID: d-091

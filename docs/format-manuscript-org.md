@@ -46,6 +46,7 @@ Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, 
 | `[fn:name]` and `[fn:name] Text` | Footnote reference and definition |
 | Quotes, links, lists, and tables | Standard org-mode document elements |
 | `** Keep reading :notoc:` | Keep the heading and its descendants in the book and omit them from generated contents and EPUB navigation. PDF bookmarks and editor headings remain available. |
+| `* Foreword :unnumbered:` | On a part or chapter, retain the title in the body and contents and skip its counter. Children keep their own numbering. |
 | Heading tagged `:noexport:` | Private section excluded with children |
 | Level-one heading with terminal `:letter:` tag | Embedded correspondence excluded with children |
 

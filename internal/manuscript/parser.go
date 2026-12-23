@@ -57,6 +57,7 @@ func Parse(format string, text string) (Document, error) {
 		return Document{}, fmt.Errorf("unsupported manuscript format: %s", format)
 	}
 	if marker != "" && err == nil {
+		part, chapter := 0, 0
 		for i := range doc.Blocks {
 			b := &doc.Blocks[i]
 			// Pandoc represents deep Org headings as list items at the default
@@ -65,15 +66,22 @@ func Parse(format string, text string) (Document, error) {
 				b.Text = strings.ReplaceAll(b.Text, marker+" ", "")
 				continue
 			}
-			if !strings.HasPrefix(b.Text, marker) {
-				continue
-			}
-			b.OmitContents = true
-			b.Text = strings.TrimSpace(strings.TrimPrefix(b.Text, marker))
+			b.Text, b.OmitContents, b.Unnumbered = decodeHeadingMarker(b.Text, marker)
 			switch b.Kind {
 			case "part":
+				chapter = 0
+				b.Number = 0
+				if !b.Unnumbered {
+					part++
+					b.Number = part
+				}
 				b.Name, b.SourceNumber, b.SourceSeparator = splitHeadingPrefix(b.Text, partPrefixRE)
 			case "chapter":
+				b.Number = 0
+				if !b.Unnumbered {
+					chapter++
+					b.Number = chapter
+				}
 				b.Name, b.SourceNumber, b.SourceSeparator = splitHeadingPrefix(b.Text, chapterPrefixRE)
 			}
 		}

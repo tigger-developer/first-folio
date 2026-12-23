@@ -162,13 +162,20 @@ func parseOffice(format, text string, imageSource func(string) (string, error)) 
 			if !strings.HasPrefix(first, marker) {
 				continue
 			}
-			rest := strings.TrimLeft(strings.TrimPrefix(first, marker), " ")
+			rest, unlisted, unnumbered := decodeHeadingMarker(first, marker)
 			if rest == "" {
 				h[2] = spans[1:]
 			} else {
 				spans[0].Content = rest
 			}
-			h[1] = office.Attr("", []string{"unlisted"})
+			var classes []string
+			if unlisted {
+				classes = append(classes, "unlisted")
+			}
+			if unnumbered {
+				classes = append(classes, "folio-unnumbered")
+			}
+			h[1] = office.Attr("", classes)
 		}
 	}
 	raw, err := json.Marshal(office.Document{API: []int{1, 23, 1, 1}, Meta: map[string]any{}, Blocks: blocks})
@@ -197,6 +204,8 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 	plan.Document.Meta = map[string]any{"title": office.N("MetaString", meta.Title), "author": office.N("MetaString", meta.Author)}
 	var blocks []office.Node
 	part, chapter := 0, 0
+	parentUnnumbered := false
+	firstBodyHeading := true
 	previousChapter := false
 	headingFields := map[string]string{}
 	seeded := map[string]bool{}
@@ -213,10 +222,13 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 				return plan, fmt.Errorf("invalid Pandoc heading level")
 			}
 			name := officeInlineText(c[2])
-			heading := Block{Text: name, Name: name, Level: int(level)}
+			heading := Block{Text: name, Name: name, Level: int(level), Unnumbered: headingHasClass(c, "folio-unnumbered")}
 			hc := cfg.Folio.Manuscript.Chapter
 			if level == 1 {
-				part++
+				parentUnnumbered = heading.Unnumbered
+				if !heading.Unnumbered {
+					part++
+				}
 				if cfg.Folio.Manuscript.Chapter.NumberReset == "per-part" {
 					chapter = 0
 				}
@@ -226,7 +238,9 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 				hc = cfg.Folio.Manuscript.Part
 			}
 			if level == 2 {
-				chapter++
+				if !heading.Unnumbered {
+					chapter++
+				}
 				heading.Kind = "chapter"
 				heading.Number = chapter
 				heading.Name, heading.SourceNumber, heading.SourceSeparator = splitHeadingPrefix(name, chapterPrefixRE)
@@ -234,7 +248,11 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			if level <= 2 {
 				parts := composeHeadingParts(heading, hc)
 				if level == 2 {
-					parts = composeChapterHeadingParts(heading, hc, part)
+					parentNumber := part
+					if parentUnnumbered {
+						parentNumber = -1
+					}
+					parts = composeChapterHeadingParts(heading, hc, parentNumber)
 				}
 				c[2] = officeHeadingInlines(c[2], heading, parts, hc)
 				kind := "chapter"
@@ -262,7 +280,7 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 				style.Before = 1.2 * plan.Styles["FolioBody"].Size
 				style.After = 0.4 * plan.Styles["FolioBody"].Size
 			}
-			boundary := office.Boundary{Before: string(hc.BlankPageBefore), After: string(hc.BlankPageAfter), Break: hc.PageBreakBefore, Body: level <= 2, NumberFormat: cfg.Folio.Manuscript.PageNumbering.BodyFormat, Reset: (part+chapter == 1 && cfg.Folio.Manuscript.PageNumbering.BodyReset != "never")}
+			boundary := office.Boundary{Before: string(hc.BlankPageBefore), After: string(hc.BlankPageAfter), Break: hc.PageBreakBefore, Body: level <= 2, NumberFormat: cfg.Folio.Manuscript.PageNumbering.BodyFormat, Reset: (firstBodyHeading && cfg.Folio.Manuscript.PageNumbering.BodyReset != "never")}
 			boundary.SkipHeader = hc.SkipHeader
 			boundary.SkipFooter = hc.SkipFooter
 			if level == 1 && officePartOwnPage(doc.Blocks, i, cfg.Folio.Manuscript) {
@@ -284,6 +302,7 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			plan.Anchors[fmt.Sprintf("folio-heading-%d", i)] = role
 			plan.Styles[role] = style
 			if level <= 2 {
+				firstBodyHeading = false
 				boundary.Fields = map[string]string{}
 				for key, value := range headingFields {
 					boundary.Fields[key] = value
@@ -337,18 +356,19 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 	}
 	return plan, nil
 }
-func headingUnlisted(h []any) bool {
+func headingUnlisted(h []any) bool { return headingHasClass(h, "unlisted") }
+func headingHasClass(h []any, class string) bool {
 	attr := h[1].([]any)
 	switch classes := attr[1].(type) {
 	case []any:
 		for _, c := range classes {
-			if c == "unlisted" {
+			if c == class {
 				return true
 			}
 		}
 	case []string:
 		for _, c := range classes {
-			if c == "unlisted" {
+			if c == class {
 				return true
 			}
 		}

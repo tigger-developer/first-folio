@@ -1,0 +1,83 @@
+#+TITLE: W092 - Unnumbered manuscript parts and chapters
+#+SCHEMA: 12
+#+STARTUP: overview
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+Keep a foreword or epilogue in reading order and in the contents under its own title.
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+On the operator's proof, Foreword consumed chapter 1 and Character became chapter 2. A local marker applies to either heading level.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC092.1 - Display the title and preserve numbering :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-092-1
+:END:
+
+A marked H1 or H2 displays its semantic title with normal heading typography, without the number, prefix, suffix or separator. It consumes no part or chapter number. Ordinary children and peers follow the configured numbering policy.
+
+** AC092.2 - Preserve heading and navigation membership :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-092-2
+:END:
+
+Apply the same label to the manuscript, contents and EPUB navigation. Honour existing contents, privacy and literal-block rules.
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT092.1 - Count only numbered headings :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-092-1
+:END:
+
+Parse Markdown and Org containing an unnumbered H1 and H2. Verify the following part and chapter numbers.
+
+** AT092.1 - Inspect exported titles and contents :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-092-1
+:END:
+
+Export both sources to PDF, Typst, DOCX, ODT and EPUB with visible numbering. Inspect generated labels in body and contents, compile Typst, and inspect EPUB menus.
+
+** UT092.1 - Review a foreword in the manuscript :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-092-1
+:END:
+
+Check Foreword in the body and contents of a reader proof. Verify Part I and Chapter 1 follow it.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+A marked heading can occur anywhere. A numbered child of an unnumbered part uses its chapter segment when compound numbering is configured. The unnumbered marker never propagates to descendants.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Recognize the terminal Markdown comment or Org tag before conversion. Carry the local flag alongside contents membership into the print and Office/EPUB heading models. Compose the visible name before formatting the surrounding heading.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Operator-authorized emergency delivery. Visual acceptance remains with the operator.

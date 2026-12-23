@@ -10,6 +10,9 @@ import (
 )
 
 func officeHeadingInlines(value any, block Block, parts HeadingParts, hc HeadingConfig) any {
+	if block.Unnumbered {
+		hc.Suffix = ""
+	}
 	transform := func(s string) string {
 		if hc.CaseTransform == "upper" {
 			return strings.ToUpper(s)

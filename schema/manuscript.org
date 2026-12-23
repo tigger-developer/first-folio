@@ -91,6 +91,7 @@ lists, and tables, as illustrated by the linked example. Their typography and
 spacing belong to [[file:../docs/config.md][manuscript configuration]].
 
 A terminal =:notoc:= tag omits a heading and its descendants from generated contents, including EPUB navigation. Body headings, numbering, links and PDF bookmarks retain their ordinary behaviour. A peer or shallower heading ends the exclusion. If both tags occur, =:noexport:= takes precedence.
+A terminal =:unnumbered:= tag on a part or chapter prints only its title and skips its counter. Contents membership and child numbering follow their usual rules.
 
 A heading tagged =:noexport:= excludes that heading and its descendants until
 the next heading of the same or a higher level.

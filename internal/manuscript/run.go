@@ -84,7 +84,7 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 	if cfg.Folio.Manuscript.Chapter.NumberReset == "never" {
 		continuous := 0
 		for i := range doc.Blocks {
-			if doc.Blocks[i].Kind == "chapter" {
+			if doc.Blocks[i].Kind == "chapter" && !doc.Blocks[i].Unnumbered {
 				continuous++
 				doc.Blocks[i].Number = continuous
 			}

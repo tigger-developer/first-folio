@@ -378,6 +378,9 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			lines = emitDirective(lines, hc.BlankPageBefore.TypstDirective())
 			composed := composeHeadingParts(block, hc)
 			currentPartNumber = effectiveHeadingNumber(block, hc)
+			if block.Unnumbered {
+				currentPartNumber = -1
+			}
 			lines = emitPartState(lines, composed)
 			lines = append(lines, fmt.Sprintf(
 				"#folio-part("+notocArg+"first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
@@ -509,6 +512,9 @@ func composeHeadingPartsWithNumber(block Block, hc HeadingConfig, numberStr stri
 	}
 	name = applyNameCase(name, hc.NameCase)
 
+	if block.Unnumbered {
+		return HeadingParts{Name: name, Full: name}
+	}
 	prefix := hc.Prefix
 
 	var full strings.Builder
@@ -537,6 +543,9 @@ func composeHeadingPartsWithNumber(block Block, hc HeadingConfig, numberStr stri
 func formatChapterNumber(partNumber, chapterNumber int, format string) string {
 	segments := strings.Split(format, ".")
 	if len(segments) == 2 {
+		if partNumber < 0 {
+			return formatHeadingNumber(chapterNumber, segments[1])
+		}
 		return formatHeadingNumber(partNumber, segments[0]) + "." + formatHeadingNumber(chapterNumber, segments[1])
 	}
 	return formatHeadingNumber(chapterNumber, format)
