@@ -1,0 +1,36 @@
+schema: sdlc-audit-record/v1
+ticket: W095
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2026-12-24T17:15:59Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: "5daecf917c4ae31441997561e9b1bda179e333b3"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "REVIEW.md definition criteria, ISSUES.md v9, ORG-SCHEMA.md v4 and template schema 15."
+      - "ARCHITECTURE.md, TESTING.md, CODING.md, SECURITY.md, DOCUMENTATION.md and ORGMODE.md under the installed SDLC."
+      - "Project profile v3, README manuscript commands, docs/vision.md goals, docs/ARCHITECTURE.md document models, configuration, rendering and EPUB publication."
+    evidence:
+      - "Reviewed the frozen specification and source examples. All five criteria have reciprocal links across two RTs, two ATs, one OT and one UT. Checked local anchors, referenced authority paths and Pandoc rendering of both examples. No annotations or prior findings."
+      - "Checked the existing prose-only collector and W086 word-count tests, the W088 reflow contract, the manuscript readers, shared font registry, Office style keeps and EPUB projection. The local role preserves author metadata, separate reader responsibilities and editable output. The older Vision table omits EPUB, which the architecture and W088 explicitly support."
+      - "Traced recognition through exclusions, input boundaries, literal contexts, heading classification, marker restoration, scoped styling, pagination and output failure. Shared recognition avoids divergent interpretations. Native DOCX stays independent of converters. No broader parser replacement, network access, permission, persistent store or new dependency is required."
+      - "The Go standard testing package, existing CLI helpers, Make targets and real local renderers match the project baseline. No new shell application, Rust component, API, runtime, hosted test, mock or CI change. The export matrix checks artefacts, with human review reserved for editor behaviour and reflow."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Definition only. No implementation or execution results. Pagination in Word and reading systems remains viewer controlled. Operator sign-off is pending."
