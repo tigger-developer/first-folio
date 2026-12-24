@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** ACTIVE W098 - Manuscript section margins :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-098
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-24
+:END:
+- Scope :: Optional margins for title pages, copyright, contents and standalone parts. Operator requested emergency delivery on master.
+
 ** REVIEW W097 - Signature name and tagline fonts :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-097
