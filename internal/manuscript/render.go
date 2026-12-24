@@ -16,6 +16,7 @@ import (
 )
 
 type templateData struct {
+	HasSignature bool
 	Config       Config
 	Meta         Metadata
 	Header       string
@@ -171,6 +172,7 @@ func RenderTypst(doc Document, cfg Config) (string, error) {
 	safeMeta.Date = escapeTypst(renderDate(doc.Metadata.Date, cfg.Folio.Manuscript.DateFormat))
 	pageFooterEnabled := cfg.Folio.Manuscript.PageFooter.Enabled != nil && *cfg.Folio.Manuscript.PageFooter.Enabled
 	data := templateData{
+		HasSignature:            strings.Contains(body, "#folio-signature("),
 		Config:                  cfg,
 		Meta:                    safeMeta,
 		Header:                  renderHeader(doc.Metadata, cfg),
@@ -443,6 +445,13 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			lines = append(lines, "#folio-scene-break()")
 		case "code":
 			lines = append(lines, "#folio-code["+escapeTypst(block.Text)+"]")
+		case "signature":
+			previous := ""
+			if block.AttachSignature {
+				previous = "previous: [" + lines[len(lines)-2] + "]"
+				lines = lines[:len(lines)-2]
+			}
+			lines = append(lines, "#folio-signature("+previous+")["+block.Text+"]")
 		case "raw-typst":
 			raw := block.Text
 			// Split the source paragraphs before adding an enclosing stretch scope;

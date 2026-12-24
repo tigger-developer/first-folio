@@ -19,7 +19,7 @@ var alignmentFamilies = []struct {
 		"folio.positioning.speech.speech-instruction.align", "folio.positioning.speech.dialogue.align",
 		"folio.positioning.stage-direction.align", "folio.positioning.transition.align",
 		"folio.positioning.frontmatter.header.align", "folio.positioning.act-header.align", "folio.positioning.scene-header.align",
-		"folio.manuscript.part.align", "folio.manuscript.chapter.align", "folio.manuscript.copyright.align",
+		"folio.manuscript.signature.align", "folio.manuscript.part.align", "folio.manuscript.chapter.align", "folio.manuscript.copyright.align",
 	}, []string{"left", "center", "right"}},
 	{[]string{"folio.manuscript.part.vertical-align"}, []string{"top", "center", "bottom", "middle", "horizon"}},
 	{[]string{"folio.page-header.align", "folio.page-footer.align", "folio.manuscript.page-header.align", "folio.manuscript.page-footer.align"},

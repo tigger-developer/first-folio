@@ -49,6 +49,9 @@ func (s Style) wordParagraph() docxNode {
 		spacing = spacing.attr("w:line", twip(s.Line)).attr("w:lineRule", "exact")
 	}
 	p := dx("pPr", spacing, dx("ind").attr("w:left", twip(s.Left)).attr("w:right", twip(s.Right)).attr("w:firstLine", twip(s.First)), dxVal("jc", align), dxVal("suppressAutoHyphens", boolean(!s.Hyphenate)), dxVal("widowControl", boolean(s.Widow)))
+	if s.KeepTogether {
+		p.children = append(p.children, dx("keepLines"))
+	}
 	if s.KeepNext {
 		p.children = append(p.children, dx("keepNext"))
 	}
@@ -85,6 +88,9 @@ func (s Style) odtParagraph() docxNode {
 	p := ox("style:paragraph-properties").attr("fo:margin-top", point(s.Before)).attr("fo:margin-bottom", point(s.After)).attr("fo:margin-left", point(s.Left)).attr("fo:margin-right", point(s.Right)).attr("fo:text-indent", point(s.First)).attr("fo:text-align", align).attr("fo:widows", widows).attr("fo:orphans", widows)
 	if s.Line > 0 {
 		p = p.attr("fo:line-height", point(s.Line))
+	}
+	if s.KeepTogether {
+		p = p.attr("fo:keep-together", "always")
 	}
 	if s.KeepNext {
 		p = p.attr("fo:keep-with-next", "always")

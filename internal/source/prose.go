@@ -16,13 +16,18 @@ func Prose(format, text string) ([]Node, error) { return ProseWithImages(format,
 
 // ProseWithImages enables image nodes only when the caller can validate their sources.
 func ProseWithImages(format, text string, imageSource func(string) (string, error)) ([]Node, error) {
+	return ProseWithCredits(format, text, imageSource, 0)
+}
+
+// ProseWithCredits reserves the inlines already consumed by manuscript signatures.
+func ProseWithCredits(format, text string, imageSource func(string) (string, error), reserved int) ([]Node, error) {
 	if format != "markdown" && format != "org" {
 		return nil, fmt.Errorf("unsupported native source format %q", format)
 	}
 	if len(text) > 32<<20 {
 		return nil, fmt.Errorf("native source exceeds 32 MiB")
 	}
-	p := parser{format: format, imageSource: imageSource, notes: map[string][]string{}, resolving: map[string]bool{}}
+	p := parser{inlines: reserved, format: format, imageSource: imageSource, notes: map[string][]string{}, resolving: map[string]bool{}}
 	lines := Lines(text)
 	inCode := false
 	for i := 0; i < len(lines); i++ {

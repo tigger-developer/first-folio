@@ -137,6 +137,7 @@ type ManuscriptConfig struct {
 	CodeBlockSpacing   ConfigString        `yaml:"code-block-spacing"`
 	QuoteBlockIndent   ConfigString        `yaml:"quote-block-indent"`
 	CodeBlockIndent    ConfigString        `yaml:"code-block-indent"`
+	Signature          SignatureConfig     `yaml:"signature"`
 	QuotedBlock        QuotedBlockConfig   `yaml:"quoted-block"`
 	PageHeader         PageHeaderConfig    `yaml:"page-header"`
 	PageFooter         PageFooterConfig    `yaml:"page-footer"`
@@ -297,6 +298,14 @@ type SpacedBlockConfig struct {
 	SpaceAfter  string `yaml:"space-after"`
 }
 
+type SignatureConfig struct {
+	Align          string     `yaml:"align"`
+	Before         string     `yaml:"space-before"`
+	After          string     `yaml:"space-after"`
+	Font           FontConfig `yaml:"font"`
+	ExplicitFamily bool       `yaml:"-"`
+}
+
 type QuotedBlockConfig struct {
 	Font FontConfig `yaml:"font"`
 }
@@ -423,6 +432,7 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 		}
 	}
 	cfg.Warnings = append(merged.Warnings(), cfg.Warnings...)
+	cfg.Folio.Manuscript.Signature.ExplicitFamily = merged.SignatureFamilyExplicit
 	normalizeConfig(&cfg)
 	if err := validateConfig(&cfg); err != nil {
 		return Config{}, err

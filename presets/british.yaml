@@ -453,6 +453,14 @@ folio:
     quote-block-indent: 0em
     code-block-indent: 0em
 
+    # Contributor credit at the end of a foreword or other passage.
+    signature:
+      align: right          # left, `center` or right, without paragraph indentation
+      space-before: 1.5em   # Gap above, relative to the signature font
+      space-after: 0em      # Gap below, also accepts pt, mm, cm or in
+      font:
+        size: 1em           # Relative to body size. Other fields inherit body values.
+
     quoted-block:
       font:
         family: Libertinus Sans

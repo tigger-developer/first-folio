@@ -26,6 +26,17 @@ func (s Style) effectiveWeight() int {
 	return weight
 }
 
+// CSSWeight keeps numeric display weights while using CSS names for common faces.
+func (s Style) CSSWeight() string {
+	switch s.effectiveWeight() {
+	case 400:
+		return "normal"
+	case 700:
+		return "bold"
+	}
+	return strconv.Itoa(s.effectiveWeight())
+}
+
 func (s Style) odtWeight() string {
 	weight := s.effectiveWeight()
 	// ODF admits weight values in steps of 100 only. Preserve the existing

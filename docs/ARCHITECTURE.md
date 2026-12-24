@@ -1,7 +1,7 @@
 ---
 title: Architecture
-version: "0.34"
-last-updated: 2026-11-09
+version: "0.35"
+last-updated: 2026-12-24
 ---
 
 # Architecture
@@ -55,6 +55,13 @@ configured speaker alignment operates across the dialogue area. British
 same-line dialogue keeps its existing grid layout.
 
 ## Document Models
+
+Manuscript signatures are local contributor credits. The shared input
+reader checks physical file boundaries and exclusions before replacing
+each credit with a unique paragraph token. It retains bounded inline nodes
+with explicit breaks and accepts only absolute HTTP or HTTPS links.
+The word counter omits these tokens. A missing or duplicate credit stops
+publication. Metadata and heading indices stay independent.
 
 Stage plays and manuscripts intentionally retain separate semantic models.
 
@@ -123,6 +130,13 @@ Monospace typography is configured once at `folio.mono.font` for script, letter 
 For manuscript mode, the shared loader records each external YAML file successfully loaded as a layer. The existing warning channel passes one resolved-path diagnostic per file, in cascade order, to both Typst/PDF and office command routes for stderr emission. Built-in presets, source frontmatter, CLI values, and other command modes do not produce load diagnostics. Warning collection does not change the merged configuration.
 
 ## Rendering
+
+For signatures, Pandoc paragraph classification identifies eligible closing
+prose. Typst measures the pair at text width, keeps a fitting pair together
+and allows an oversized credit to split. Native output restores inline nodes
+before projection. Office uses one editable paragraph with keep requests.
+EPUB uses scoped CSS on the credit and its eligible predecessor. Editors
+and readers control actual breaks.
 
 Semantic HTML is a sibling event-stream emitter in `internal/play`. It returns
 one versioned `article.folio-script` fragment with stable structural classes,
@@ -276,6 +290,8 @@ Automated coverage is Go-owned. Unit tests cover parsing, emission, configuratio
 Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/emitters, embedded YAML::Tiny, and shell regression suites; manuscripts used a separately built Go helper. Issue #10 replaced that split with the single Go runtime while preserving the public CLI and accepted rendering behaviour.
 
 ## Document History
+
+- 0.35 (2026-12-24) Trace signature recognition and pagination.
 
 - 0.34 (2026-11-09): Record source-aware Org PDF highlighting and the manuscript canonicalization boundary.
 

@@ -1,7 +1,7 @@
 ---
 title: Configuration
-version: "0.48"
-last-updated: 2026-11-08
+version: "0.49"
+last-updated: 2026-12-24
 ---
 
 # Configuration
@@ -884,6 +884,35 @@ US manuscript style is selected with `folio.manuscript.style: us` or `folio.styl
 
 Manuscript metadata supports `title`, `subtitle`, `author`, `attribution`, `date`, `version`, `wordcount`, `contact-name`, `address`, `phone`, `email`, and `website`. Literal values such as `about 90,000 words`, `approx 100k words`, and `20.000 mots` render as entered.
 
+### Manuscript signatures
+
+Use a [Markdown div](format-manuscript-markdown.md#sign-a-foreword) or
+[Org block](format-manuscript-org.md#sign-a-foreword) to sign a passage.
+The credit has **no indent** and contributes no automatic words.
+
+```yaml
+folio:
+  manuscript:
+    signature:
+      align: right
+      space-before: 1.5em
+      space-after: 0em
+      font:
+        size: 1em
+```
+
+These defaults apply to both presets. Choose `left`, `center` or `right`.
+Font properties inherit the manuscript body settings. Font size in em
+uses body size. Spacing in em uses the resulting signature size. With
+12pt body text and a 0.9em signature, 1.5em above gives 16.2pt.
+Use non-negative lengths in em, pt, mm, cm or in, including zero with
+a unit. Font size must be positive. Unknown keys fail validation.
+
+The usual cascade applies per field, including first-input Markdown YAML.
+Org uses file configuration. EPUB keeps the reader's family unless you set
+a signature family explicitly and Folio can embed it. Readers may override
+styling and pagination.
+
 ### Automatic manuscript word counts
 
 Set the final resolved metadata value to `wordcount: auto` or
@@ -1010,6 +1039,8 @@ folio:
 At non-100% stretch, First Folio supplies English discretionary break points from bundled patterns. No download is needed. Words containing non-ASCII letters and tokens longer than 128 letters remain whole. Break points that would alter a ligature or kerned pair are omitted, preserving unbroken word widths. Typst chooses which permitted breaks to use; enabling hyphenation does not force every line to end in a hyphen. The inserted discretionary hyphen uses its native glyph width, while the source letters retain the configured geometric stretch. These restrictions apply to stretched prose; normal-width prose uses Typst's native hyphenation.
 
 ## Changelog
+
+- 0.49 (2026-12-24) Document local manuscript signature typography.
 
 - 0.48 (2026-11-08): Extend dedicated script cover images and prepared backdrops to native editable DOCX title pages.
 

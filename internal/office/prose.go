@@ -17,7 +17,7 @@ type Style struct {
 	Font                                                    config.Font
 	Size, Tracking, Line, Before, After, Left, Right, First float64
 	Align                                                   string
-	Bold, Italic, KeepNext, Hyphenate, Widow                bool
+	Bold, Italic, KeepNext, KeepTogether, Hyphenate, Widow  bool
 	Character                                               bool
 	BaselineShift, FontBox                                  float64
 }

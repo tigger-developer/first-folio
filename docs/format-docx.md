@@ -1,7 +1,7 @@
 ---
 title: DOCX Script Export
-version: "1.15"
-last-updated: 2026-11-08
+version: "1.16"
+last-updated: 2026-12-24
 ---
 
 # DOCX script export
@@ -169,7 +169,16 @@ DOCX-to-ODT experiment preserved text and merged tables but lost role typography
 title composition, page settings and spacing. That generic conversion is not
 the product ODT route. The native DOCX writer serves scripts, manuscripts and letters.
 
+## Manuscript signatures
+
+`folio manuscript` writes each signature as one editable `FolioSignature`
+paragraph with explicit line breaks. Word receives a request to keep
+its lines together and the preceding prose with it. The editor decides
+where pages break. See [signature settings](config.md#manuscript-signatures).
+
 ## History
+
+- 1.16 (2026-12-24) Describe editable manuscript signatures.
 
 - 1.15 (2026-11-08): Add native editable script cover images, treatments and inset backdrops.
 

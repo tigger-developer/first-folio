@@ -10,12 +10,12 @@ import (
 )
 
 type parser struct {
-	imageSource                       func(string) (string, error)
-	format                            string
-	script, literalTypography, breaks bool
-	notes                             map[string][]string
-	resolving                         map[string]bool
-	blocks, inlines                   int
+	imageSource                                  func(string) (string, error)
+	format                                       string
+	script, literalTypography, breaks, signature bool
+	notes                                        map[string][]string
+	resolving                                    map[string]bool
+	blocks, inlines                              int
 }
 
 func (p *parser) addInline(out *[]Node, n Node) error {
@@ -170,6 +170,20 @@ func (p *parser) inline(text string, depth int) ([]Node, error) {
 		if text[i] == '[' {
 			if end := strings.IndexByte(text[i:], ']'); end > 0 {
 				label := text[i+1 : i+end]
+				if p.signature && p.format == "markdown" && strings.HasPrefix(text[i+end+1:], "{.underline}") {
+					if err := flush(); err != nil {
+						return nil, err
+					}
+					children, err := p.inline(label, depth+1)
+					if err != nil {
+						return nil, err
+					}
+					if err := p.addInline(&out, node("Underline", children)); err != nil {
+						return nil, err
+					}
+					i += end + 1 + len("{.underline}")
+					continue
+				}
 				id := ""
 				if (p.format == "org" || p.script) && strings.HasPrefix(label, "fn:") {
 					id = strings.TrimPrefix(label, "fn:")

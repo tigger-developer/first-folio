@@ -20,31 +20,17 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	var text string
-	var source map[string]any
-	if inputs.Format == "markdown" {
-		byPath := map[string][]byte{}
-		for i, path := range inputs.Paths {
-			byPath[path] = raws[i]
-		}
-		text, source, err = readConfiguredMarkdown(inputs, func(path string) ([]byte, error) { return byPath[path], nil })
-	} else {
-		var b strings.Builder
-		for i, raw := range raws {
-			if i > 0 {
-				b.WriteString("\n\n")
-			}
-			b.WriteString(nativesource.ExcludeOrgLetterSubtrees(string(raw)))
-			b.WriteString("\n")
-		}
-		text = b.String()
-	}
+	credits := signatures{}
+	text, source, err := credits.prepare(inputs, raws)
 	if err != nil {
 		return err
 	}
 	cfg, err := loadConfigWithSource(filepath.Dir(inputs.Paths[0]), opts, source)
 	if err != nil {
 		return err
+	}
+	if len(credits) == 0 {
+		cfg.Folio.Manuscript.Signature = SignatureConfig{}
 	}
 	for _, warning := range cfg.Warnings {
 		if _, err = fmt.Fprintln(stderr, "Warning:", warning); err != nil {
@@ -60,13 +46,13 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 		defer os.RemoveAll(dir)
 		imageSource = epubImageLoader(filepath.Dir(inputs.Paths[0]), dir)
 	}
-	doc, meta, err := parseOffice(inputs.Format, text, imageSource)
+	doc, meta, err := parseOfficeCredits(inputs.Format, text, imageSource, credits)
 	if err != nil {
 		return err
 	}
 	publicationDateProvided := meta.Date != "" || opts.Date != "" || cfg.Date != ""
 	applyMetadataOverrides(&meta, opts, cfg)
-	if err = applyAutomaticWordCount(inputs.Format, text, &meta, cfg); err != nil {
+	if err = applyAutomaticWordCount(inputs.Format, credits.prose(text), &meta, cfg); err != nil {
 		return err
 	}
 	if strings.EqualFold(filepath.Ext(opts.Output), ".epub") {
@@ -124,6 +110,9 @@ func runOffice(inputs InputSet, opts Options, stdout, stderr io.Writer) error {
 }
 
 func parseOffice(format, text string, imageSource func(string) (string, error)) (office.Document, Metadata, error) {
+	return parseOfficeCredits(format, text, imageSource, nil)
+}
+func parseOfficeCredits(format, text string, imageSource func(string) (string, error), credits signatures) (office.Document, Metadata, error) {
 	if format == "org" {
 		text = nativesource.ExcludeOrgLetterSubtrees(text)
 	}
@@ -144,7 +133,11 @@ func parseOffice(format, text string, imageSource func(string) (string, error)) 
 		text = promoteStandaloneMarkdownCodeSpans(removeMarkdownPrivateSections(text))
 	}
 	text, marker := prepareContents(format, text)
-	blocks, err := nativesource.ProseWithImages(format, text, imageSource)
+	reserved := 0
+	for _, c := range credits {
+		reserved += c.inlines - 1
+	} // One Str per token is counted by the reader.
+	blocks, err := nativesource.ProseWithCredits(format, text, imageSource, reserved)
 	if err != nil {
 		return office.Document{}, meta, err
 	}
@@ -181,19 +174,54 @@ func parseOffice(format, text string, imageSource func(string) (string, error)) 
 			h[1] = office.Attr("", classes)
 		}
 	}
+	roles := map[int]string{}
+	seen := map[string]bool{}
+	if len(credits) > 0 {
+		for i, b := range blocks {
+			if b.Type != "Para" && b.Type != "Plain" {
+				continue
+			}
+			nodes, ok := b.Content.([]nativesource.Node)
+			if !ok || len(nodes) != 1 || nodes[0].Type != "Str" {
+				continue
+			}
+			key := nodes[0].Content.(string)
+			c := credits[key]
+			if c == nil {
+				continue
+			}
+			if seen[key] {
+				return office.Document{}, meta, fmt.Errorf("duplicate signature")
+			}
+			seen[key] = true
+			blocks[i].Content = c.nodes
+			roles[i] = "Signature"
+			if i > 0 && c.attach && roles[i-1] == "" && (blocks[i-1].Type == "Para" || blocks[i-1].Type == "Plain") {
+				roles[i-1] = "BeforeSignature"
+			}
+		}
+		if len(seen) != len(credits) {
+			return office.Document{}, meta, fmt.Errorf("missing signature in manuscript")
+		}
+	}
 	raw, err := json.Marshal(office.Document{API: []int{1, 23, 1, 1}, Meta: map[string]any{}, Blocks: blocks})
 	if err != nil {
 		return office.Document{}, meta, err
 	}
+	var doc office.Document
 	if imageSource != nil {
 		if len(raw) > office.DataLimit {
 			return office.Document{}, meta, fmt.Errorf("EPUB source exceeds byte limit")
 		}
-		var doc office.Document
 		err = json.Unmarshal(raw, &doc)
-		return doc, meta, err
+	} else {
+		doc, err = office.Decode(raw)
 	}
-	doc, err := office.Decode(raw)
+	if err == nil {
+		for i, role := range roles {
+			doc.Blocks[i].Type = role
+		}
+	}
 	return doc, meta, err
 }
 
@@ -331,9 +359,19 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			blocks = append(blocks, office.Paragraph("FolioScene", office.Text(cfg.Folio.Manuscript.SceneBreak.Marker)))
 			previousChapter = false
 			continue
-		case "Para", "Plain":
+		case "Signature":
+			role = "FolioSignature"
+			node.Type = "Para"
+		case "Para", "Plain", "BeforeSignature":
 			if previousChapter {
 				role = "FolioOpening"
+			}
+			if node.Type == "BeforeSignature" {
+				style := plan.Styles[role]
+				style.KeepNext = true
+				role += "BeforeSignature"
+				plan.Styles[role] = style
+				node.Type = "Para"
 			}
 		case "CodeBlock":
 			role = "FolioCode"
