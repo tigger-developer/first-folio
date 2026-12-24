@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W097 - Signature name and tagline fonts :feature:
+** REVIEW W097 - Signature name and tagline fonts :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-097
 :PRIORITY: UNASSIGNED
@@ -86,6 +86,8 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-24
 :END:
 - Scope :: Optional line fonts within W095 signatures. Operator requested emergency delivery directly on master.
+- Specification :: [[file:../tickets/W097-signature-line-fonts/spec.org][Signature line typography]].
+- Evidence :: [[file:../tickets/W097-signature-line-fonts/validation.org][Export checks]] and [[file:../tickets/W097-signature-line-fonts/audits.yaml][internal audits]].
 
 ** REVIEW D096 - Restore ODT emphasis and numbering with Pandoc 3.15 :defect:
 :PROPERTIES:

@@ -1,0 +1,68 @@
+schema: sdlc-audit-record/v1
+ticket: W097
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-24T18:45:54Z'
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 5dbd4a52369c64316bc7a7d5941fb60c108ba0d6
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Reviewed regression and real CLI tests first, including invalid overrides, inherited
+      size, tagline alone, Markdown and Org across five outputs and unmodified prose.
+      Traced role assignment before wrapping, resolved size, validated values, editable
+      spans, scoped EPUB and existing permissions. Verified PDF and LibreOffice extraction,
+      EPUBCheck, package checks, lint, vulnerability scan and documentation. No new
+      dependencies or CI changes. Readiness evaluated true, ready true, no errors. Full
+      suite predates this increment.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
+  - id: definition-c1-r1
+    timestamp: '2026-12-24T18:45:55Z'
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 5dbd4a52369c64316bc7a7d5941fb60c108ba0d6
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Compared the retrospective with the emergency request, W095 typography and approved
+      master scope. Checked reciprocal acceptance and four test links, optional settings,
+      malformed input, inline emphasis, sizing, unchanged defaults and user proof. Architecture
+      and security remain inside existing renderer and font controls.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
