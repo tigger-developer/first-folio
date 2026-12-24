@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE D096 - Restore ODT emphasis and numbering with Pandoc 3.15 :defect:
+** REVIEW D096 - Restore ODT emphasis and numbering with Pandoc 3.15 :defect:
 :PROPERTIES:
 :CUSTOM_ID: d-096
 :PRIORITY: UNASSIGNED
@@ -88,9 +88,9 @@ classification; it is provenance, not current state.
 - Specification :: [[file:../tickets/D096-odt-reference-styles/spec.org][ODT reference styles]].
 - Scope :: Preserve inline styles and list labels across supported ODT writers.
 - Dependencies :: No prerequisite. Emergency definition recorded after implementation.
-- Evidence :: [[file:../tickets/D096-odt-reference-styles/validation.org][ODT compatibility checks]].
+- Evidence :: [[file:../tickets/D096-odt-reference-styles/validation.org][ODT compatibility checks]] and [[file:../tickets/D096-odt-reference-styles/audits.yaml][internal audits]].
 
-** ACTIVE W095 - Manuscript signature blocks :feature:
+** REVIEW W095 - Manuscript signature blocks :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-095
 :PRIORITY: UNASSIGNED

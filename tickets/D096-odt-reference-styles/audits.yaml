@@ -1,0 +1,66 @@
+schema: sdlc-audit-record/v1
+ticket: D096
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-24T18:41:38Z'
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: f6a6762869f3bb0c0653505c90c3a66bfe9a1346
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Reviewed isolated regression and actual writer XML before style definitions. Same
+      13 failures on baseline. Verified scoped XML encoding, no dependency or process
+      change, older automatic styles and newer named references, LibreOffice proof and
+      docs. Full tests, lint and vulnerability scan passed. Delivery readiness evaluated
+      true, ready true, no errors.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
+  - id: definition-c1-r1
+    timestamp: '2026-12-24T18:41:38Z'
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: f6a6762869f3bb0c0653505c90c3a66bfe9a1346
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Checked retrospective scope against operator mitigation request, linked original
+      Office and script criteria, ODT guide, regression, two writer comparison and editor
+      review. Named style repair addresses baseline failures without changing source
+      semantics or converter selection.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
