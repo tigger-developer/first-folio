@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.50"
+version: "0.51"
 last-updated: 2026-12-24
 ---
 
@@ -888,13 +888,14 @@ Manuscript metadata supports `title`, `subtitle`, `author`, `attribution`, `date
 
 Use a [Markdown div](format-manuscript-markdown.md#sign-a-foreword) or
 [Org block](format-manuscript-org.md#sign-a-foreword) to sign a passage.
-The credit has **no indent** and contributes no automatic words.
+The credit has **no first-line indent** and contributes no automatic words.
 
 ```yaml
 folio:
   manuscript:
     signature:
       align: right
+      indent: 0em
       space-before: 1.5em
       space-after: 0em
       font:
@@ -902,6 +903,11 @@ folio:
 ```
 
 These defaults apply to both presets. Choose `left`, `center` or `right`.
+Set `indent: 2em` to inset the entire credit from the aligned edge.
+With `center`, the inset applies to both edges, reducing the available
+width without moving the centre. The default is zero. Use the same
+non-negative lengths as for spacing. An em uses the signature font size.
+
 Font properties inherit the manuscript body settings. Font size in em
 uses body size. Spacing in em uses the resulting signature size. With
 12pt body text and a 0.9em signature, 1.5em above gives 16.2pt.
@@ -1058,6 +1064,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.51 (2026-12-24) Document signature block indentation.
 - 0.50 (2026-12-24) Explain optional name and tagline fonts.
 - 0.49 (2026-12-24) Document local manuscript signature typography.
 

@@ -411,6 +411,11 @@ func signatureCSS(ms ManuscriptConfig) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	indent, err := office.Points(s.Indent, style.Size, 0)
+	if err != nil {
+		return "", err
+	}
+	left, right := s.inset(indent / style.Size)
 	before, err := office.Points(s.Before, style.Size, 0)
 	if err != nil {
 		return "", err
@@ -444,8 +449,8 @@ func signatureCSS(ms ManuscriptConfig) (string, error) {
 		fmt.Fprintf(&lines, "\n.folio-credit-%s { font-size: %.7gem; font-weight: %s; font-style: %s; font-stretch: %s; letter-spacing: %.7gem; text-transform: %s }\n", role.key, child.Size/style.Size, child.CSSWeight(), italic, f.Stretch, child.Tracking/child.Size, transform)
 	}
 	return lines.String() + fmt.Sprintf(`
-.folio-signature { break-inside: avoid; text-align: %s; margin: %.7gem 0 %.7gem; font-size: %.7gem; font-weight: %s; font-style: %s; font-stretch: %s; letter-spacing: %.7gem }
+.folio-signature { break-inside: avoid; text-align: %s; margin: %.7gem %.7gem %.7gem %.7gem; font-size: %.7gem; font-weight: %s; font-style: %s; font-stretch: %s; letter-spacing: %.7gem }
 .folio-signature > p { margin: 0; text-align: inherit; text-indent: 0 }
 .folio-before-signature { break-after: avoid }
-`, s.Align, before/style.Size, after/style.Size, style.Size/body.Size, style.CSSWeight(), slant, s.Font.Stretch, style.Tracking/style.Size), nil
+`, s.Align, before/style.Size, right, after/style.Size, left, style.Size/body.Size, style.CSSWeight(), slant, s.Font.Stretch, style.Tracking/style.Size), nil
 }

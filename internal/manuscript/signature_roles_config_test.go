@@ -28,3 +28,34 @@ func TestRT097SignatureOverrides(t *testing.T) {
 		}
 	}
 }
+
+func TestRT097SignatureIndent(t *testing.T) {
+	for _, tc := range []struct {
+		align       string
+		left, right float64
+		css         string
+	}{
+		{"right", 0, 20, "margin: 1.5em 2em 0em 0em"},
+		{"left", 20, 0, "margin: 1.5em 0em 0em 2em"},
+		{"center", 20, 20, "margin: 1.5em 2em 0em 2em"},
+	} {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    signature:\n      align: "+tc.align+"\n      indent: 2em\n      font: {size: 10pt}\n")
+		cfg, err := LoadConfig(dir, Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		plan, err := officeLayout(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := plan.Styles["FolioSignature"]
+		if s.Left != tc.left || s.Right != tc.right || s.First != 0 {
+			t.Errorf("%s offsets %v %v %v", tc.align, s.Left, s.Right, s.First)
+		}
+		css, err := signatureCSS(cfg.Folio.Manuscript)
+		if err != nil || !strings.Contains(css, tc.css) {
+			t.Errorf("%s CSS %s %v", tc.align, css, err)
+		}
+	}
+}

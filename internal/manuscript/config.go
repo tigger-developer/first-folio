@@ -299,6 +299,7 @@ type SpacedBlockConfig struct {
 }
 
 type SignatureConfig struct {
+	Indent         string          `yaml:"indent"`
 	Name           *FontContainer  `yaml:"name"`
 	Tagline        *FontContainer  `yaml:"tagline"`
 	LineFamilies   map[string]bool `yaml:"-"`

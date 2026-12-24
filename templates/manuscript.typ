@@ -355,9 +355,9 @@
     #set text({{fontArgs .Config.Folio.Manuscript.Signature.Font}})
     #set par(first-line-indent: 0pt, justify: false)
     #v({{.Config.Folio.Manuscript.Signature.Before}})
-    #align({{.Config.Folio.Manuscript.Signature.Align}})[
+    {{with .Config.Folio.Manuscript.Signature}}{{if and .Indent (ne .Indent "0em")}}#pad(left: {{if eq .Align "right"}}0pt{{else}}{{.Indent}}{{end}}, right: {{if eq .Align "left"}}0pt{{else}}{{.Indent}}{{end}})[{{end}}{{end}}#align({{.Config.Folio.Manuscript.Signature.Align}})[
       {{if or .Config.Folio.Manuscript.Signature.Name .Config.Folio.Manuscript.Signature.Tagline}}#body{{else}}#folio-prose-stretch(body, casing: "{{.Config.Folio.Manuscript.Signature.Font.Case}}"){{end}}
-    ]
+    ]{{with .Config.Folio.Manuscript.Signature}}{{if and .Indent (ne .Indent "0em")}}]{{end}}{{end}}
     #v({{.Config.Folio.Manuscript.Signature.After}})
   ]
   let fits(it) = measure(it, width: area.width).height <= area.height

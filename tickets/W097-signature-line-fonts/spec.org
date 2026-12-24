@@ -16,6 +16,7 @@
 - Unchanged :: Source delimiters, spacing, counts, metadata and defaults.
 - Edge cases :: Blank lines do not count. Wrapping does not create a new role.
 - Decisions :: Use explicit source lines and retain inline emphasis.
+- Follow-up :: The operator requested =indent= for the entire credit on master. The original default remains zero.
 - Next step :: [[#ut-097-1][Review the foreword proof]].
 
 -----
@@ -37,7 +38,7 @@ The operator requested separate treatments under BYPASS-GATE-7 directly on maste
 :CUSTOM_ID: ac-097-1
 :END:
 
-- Criterion :: The first non-empty line uses the name font and subsequent lines use the tagline font in Markdown and Org manuscripts across PDF, Typst, DOCX, ODT and EPUB. Either may inherit unchanged. Sizes in em use the resolved signature size. Reject invalid overrides before publication. Keep the whole credit separate from ordinary prose.
+- Criterion :: The first non-empty line uses the name font and subsequent lines use the tagline font in Markdown and Org manuscripts across PDF, Typst, DOCX, ODT and EPUB. Either may inherit unchanged. Sizes in em use the resolved signature size. Reject invalid overrides before publication. Keep the whole credit separate from ordinary prose. Apply a non-negative =indent= from the aligned edge or both edges when centred. Use signature em or pt, mm, cm or in.
 - Proven by :: [[#rt-097-1][RT097.1 - Validate inheritance]], [[#at-097-1][AT097.1 - Compare five exports]], [[#ot-097-1][OT097.1 - Inspect the foreword]], [[#ut-097-1][UT097.1 - Review a contributor credit]].
 
 * Test Definitions
@@ -51,7 +52,7 @@ The operator requested separate treatments under BYPASS-GATE-7 directly on maste
 :END:
 
 - Covers :: [[#ac-097-1][AC097.1 - Signature line roles]].
-- Action :: Load a 0.8em signature with an italic tagline. Reject a scalar name, misplaced size, invalid size and unknown font key.
+- Action :: Load a 0.8em signature with an italic tagline. Check a 2em inset with a 10pt signature across all alignments in Office and EPUB. Reject a scalar name, misplaced size, invalid size and unknown font key.
 - Expected :: The parent stays unchanged and the tagline inherits family and resolved size. Errors identify the role.
 
 ** AT097.1 - Compare five exports :testdef:
@@ -97,7 +98,7 @@ Use the [[file:../../docs/config.md][documented cascade]] and [[file:../../prese
 
 ** Security and architecture
 
-Retain the [[file:../../docs/ARCHITECTURE.md][rendering boundaries]], validated font properties, constant style names, escaped content and existing source limits. No additional process, service, dependency or permission.
+Retain the [[file:../../docs/ARCHITECTURE.md][rendering boundaries]], validated font properties, constant style names, escaped content and existing source limits. No additional process, service, dependency or permission. The measured Typst block uses horizontal padding. Office uses paragraph insets and EPUB uses horizontal margins.
 
 * Delivery Handoff
 :PROPERTIES:

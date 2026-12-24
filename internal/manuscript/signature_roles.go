@@ -9,6 +9,18 @@ import (
 	"strings"
 )
 
+// inset moves the entire credit from its aligned edge, preserving its centre when centred.
+func (s SignatureConfig) inset(distance float64) (left, right float64) {
+	switch s.Align {
+	case "left":
+		return distance, 0
+	case "center":
+		return distance, distance
+	default:
+		return 0, distance
+	}
+}
+
 type signatureRole struct {
 	key, style string
 	spec       *FontContainer

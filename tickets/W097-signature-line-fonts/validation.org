@@ -41,6 +41,11 @@
 
 - Procedure :: [[file:spec.org::#ut-097-1][UT097.1 - Review a contributor credit]].
 
+* Signature inset follow-up
+
+- 2026-12-24 :: The original configuration rejected =indent=. The combined signature checks including all three alignments passed in 23.326s with the change. Configuration, Office and lint checks passed.
+- Proof :: Set =indent: 2em= on the 12pt signature in the foreword. PDF and compiled Typst moved the name left by 24pt at the same height. DOCX used 480 twips on the right, ODT used 24pt and both kept zero first-line indent. EPUBCheck reported no warnings or errors. The operator proof remains open.
+
 * Additional checks
 
 Lint and vulnerability checks passed. The full regression pass recorded for W095 predates this extension.

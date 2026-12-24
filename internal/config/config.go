@@ -186,7 +186,7 @@ func Load(opts Options) (Config, error) {
 					return Config{}, fmt.Errorf("folio.manuscript.signature.%s requires only a font mapping", k)
 				}
 				_, families[k] = unresolved.Get("folio.manuscript.signature." + k + ".font.family")
-			case "space-before", "space-after":
+			case "space-before", "space-after", "indent":
 				s, _ := v.(string)
 				if !fontSizeRE.MatchString(s) || math.IsInf(numericPart(s), 0) {
 					return Config{}, fmt.Errorf("folio.manuscript.signature.%s must be a non-negative length", k)
