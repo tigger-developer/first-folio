@@ -87,13 +87,13 @@ func TestRT_24_5_PageFooterFrontmatterFormat(t *testing.T) {
 	assertContains(t, footer, "if is-body")
 }
 
-// RT-24.6: folio-is-body state is seeded to true inside #folio-part and #folio-chapter
+// RT-24.6: the physical body start is recorded inside #folio-part and #folio-chapter
 // when first: true, so the header/footer context can distinguish frontmatter from body.
 func TestRT_24_6_IsBodyStateSeededInPartAndChapter(t *testing.T) {
 	typst := renderIssue15Manuscript(t, "")
-	// The template must emit an update of folio-is-body inside both folio-part and
-	// folio-chapter (guarded on first). Check the macro definitions themselves.
-	assertContains(t, typst, `state("folio-is-body", false).update(true)`)
+	if strings.Count(typst, `state("folio-body-start", none).update(counter(page).at(here()).first())`) != 2 {
+		t.Fatal("both first part and first chapter must record the body start")
+	}
 }
 
 // RT-24.7: page-footer.alt-frontmatter-format produces the verso/recto pair on the footer.

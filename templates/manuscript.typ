@@ -57,14 +57,22 @@
 // `folio-page-offset` state records the physical counter value at the first body block
 // (part or chapter with first=true) minus one, so displayed page numbers can start at 1
 // for the body while the underlying counter continues from the title-page count.
-#let folio-display-page() = context {
-  let physical = counter(page).at(here()).first()
-  let is-body = state("folio-is-body", false).at(here())
+#let folio-body-page(physical) = {
+  // A running header precedes the heading on its page in document order.
+  let start = state("folio-body-start", none).final()
+  start != none and physical >= start
+}
+
+#let folio-page-at(loc) = {
+  let physical = counter(page).at(loc).first()
+  let is-body = folio-body-page(physical)
   let offset = state("folio-page-offset", 0).final()
   let displayed = if is-body { physical - offset } else { physical }
   let fmt = if is-body { "{{.Config.Folio.Manuscript.PageNumbering.BodyFormat}}" } else { "{{.Config.Folio.Manuscript.PageNumbering.FrontmatterFormat}}" }
   numbering(fmt, displayed)
 }
+
+#let folio-display-page() = context folio-page-at(here())
 
 #let folio-total-pages() = context {
   numbering("1", counter(page).final().first())
@@ -124,9 +132,7 @@
       state("folio-page-offset", 0).update(counter(page).at(here()).first() - 1)
     }
     {{end}}
-    // #24: mark the frontmatter/body boundary. Header/footer context reads this
-    // state via state.at(here()) to pick between format and frontmatter-format.
-    state("folio-is-body", false).update(true)
+    context { state("folio-body-start", none).update(counter(page).at(here()).first()) }
   }
   // After any pagebreak, record this heading's page number in the skip lists
   // when its flags are set. The header/footer context checks membership.
@@ -173,7 +179,7 @@
     }
     {{end}}
     // #24: mark the frontmatter/body boundary.
-    state("folio-is-body", false).update(true)
+    context { state("folio-body-start", none).update(counter(page).at(here()).first()) }
   }
   context {
     let pg = counter(page).at(here()).first()
@@ -488,7 +494,7 @@
           column-gutter: 0.5em,
           if it.level == 1 and {{.Config.Folio.Manuscript.TOC.PartBold}} { strong(it.body()) } else { it.body() },
           box(width: 1fr, it.fill),
-          it.page(),
+          context folio-page-at(it.element.location()),
         ),
       )
       if {{if .Config.Folio.Manuscript.TOC.Links}}true{{else}}false{{end}} {
@@ -554,7 +560,7 @@
   numbering: none,
   {{if .PageFooterEnabled}}footer: context {
     let pg = counter(page).at(here()).first()
-    let is-body = state("folio-is-body", false).at(here())
+    let is-body = folio-body-page(pg)
     if pg in state("folio-skip-footer-pages", ()).final() {
       none
     } else {
@@ -567,7 +573,7 @@
   },{{else}}footer: none,{{end}}
   {{if .Config.Folio.Manuscript.PageHeader.Enabled}}header: context {
     let pg = counter(page).at(here()).first()
-    let is-body = state("folio-is-body", false).at(here())
+    let is-body = folio-body-page(pg)
     if pg in state("folio-skip-header-pages", ()).final() {
       none
     } else {

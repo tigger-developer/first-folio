@@ -683,6 +683,8 @@ folio:
 - **`body-reset: first-part-or-chapter`** (default) --- the display counter restarts at 1 at the first body block.
 - **`body-reset: never`** --- the display counter continues through frontmatter and body without a restart.
 
+In manuscript PDF and Typst output, the contents uses the printed page number and numeral style of each heading, even when its opening page hides the header or footer. Links still lead to the physical page.
+
 ### Chapter number reset (issue #16)
 
 `chapter.number-reset` controls whether the chapter counter restarts per part. Continuous numbering is the default.

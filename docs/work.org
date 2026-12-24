@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** REVIEW D093 - Match manuscript contents to printed page numbers :defect:
+:PROPERTIES:
+:CUSTOM_ID: d-093
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-24
+:END:
+- Specification :: [[file:../tickets/D093-manuscript-contents-pages/spec.org][Match manuscript contents to printed page numbers]].
+
 ** REVIEW W092 - Unnumbered manuscript parts and chapters :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-092

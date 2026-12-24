@@ -1,0 +1,83 @@
+#+TITLE: D093 - Match manuscript contents to printed page numbers
+#+SCHEMA: 12
+#+STARTUP: overview
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+Use the printed page number of each destination in manuscript PDF and Typst contents.
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator reported a six-page discrepancy and authorized emergency correction. The contents used physical pages. A header before the first heading also read the previous numbering regime.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC093.1 - Match printed labels and retain destinations :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-093-1
+:END:
+
+Each contents entry uses the number and numeral style its destination would print, including a suppressed header, first body heading, continuous numbering and Roman numerals. Preserve links, physical totals and recto selection.
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT093.1 - Preserve body boundary and numbering options :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-093-1
+:END:
+
+Exercise both first-heading paths and the existing numbering and running matter tests.
+
+** AT093.1 - Compare contents and running headers :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-093-1
+:END:
+
+Render an unnumbered foreword, part and chapter. Compare each contents label with its header and expected number under Arabic and Roman resets and continuous numbering.
+
+** OT093.1 - Inspect PDF link targets and printed labels :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-093-1
+:END:
+
+Compare an ordinary numbered proof before and after the change. Inspect both link destinations against the PDF page objects.
+
+** UT093.1 - Review the 6x9 edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-093-1
+:END:
+
+Regenerate the book. Follow the Character link and compare its number with the next printed header minus one. Check Afterword as well.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+A suppressed running header does not remove a page from the count. With no body heading, retain frontmatter numbering.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Record the physical start page at the first part or chapter independently of the reset offset. Classify the entire page using that boundary, including the header preceding the heading. Format the counter at the outline destination with the same helper used at the current header or footer. Retain the physical counter and original link location.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Retrospective emergency record. The change is confined to manuscript Typst and PDF. Operator review remains open.
