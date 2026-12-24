@@ -9,9 +9,9 @@
 ** GREEN RT095.1 - Source boundaries and prose counts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-095-1-result
-:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
+:REVISION: dd64c21e75a98c231307f20a017ab3dcf50256b2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Counts, controls, exclusions and unsigned metadata comparison passed.
+:EVIDENCE: Ordinary names raised five words to seven. Both marked credits added none. Compared author prefixes against unsigned controls. Literal count, hidden sections and fenced examples passed.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-2][AC095.2 - Prose isolation]] and [[file:spec.org::#ac-095-5][AC095.5 - Exclusions]].
@@ -19,12 +19,15 @@
 
 - Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Markdown counted 10 rather than 5 words and Org rejected the block.
 
+- Earlier run :: 2026-12-24, 6a33dab65095ea46f75dd0fc307da67b26770e92. Counts, controls, exclusions and unsigned metadata comparison passed.
+- Initial RED :: 2026-12-24, 22e2d3c93b5cd3918f4dd64badd39d07eacd4779. Markdown counted 10 rather than 5 words and Org rejected the block.
+
 ** GREEN RT095.2 - Reject invalid input safely :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-095-2-result
-:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
+:REVISION: dd64c21e75a98c231307f20a017ab3dcf50256b2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Invalid source, links, block content and settings protected targets, including dry runs.
+:EVIDENCE: CLI errors reported source locations or field paths and preserved existing bytes, including dry runs. Unsupported links, raw markup, images, footnotes and nested blocks rejected.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-5][AC095.5 - Safe diagnostics]].
@@ -32,12 +35,15 @@
 
 - Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Invalid input replaced output or failed without a location.
 
-** RED AT095.1 - Compare exports and overrides :testdef:
+- Earlier run :: 2026-12-24, 6a33dab65095ea46f75dd0fc307da67b26770e92. Invalid source, links, block content and settings protected targets, including dry runs.
+- Initial RED :: 2026-12-24, 22e2d3c93b5cd3918f4dd64badd39d07eacd4779. Invalid input replaced output or failed without a location.
+
+** GREEN AT095.1 - Compare exports and overrides :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-095-1-result
-:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
+:REVISION: dd64c21e75a98c231307f20a017ab3dcf50256b2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: All six ODT variants lacked a defined character style for bold signature text. PDF, Typst, DOCX and EPUB assertions passed.
+:EVIDENCE: Both readers passed all five outputs in three variants including native DOCX. Measured 16.2pt and 2mm differential gaps. Verified literal angle brackets, defined ODT emphasis and scoped case.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-2][AC095.2 - Prose isolation]] and [[file:spec.org::#ac-095-3][AC095.3 - Typography]].
@@ -45,12 +51,15 @@
 
 - Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Missing angle text and wrong PDF edges, missing Office style and missing EPUB signature class.
 
+- Earlier run :: 2026-12-24, 6a33dab65095ea46f75dd0fc307da67b26770e92. All six ODT variants lacked a defined character style for bold signature text. PDF, Typst, DOCX and EPUB assertions passed.
+- Initial RED :: 2026-12-24, 22e2d3c93b5cd3918f4dd64badd39d07eacd4779. Wrong PDF edges, missing Office style and missing EPUB signature class.
+
 ** GREEN AT095.2 - Exercise pagination boundaries :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-095-2-result
-:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
+:REVISION: dd64c21e75a98c231307f20a017ab3dcf50256b2
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Pair movement, overflow and local keep checks passed.
+:EVIDENCE: Page extraction verified pair movement, oversized content and attachment boundaries. Office and EPUB requested keeps only on eligible predecessors.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-4][AC095.4 - Keep and overflow]].
@@ -58,16 +67,24 @@
 
 - Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Short pair split and Office and EPUB attachment missing.
 
-** RED OT095.1 - Inspect package and layout compatibility :testdef:
+- Earlier run :: 2026-12-24, 6a33dab65095ea46f75dd0fc307da67b26770e92. Pair movement, overflow and local keep checks passed.
+- Initial RED :: 2026-12-24, 22e2d3c93b5cd3918f4dd64badd39d07eacd4779. Short pair split and Office and EPUB attachment missing.
+
+** GREEN OT095.1 - Inspect package and layout compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-095-1-result
-:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
-:EVIDENCE: LibreOffice 26.2.3.2 rendered the ODT name in regular type at 1989dd3. The span referenced Strong_20_Emphasis without a matching definition. DOCX and PDF showed bold. EPUBCheck 5.3.0 reported no errors or warnings.
+:REVISION: dd64c21e75a98c231307f20a017ab3dcf50256b2
+:EVIDENCE: The closing paragraph, bold name and two-line italic credential stayed together in the three 6x9 print proofs. No clipping. EPUBCheck 5.3.0 found zero errors or warnings.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-3][AC095.3 - Typography]] and [[file:spec.org::#ac-095-4][AC095.4 - Pagination]].
 
 - Run :: 2026-12-24. Synthetic 6x9 foreword. Prior status AMBER pending package.
+
+- Earlier run :: 2026-12-24, 6a33dab65095ea46f75dd0fc307da67b26770e92. LibreOffice 26.2.3.2 rendered the ODT name in regular type at 1989dd3. The span referenced Strong_20_Emphasis without a matching definition. DOCX and PDF showed bold. EPUBCheck 5.3.0 reported no errors or warnings.
+
+- Tools :: Used LibreOffice 26.2.3.2 headless PDF export with a private profile. Inspected rasterized pages and extracted text. The Office proofs left slightly more space before the name. The DOCX export measured 649.16pt high versus 648pt for PDF and ODT.
+- Recheck :: At 1989dd3 the PDF, DOCX and EPUB proofs passed. The ODT emphasis correction at 825560d produced a bold name and italic credential in the rendered PDF. At dd64c21 both ODT XML members matched that proof exactly. The final change affects only ODT link labels. A separate linked credit retained its destination without unresolved text style references.
 
 ** AMBER UT095.1 - Review a foreword proof :testdef:
 :PROPERTIES:
@@ -77,74 +94,8 @@
 
 - Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-3][AC095.3 - Typography]] and [[file:spec.org::#ac-095-4][AC095.4 - Pagination]].
 
-* Previous evidence
+* Supporting checks
 
-#+begin_example
-,#+TITLE: W095 - Manuscript signature validation
-,#+SCHEMA: 3
-,#+STARTUP: content
-,#+OPTIONS: toc:2 num:nil
-,#+TODO: AMBER RED | GREEN
-
-,* Execution
-
-,** RED RT095.1 - Source boundaries and prose counts :testdef:
-:PROPERTIES:
-:CUSTOM_ID: rt-095-1-result
-:REVISION: 22e2d3c93b5cd3918f4dd64badd39d07eacd4779
-:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Markdown counted 10 rather than 5 words and Org rejected the block.
-:END:
-
-- Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-2][AC095.2 - Prose isolation]] and [[file:spec.org::#ac-095-5][AC095.5 - Exclusions]].
-- Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
-
-,** RED RT095.2 - Reject invalid input safely :testdef:
-:PROPERTIES:
-:CUSTOM_ID: rt-095-2-result
-:REVISION: 22e2d3c93b5cd3918f4dd64badd39d07eacd4779
-:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Invalid input replaced output or failed without a location.
-:END:
-
-- Covers :: [[file:spec.org::#ac-095-5][AC095.5 - Safe diagnostics]].
-- Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
-
-,** RED AT095.1 - Compare exports and overrides :testdef:
-:PROPERTIES:
-:CUSTOM_ID: at-095-1-result
-:REVISION: 22e2d3c93b5cd3918f4dd64badd39d07eacd4779
-:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Wrong PDF edges, missing Office style and missing EPUB signature class.
-:END:
-
-- Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-2][AC095.2 - Prose isolation]] and [[file:spec.org::#ac-095-3][AC095.3 - Typography]].
-- Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
-
-,** RED AT095.2 - Exercise pagination boundaries :testdef:
-:PROPERTIES:
-:CUSTOM_ID: at-095-2-result
-:REVISION: 22e2d3c93b5cd3918f4dd64badd39d07eacd4779
-:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Short pair split and Office and EPUB attachment missing.
-:END:
-
-- Covers :: [[file:spec.org::#ac-095-4][AC095.4 - Keep and overflow]].
-- Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
-
-,** AMBER OT095.1 - Inspect package and layout compatibility :testdef:
-:PROPERTIES:
-:CUSTOM_ID: ot-095-1-result
-:REASON: Awaiting the implemented package.
-:END:
-
-- Covers :: [[file:spec.org::#ac-095-3][AC095.3 - Typography]] and [[file:spec.org::#ac-095-4][AC095.4 - Pagination]].
-
-,** AMBER UT095.1 - Review a foreword proof :testdef:
-:PROPERTIES:
-:CUSTOM_ID: ut-095-1-result
-:REASON: Awaiting user validation of foreword proof.
-:END:
-
-- Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-3][AC095.3 - Typography]] and [[file:spec.org::#ac-095-4][AC095.4 - Pagination]].
-#+end_example
+- Candidate :: =feature/w095-manuscript-signatures= at =dd64c21=. The isolated build leaves the installed executable untouched.
+- 2026-12-24 :: =make lint= and =make vulncheck= passed. The paired Markdown and Org examples rendered matching text with both presets. The default justification check passed after limiting the signature template to manuscripts containing credits.
+- Controls :: The first regression pass also exposed missing ODT style references and a missing ordered list label. Repeating the affected tests on an archive of =ca86f75= with the same Pandoc 3.15 reproduced 13 failing groups without signature support.
