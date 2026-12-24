@@ -63,3 +63,37 @@ reviews:
     provisional_conditions: []
     limitations:
     - Self review. Office and reader appearance require operator proof.
+  - id: test-code-c1-r2
+    timestamp: '2026-12-24T18:10:36Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 52c8d766c1ad8e2c2002cc76374f8707ec4494ca
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - Signed W095 tests, TESTING.md, REVIEW.md, native CLI boundaries and output safety
+    evidence:
+    - Re-read both W095 suites and shared role inventory changes. Compared prefix against
+      unsigned controls because schema/manuscript.org records the missing Org prefix.
+      Markdown still requires the prefix. All other roles remain isolated except intended
+      inheritance.
+    - Verified exact test-only archive reproduces five failing functions across four
+      automated definitions. The new measured test subtracts zero gaps on the same layout,
+      checks literal angle text and tests 16.2pt and 2mm independently. Unsafe raw content,
+      images, lists, notes and scene breaks exercise normal and dry publication guards.
+      No new dependencies or external calls. Test-code readiness returned ready.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
