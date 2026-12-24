@@ -344,13 +344,19 @@
 
 {{if .HasSignature}}
 #let mono-text(it) = it
+{{with .Config.Folio.Manuscript.Signature.Name}}
+#let folio-credit-name(body) = [#set text({{fontArgs .Font}});#folio-prose-stretch(body, casing: "{{.Font.Case}}")]
+{{end}}
+{{with .Config.Folio.Manuscript.Signature.Tagline}}
+#let folio-credit-tagline(body) = [#set text({{fontArgs .Font}});#folio-prose-stretch(body, casing: "{{.Font.Case}}")]
+{{end}}
 #let folio-signature(previous: none, body) = layout(area => {
   let credit = block(width: 100%, spacing: 0pt)[
     #set text({{fontArgs .Config.Folio.Manuscript.Signature.Font}})
     #set par(first-line-indent: 0pt, justify: false)
     #v({{.Config.Folio.Manuscript.Signature.Before}})
     #align({{.Config.Folio.Manuscript.Signature.Align}})[
-      #folio-prose-stretch(body, casing: "{{.Config.Folio.Manuscript.Signature.Font.Case}}")
+      {{if or .Config.Folio.Manuscript.Signature.Name .Config.Folio.Manuscript.Signature.Tagline}}#body{{else}}#folio-prose-stretch(body, casing: "{{.Config.Folio.Manuscript.Signature.Font.Case}}"){{end}}
     ]
     #v({{.Config.Folio.Manuscript.Signature.After}})
   ]

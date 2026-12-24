@@ -77,7 +77,7 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 		return err
 	}
 	if len(credits) > 0 {
-		doc.Blocks, err = credits.restore(doc.Blocks, inputSet.Format)
+		doc.Blocks, err = credits.restore(doc.Blocks, inputSet.Format, cfg.Folio.Manuscript.Signature)
 		if err != nil {
 			return err
 		}

@@ -299,11 +299,14 @@ type SpacedBlockConfig struct {
 }
 
 type SignatureConfig struct {
-	Align          string     `yaml:"align"`
-	Before         string     `yaml:"space-before"`
-	After          string     `yaml:"space-after"`
-	Font           FontConfig `yaml:"font"`
-	ExplicitFamily bool       `yaml:"-"`
+	Name           *FontContainer  `yaml:"name"`
+	Tagline        *FontContainer  `yaml:"tagline"`
+	LineFamilies   map[string]bool `yaml:"-"`
+	Align          string          `yaml:"align"`
+	Before         string          `yaml:"space-before"`
+	After          string          `yaml:"space-after"`
+	Font           FontConfig      `yaml:"font"`
+	ExplicitFamily bool            `yaml:"-"`
 }
 
 type QuotedBlockConfig struct {
@@ -433,6 +436,7 @@ func loadConfigWithSource(sourceDir string, opts Options, source map[string]any)
 	}
 	cfg.Warnings = append(merged.Warnings(), cfg.Warnings...)
 	cfg.Folio.Manuscript.Signature.ExplicitFamily = merged.SignatureFamilyExplicit
+	cfg.Folio.Manuscript.Signature.LineFamilies = merged.SignatureLineFamilies
 	normalizeConfig(&cfg)
 	if err := validateConfig(&cfg); err != nil {
 		return Config{}, err

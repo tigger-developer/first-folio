@@ -1,6 +1,6 @@
 ---
 title: Architecture
-version: "0.36"
+version: "0.37"
 last-updated: 2026-12-24
 ---
 
@@ -140,7 +140,10 @@ number labels. Writer selection and configuration precedence stay unchanged.
 For signatures, Pandoc paragraph classification identifies eligible closing
 prose. Typst measures the pair at text width, keeps a fitting pair together
 and allows an oversized credit to split. Native output restores inline nodes
-before projection. Office uses one editable paragraph with keep requests.
+before projection. Optional name and tagline fonts inherit the resolved
+signature font. Explicit source breaks determine the roles before wrapping.
+Typst styles the lines inside the measured block. Office uses character
+styles in one editable paragraph with keep requests.
 EPUB uses scoped CSS on the credit and its eligible predecessor. Editors
 and readers control actual breaks.
 
@@ -297,6 +300,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.37 (2026-12-24) Describe signature line roles.
 - 0.36 (2026-12-24) Record the ODT writer compatibility boundary.
 
 - 0.35 (2026-12-24) Trace signature recognition and pagination.

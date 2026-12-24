@@ -11,8 +11,22 @@ import (
 	"testing"
 )
 
-func TestSignatureLineFonts(t *testing.T) {
+func TestAT097SignatureLineFonts(t *testing.T) {
 	bin := buildFontCLI(t)
+	t.Run("tagline-only", func(t *testing.T) {
+		dir := t.TempDir()
+		input, path := filepath.Join(dir, "credit.md"), filepath.Join(dir, "credit.pdf")
+		writeFile(t, input, "---\ntitle: Credit\n---\n# Foreword\n\n::: signature\n**Guestmark**\nCredential\n:::\n")
+		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    signature:\n      font: {size: 10pt, case: upper}\n      tagline:\n        font: {size: 0.8em, case: as-written}\n")
+		if msg, err := epubConvert(t, bin, dir, input, path); err != nil {
+			t.Fatal(err, msg)
+		}
+		entries := extractFontPDF(t, path)
+		name, tag := findFontEntry(t, entries, "GUESTMARK"), findFontEntry(t, entries, "Credential")
+		if !name.Bold || name.Size != 15 || tag.Size != 12 || tag.Bold {
+			t.Fatalf("name=%+v tagline=%+v", name, tag)
+		}
+	})
 	for format, src := range map[string]string{
 		"md":  "---\ntitle: Proof\n---\n# Foreword\n\nClosing\n\n::: signature\n\nGuestmark\nCredential\n\nThirdmark\n:::\n\nFollowing",
 		"org": "#+TITLE: Proof\n* Foreword\n\nClosing\n\n#+BEGIN_SIGNATURE\n\nGuestmark\nCredential\n\nThirdmark\n#+END_SIGNATURE\n\nFollowing",

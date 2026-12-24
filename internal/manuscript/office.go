@@ -361,6 +361,7 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			continue
 		case "Signature":
 			role = "FolioSignature"
+			node.Content = cfg.Folio.Manuscript.Signature.inlineRoles(node.Content, false)
 			node.Type = "Para"
 		case "Para", "Plain", "BeforeSignature":
 			if previousChapter {

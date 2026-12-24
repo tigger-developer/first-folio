@@ -202,6 +202,12 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, 
 			class := "folio-before-signature"
 			if node.Type == "Signature" {
 				class = "folio-signature"
+				node.Content = ms.Signature.inlineRoles(node.Content, true)
+				for _, role := range ms.Signature.lineRoles() {
+					if role.spec != nil && (ms.Signature.LineFamilies[role.key] || ms.Signature.ExplicitFamily) {
+						displayRoles[".folio-credit-"+role.key] = plan.Styles[role.style]
+					}
+				}
 				if ms.Signature.ExplicitFamily {
 					displayRoles[".folio-signature"] = plan.Styles["FolioSignature"]
 				}
@@ -417,7 +423,27 @@ func signatureCSS(ms ManuscriptConfig) (string, error) {
 	if style.Italic {
 		slant = "italic"
 	}
-	return fmt.Sprintf(`
+	var lines strings.Builder
+	for _, role := range s.lineRoles() {
+		if role.spec == nil {
+			continue
+		}
+		f := role.spec.Font
+		child, e := office.ResolveStyle(f, style.Size)
+		if e != nil {
+			return "", e
+		}
+		italic := "normal"
+		if child.Italic {
+			italic = "italic"
+		}
+		transform := "none"
+		if f.Case == "lower" || f.Case == "upper" {
+			transform = f.Case + "case"
+		}
+		fmt.Fprintf(&lines, "\n.folio-credit-%s { font-size: %.7gem; font-weight: %s; font-style: %s; font-stretch: %s; letter-spacing: %.7gem; text-transform: %s }\n", role.key, child.Size/style.Size, child.CSSWeight(), italic, f.Stretch, child.Tracking/child.Size, transform)
+	}
+	return lines.String() + fmt.Sprintf(`
 .folio-signature { break-inside: avoid; text-align: %s; margin: %.7gem 0 %.7gem; font-size: %.7gem; font-weight: %s; font-style: %s; font-stretch: %s; letter-spacing: %.7gem }
 .folio-signature > p { margin: 0; text-align: inherit; text-indent: 0 }
 .folio-before-signature { break-after: avoid }

@@ -327,6 +327,7 @@ func (b *proseDOCX) inlines(value any, props docxNode, depth int) ([]docxNode, e
 			if len(c) != 2 {
 				return nil, fmt.Errorf("invalid inline code")
 			}
+			childProps.remove("w:rStyle")
 			childProps.children = append(childProps.children, dxVal("rStyle", "FolioMono"))
 			children = []docxNode{docxRun(fmt.Sprint(c[1]), childProps)}
 		case "Link":

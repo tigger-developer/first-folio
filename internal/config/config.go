@@ -33,6 +33,7 @@ type Options struct {
 
 type Config struct {
 	SignatureFamilyExplicit bool
+	SignatureLineFamilies   map[string]bool
 	data                    map[string]any
 	warnings                []string
 }
@@ -168,6 +169,7 @@ func Load(opts Options) (Config, error) {
 		}
 	}
 	unresolved := Config{data: base}
+	families := map[string]bool{}
 	_, explicit := unresolved.Get("folio.manuscript.signature.font.family")
 	if opts.Mode == ModeManuscript {
 		raw, _ := unresolved.Get("folio.manuscript.signature")
@@ -178,6 +180,12 @@ func Load(opts Options) (Config, error) {
 		for k, v := range block {
 			switch k {
 			case "align", "font":
+			case "name", "tagline":
+				line, ok := v.(map[string]any)
+				if !ok || len(line) != 1 || line["font"] == nil {
+					return Config{}, fmt.Errorf("folio.manuscript.signature.%s requires only a font mapping", k)
+				}
+				_, families[k] = unresolved.Get("folio.manuscript.signature." + k + ".font.family")
 			case "space-before", "space-after":
 				s, _ := v.(string)
 				if !fontSizeRE.MatchString(s) || math.IsInf(numericPart(s), 0) {
@@ -202,7 +210,7 @@ func Load(opts Options) (Config, error) {
 			return Config{}, fmt.Errorf("folio.manuscript.hyphenation must be true, false, or auto; got %#v", value)
 		}
 	}
-	return Config{data: base, warnings: warnings, SignatureFamilyExplicit: explicit}, nil
+	return Config{data: base, warnings: warnings, SignatureFamilyExplicit: explicit, SignatureLineFamilies: families}, nil
 }
 
 func (c Config) Get(path string) (any, bool) {

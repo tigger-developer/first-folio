@@ -139,6 +139,18 @@ func officeLayout(cfg Config) (office.Prose, error) {
 		credit.Line = (office.CapHeight(credit) + 0.65*credit.Size) * parseMultiplier(ms.LineSpacing)
 		credit.Align = ms.Signature.Align
 		credit.KeepTogether = true
+		for _, role := range ms.Signature.lineRoles() {
+			if role.spec == nil {
+				continue
+			}
+			child, e := office.ResolveStyle(role.spec.Font, credit.Size)
+			if e != nil {
+				return p, e
+			}
+			child.Character = true
+			credit.Line = math.Max(credit.Line, (office.CapHeight(child)+0.65*child.Size)*parseMultiplier(ms.LineSpacing))
+			p.Styles[role.style] = child
+		}
 		p.Styles["FolioSignature"] = credit
 	}
 	heading := addFont("FolioHeading", ms.Heading.Font)

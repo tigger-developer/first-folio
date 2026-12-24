@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.49"
+version: "0.50"
 last-updated: 2026-12-24
 ---
 
@@ -908,6 +908,24 @@ uses body size. Spacing in em uses the resulting signature size. With
 Use non-negative lengths in em, pt, mm, cm or in, including zero with
 a unit. Font size must be positive. Unknown keys fail validation.
 
+To distinguish the **name** from its **tagline**, add either or both
+overrides under `folio.manuscript.signature`.
+
+```yaml
+folio:
+  manuscript:
+    signature:
+      name:
+        font: {weight: bold}
+      tagline:
+        font: {size: 0.9em, weight: regular}
+```
+
+The first non-empty source line is the name. All later lines form the
+tagline. Wrapping never changes roles. Each override inherits the signature
+font. A 10pt signature with a 0.9em tagline gives 9pt. Inline emphasis
+still applies. Omit both overrides to keep one font throughout.
+
 The usual cascade applies per field, including first-input Markdown YAML.
 Org uses file configuration. EPUB keeps the reader's family unless you set
 a signature family explicitly and Folio can embed it. Readers may override
@@ -1040,6 +1058,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.50 (2026-12-24) Explain optional name and tagline fonts.
 - 0.49 (2026-12-24) Document local manuscript signature typography.
 
 - 0.48 (2026-11-08): Extend dedicated script cover images and prepared backdrops to native editable DOCX title pages.

@@ -24,7 +24,7 @@ type Font struct {
 	LetterSpacing string `yaml:"letter-spacing"`
 }
 
-// FontRolePaths lists every public role governed by the uniform font contract.
+// FontRolePaths lists required roles. Optional signature lines inherit after this pass.
 var FontRolePaths = []string{
 	"folio.page-header.font",
 	"folio.page-footer.font",
@@ -167,6 +167,26 @@ func validateFonts(data map[string]any, mode Mode) error {
 		if err := validateFontBlock(path, block); err != nil {
 			return err
 		}
+	}
+	const signature = "folio.manuscript.signature."
+	for _, role := range []string{"name", "tagline"} {
+		path := signature + role + ".font"
+		value, ok := cfg.Get(path)
+		if !ok {
+			continue
+		}
+		partial, ok := value.(map[string]any)
+		if !ok {
+			return fmt.Errorf("%s must be a mapping", path)
+		}
+		parent, _ := cfg.Get(signature + "font")
+		child := maps.Clone(parent.(map[string]any))
+		child["size"] = "1em"
+		deepMerge(child, partial)
+		if err := validateFontBlock(path, child); err != nil {
+			return err
+		}
+		setPath(data, path, child)
 	}
 	return nil
 }

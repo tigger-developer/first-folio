@@ -177,7 +177,7 @@ func (r *creditReader) file(format, path, text string, first bool) (string, erro
 }
 
 // restore splits only chunks containing allocated standalone paragraphs.
-func (s signatures) restore(blocks []Block, format string) ([]Block, error) {
+func (s signatures) restore(blocks []Block, format string, style SignatureConfig) ([]Block, error) {
 	var result []Block
 	seen := map[string]bool{}
 	for _, b := range blocks {
@@ -209,7 +209,7 @@ func (s signatures) restore(blocks []Block, format string) ([]Block, error) {
 				appendRaw(i - 1)
 			}
 			appendRaw(i)
-			text, err := source.TypstCredit(c.nodes, format)
+			text, err := style.typstCredit(c.nodes, format)
 			if err != nil {
 				return nil, err
 			}

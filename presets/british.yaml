@@ -460,6 +460,11 @@ folio:
       space-after: 0em      # Gap below, also accepts pt, mm, cm or in
       font:
         size: 1em           # Relative to body size. Other fields inherit body values.
+      # Optional overrides inherit the signature font. Sizes use its resolved size.
+      # name:               # First non-empty line
+      #   font: {weight: bold, size: 1em}
+      # tagline:            # All subsequent lines
+      #   font: {weight: regular, size: 0.9em}
 
     quoted-block:
       font:
