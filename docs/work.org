@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W095 - Manuscript signature blocks :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-095
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-24
+:END:
+- Specification :: [[file:../tickets/W095-manuscript-signatures/spec.org][Manuscript signature blocks]] (definition pending).
+
 ** REVIEW D094 - Restore manuscript scene breaks with Pandoc 3.15 :defect:
 :PROPERTIES:
 :CUSTOM_ID: d-094
