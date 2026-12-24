@@ -50,9 +50,9 @@ func Parse(format string, text string) (Document, error) {
 	var err error
 	switch format {
 	case "markdown":
-		doc, err = parseMarkdown(text)
+		doc, err = parseMarkedMarkdown(text, marker)
 	case "org":
-		doc, err = parseOrg(text)
+		doc, err = parseOrg(text, marker)
 	default:
 		return Document{}, fmt.Errorf("unsupported manuscript format: %s", format)
 	}
@@ -66,7 +66,7 @@ func Parse(format string, text string) (Document, error) {
 				b.Text = strings.ReplaceAll(b.Text, marker+" ", "")
 				continue
 			}
-			b.Text, b.OmitContents, b.Unnumbered = decodeHeadingMarker(b.Text, marker)
+			b.Text, b.OmitContents, b.Unnumbered, b.ChapterLayout = decodeHeadingMarker(b.Text, marker)
 			switch b.Kind {
 			case "part":
 				chapter = 0
@@ -89,7 +89,9 @@ func Parse(format string, text string) (Document, error) {
 	return doc, err
 }
 
-func parseMarkdown(text string) (Document, error) {
+func parseMarkdown(text string) (Document, error) { return parseMarkedMarkdown(text, "") }
+
+func parseMarkedMarkdown(text, marker string) (Document, error) {
 	var doc Document
 	var err error
 	text, err = parseMarkdownFrontmatter(&doc.Metadata, text)
@@ -114,7 +116,7 @@ func parseMarkdown(text string) (Document, error) {
 	if err != nil {
 		return Document{}, err
 	}
-	if err := applyChapterOpeningClassifications(blocks, chapterOpenings); err != nil {
+	if err := applyChapterOpeningClassifications(blocks, chapterOpenings, marker); err != nil {
 		return Document{}, err
 	}
 	doc.Blocks = blocks
@@ -192,7 +194,7 @@ func pandocChapterOpeningParagraphs(text string) ([]bool, error) {
 		if err != nil {
 			return nil, err
 		}
-		if level != 2 {
+		if level != 2 && level != 1 {
 			continue
 		}
 		isParagraph := index+1 < len(document.Blocks) &&
@@ -217,10 +219,10 @@ func pandocHeaderLevel(content json.RawMessage) (int, error) {
 	return level, nil
 }
 
-func applyChapterOpeningClassifications(blocks []Block, openings []bool) error {
+func applyChapterOpeningClassifications(blocks []Block, openings []bool, marker string) error {
 	chapter := 0
 	for index := range blocks {
-		if blocks[index].Kind != "chapter" {
+		if blocks[index].Kind != "chapter" && blocks[index].Kind != "part" {
 			continue
 		}
 		if chapter >= len(openings) {
@@ -230,7 +232,7 @@ func applyChapterOpeningClassifications(blocks []Block, openings []bool) error {
 			if index+1 >= len(blocks) || blocks[index+1].Kind != "raw-typst" {
 				return fmt.Errorf("pandoc chapter-opening paragraph has no matching Typst block")
 			}
-			blocks[index+1].ChapterOpening = true
+			blocks[index+1].ChapterOpening = blocks[index].Kind == "chapter" || strings.HasPrefix(blocks[index].Text, marker+"Layout") && marker != ""
 		}
 		chapter++
 	}
@@ -349,7 +351,7 @@ func longestRun(text string, marker byte) int {
 	return longest
 }
 
-func parseOrg(text string) (Document, error) {
+func parseOrg(text, marker string) (Document, error) {
 	text = source.ExcludeOrgLetterSubtrees(text)
 	meta := parseOrgMetadataBlock(text)
 	text = removeOrgPrivateSections(text)
@@ -364,7 +366,7 @@ func parseOrg(text string) (Document, error) {
 	markdown = normalizePandocMarkdownEscapes(markdown)
 	markdown = strings.ReplaceAll(markdown, "<u>", "[")
 	markdown = strings.ReplaceAll(markdown, "</u>", "]{.underline}")
-	doc, err := parseMarkdown(markdown)
+	doc, err := parseMarkedMarkdown(markdown, marker)
 	if err != nil {
 		return Document{}, err
 	}

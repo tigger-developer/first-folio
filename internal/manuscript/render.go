@@ -372,10 +372,18 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 		switch block.Kind {
 		case "part":
 			hc := cfg.Folio.Manuscript.Part
-			if firstPageBlock {
-				lines = seedFirstBlockPhantomSkip(lines, hc.BlankPageBefore)
+			layout := hc
+			skipHeader, skipFooter := partSkipHeader, partSkipFooter
+			if block.ChapterLayout {
+				layout = cfg.Folio.Manuscript.Chapter
+				skipHeader, skipFooter = chapterSkipHeader, chapterSkipFooter
+				notocArg += "chapter-layout: true, "
 			}
-			lines = emitDirective(lines, hc.BlankPageBefore.TypstDirective())
+
+			if firstPageBlock {
+				lines = seedFirstBlockPhantomSkip(lines, layout.BlankPageBefore)
+			}
+			lines = emitDirective(lines, layout.BlankPageBefore.TypstDirective())
 			composed := composeHeadingParts(block, hc)
 			currentPartNumber = effectiveHeadingNumber(block, hc)
 			if block.Unnumbered {
@@ -385,15 +393,15 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			lines = append(lines, fmt.Sprintf(
 				"#folio-part("+notocArg+"first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
 				firstPageBlock,
-				partSkipHeader,
-				partSkipFooter,
+				skipHeader,
+				skipFooter,
 				composed.Name,
 				composed.Number,
 				composed.Prefix,
 				composed.Full,
 				escapeTypstEnumPrefix(caseTransform(composed.Full, hc.CaseTransform)),
 			))
-			lines = emitDirective(lines, hc.BlankPageAfter.TypstDirective())
+			lines = emitDirective(lines, layout.BlankPageAfter.TypstDirective())
 			firstPageBlock = false
 		case "chapter":
 			hc := cfg.Folio.Manuscript.Chapter

@@ -35,6 +35,13 @@ A marked H1 or H2 displays its semantic title with normal heading typography, wi
 
 Apply the same label to the manuscript, contents and EPUB navigation. Honour existing contents, privacy and literal-block rules.
 
+** AC092.3 - Place opening prose beneath a top-level heading :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-092-3
+:END:
+
+On H1 only, =<!-- layout: chapter -->= or =:chapterlayout:= selects chapter spacing, alignment, page breaks, blank pages, running region suppression and opening paragraph style. Preserve part numbering, fields and navigation. The choice is local and independent of =unnumbered= and =notoc=. EPUB retains top-level navigation and reflow.
+
 * Test Definitions
 :PROPERTIES:
 :CUSTOM_ID: test-definitions
@@ -59,7 +66,14 @@ Export both sources to PDF, Typst, DOCX, ODT and EPUB with visible numbering. In
 :CUSTOM_ID: ut-092-1
 :END:
 
-Check Foreword in the body and contents of a reader proof. Verify Part I and Chapter 1 follow it.
+Check that Foreword and Afterword open with prose on the same page and appear at the same contents level as the main part. Check Foreword in the body and contents of a reader proof. Verify Part I and Chapter 1 follow it.
+
+** AT092.2 - Check opening and closing page layout :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-092-2
+:END:
+
+Render both sources with a blank page after ordinary parts. Check that Foreword and Afterword each share a PDF page with their opening prose. Check the Office layout plan, exported labels and EPUB navigation. Include a numbered override and an ordinary part as controls.
 
 * Edge Cases
 :PROPERTIES:
@@ -74,6 +88,8 @@ A marked heading can occur anywhere. A numbered child of an unnumbered part uses
 :END:
 
 Recognize the terminal Markdown comment or Org tag before conversion. Carry the local flag alongside contents membership into the print and Office/EPUB heading models. Compose the visible name before formatting the surrounding heading.
+
+Carry the chapter layout flag separately through both readers. Select the chapter layout after composing the part label and preserve H1 in Typst and the Office and EPUB document models.
 
 * Delivery Handoff
 :PROPERTIES:

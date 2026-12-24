@@ -162,7 +162,7 @@ func parseOffice(format, text string, imageSource func(string) (string, error)) 
 			if !strings.HasPrefix(first, marker) {
 				continue
 			}
-			rest, unlisted, unnumbered := decodeHeadingMarker(first, marker)
+			rest, unlisted, unnumbered, layout := decodeHeadingMarker(first, marker)
 			if rest == "" {
 				h[2] = spans[1:]
 			} else {
@@ -174,6 +174,9 @@ func parseOffice(format, text string, imageSource func(string) (string, error)) 
 			}
 			if unnumbered {
 				classes = append(classes, "folio-unnumbered")
+			}
+			if layout {
+				classes = append(classes, "folio-chapter-layout")
 			}
 			h[1] = office.Attr("", classes)
 		}
@@ -271,6 +274,10 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 				}
 				seeded[kind] = true
 			}
+			chapterLayout := level == 2 || level == 1 && headingHasClass(c, "folio-chapter-layout")
+			if chapterLayout {
+				hc = cfg.Folio.Manuscript.Chapter
+			}
 			role = fmt.Sprintf("FolioHeadingLevel%dInstance%d", int(level), i)
 			style := plan.Styles["FolioHeading"]
 			if level <= 2 {
@@ -283,13 +290,13 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			boundary := office.Boundary{Before: string(hc.BlankPageBefore), After: string(hc.BlankPageAfter), Break: hc.PageBreakBefore, Body: level <= 2, NumberFormat: cfg.Folio.Manuscript.PageNumbering.BodyFormat, Reset: (firstBodyHeading && cfg.Folio.Manuscript.PageNumbering.BodyReset != "never")}
 			boundary.SkipHeader = hc.SkipHeader
 			boundary.SkipFooter = hc.SkipFooter
-			if level == 1 && officePartOwnPage(doc.Blocks, i, cfg.Folio.Manuscript) {
+			if level == 1 && !chapterLayout && officePartOwnPage(doc.Blocks, i, cfg.Folio.Manuscript) {
 				boundary.Vertical = hc.VerticalAlign
 				if hc.VerticalAlign != "" && hc.VerticalAlign != "top" {
 					plan.Placements[role] = office.Placement{Vertical: hc.VerticalAlign, Horizontal: hc.Align, Group: role}
 				}
 			}
-			if level == 2 {
+			if chapterLayout {
 				style.Before, err = officeChapterPosition(hc.Position, plan.Page, plan.Styles["FolioBody"].Size)
 				if err != nil {
 					return plan, err
@@ -318,7 +325,7 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			node.Content = c
 			// Pandoc custom paragraph styles are carried by a Div around the heading.
 			blocks = append(blocks, office.N("Div", []any{office.Attr("", nil, []string{"custom-style", role}), []office.Node{node}}))
-			previousChapter = level == 2
+			previousChapter = chapterLayout
 			continue
 		case "HorizontalRule":
 			blocks = append(blocks, office.Paragraph("FolioScene", office.Text(cfg.Folio.Manuscript.SceneBreak.Marker)))

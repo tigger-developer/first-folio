@@ -109,6 +109,8 @@ for a general Markdown standard or every extension available in the parser.
 A trailing `<!-- notoc -->` on an ATX heading omits its branch from generated contents, including EPUB navigation. Body headings, numbering, links and PDF bookmarks retain their ordinary behaviour. A peer or shallower heading ends the exclusion. `noexport` takes precedence when both directives occur.
 A trailing `<!-- unnumbered -->` comment on a part or chapter prints only its title and skips its counter. Contents membership and child numbering follow their usual rules.
 
+On H1 only, `<!-- layout: chapter -->` selects chapter positioning, alignment, spacing, page breaks, blank pages, header and footer suppression and opening paragraph style. The heading keeps its part number policy, running fields and contents level. The next part uses its usual layout. Combine the two directives for an unnumbered opening or closing section, for example `# Afterword <!-- unnumbered --> <!-- layout: chapter -->`.
+
 The existing parser excludes private sections marked by a heading followed by
 an HTML comment containing the word `noexport`, ending at the next heading of
 the same or a higher level. It also excludes standalone HTML-comment notes.

@@ -298,7 +298,7 @@ func officePartOwnPage(blocks []office.Node, index int, cfg ManuscriptConfig) bo
 		return false
 	}
 	heading := cfg.Chapter
-	if level == 1 {
+	if level == 1 && !headingHasClass(content, "folio-chapter-layout") {
 		heading = cfg.Part
 	}
 	return heading.PageBreakBefore || heading.BlankPageBefore != "" && heading.BlankPageBefore != "false"

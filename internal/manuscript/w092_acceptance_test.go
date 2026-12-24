@@ -16,9 +16,9 @@ func TestAT092Unnumbered(t *testing.T) {
 		dir := t.TempDir()
 		input := filepath.Join(dir, "book."+format)
 		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    toc: {enabled: true, include-parts: true, include-chapters: true}\n    part: {show-number: true, show-name: true, prefix: 'Part ', separator: '. ', number-format: I}\n    chapter: {show-number: true, show-name: true, prefix: 'Chapter ', separator: '. ', number-format: '1'}\n")
-		src := "---\ntitle: Proof\n---\n# Foreword <!-- unnumbered -->\n\nOpening.\n\n# Main\n\n## Character\n\nIntro.\n\n## Interlude <!-- unnumbered -->\n\nMiddle.\n\n## Return\n\nLast.\n"
+		src := "---\ntitle: Proof\n---\n# Foreword <!-- unnumbered --> <!-- layout: chapter -->\n\nOpening.\n\n# Main\n\n## Character\n\nIntro.\n\n## Interlude <!-- unnumbered -->\n\nMiddle.\n\n## Return\n\nLast.\n"
 		if format == "org" {
-			src = "#+TITLE: Proof\n* Foreword :unnumbered:\n\nOpening.\n\n* Main\n** Character\n\nIntro.\n\n** Interlude :unnumbered:\n\nMiddle.\n\n** Return\n\nLast.\n"
+			src = "#+TITLE: Proof\n* Foreword :unnumbered:chapterlayout:\n\nOpening.\n\n* Main\n** Character\n\nIntro.\n\n** Interlude :unnumbered:\n\nMiddle.\n\n** Return\n\nLast.\n"
 		}
 		writeFile(t, input, src)
 		for _, ext := range []string{"pdf", "typ", "docx", "odt", "epub"} {
@@ -57,6 +57,9 @@ func TestAT092Unnumbered(t *testing.T) {
 					}
 					text = string(data)
 				}
+				if strings.Contains(strings.ToLower(text), "layout") {
+					t.Errorf("directive leaked into %s", ext)
+				}
 				text = strings.ToLower(strings.Join(strings.Fields(text), " "))
 				for _, want := range []string{"foreword", "part i. main", "chapter 1. character", "interlude", "chapter 2. return"} {
 					if strings.Count(text, want) < 2 {
@@ -69,6 +72,42 @@ func TestAT092Unnumbered(t *testing.T) {
 					}
 				}
 			})
+		}
+	}
+}
+
+func TestAT092ChapterLayout(t *testing.T) {
+	bin := buildFontCLI(t)
+	for format, src := range map[string]string{
+		"md":  "---\ntitle: Proof\n---\n# Foreword <!-- unnumbered --> <!-- layout: chapter -->\n\nOpening prose.\n\n# Main\n\nDivider prose.\n\n# Afterword <!-- layout: chapter --> <!-- unnumbered -->\n\nClosing prose.\n",
+		"org": "#+TITLE: Proof\n* Foreword :unnumbered:chapterlayout:\n\nOpening prose.\n\n* Main\n\nDivider prose.\n\n* Afterword :chapterlayout:unnumbered:\n\nClosing prose.\n",
+	} {
+		dir := t.TempDir()
+		input := filepath.Join(dir, "book."+format)
+		writeFile(t, input, src)
+		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    part: {blank-page-after: true, show-name: true}\n    chapter: {blank-page-after: false, page-break-before: true}\n")
+		out := filepath.Join(dir, "book.pdf")
+		if msg, err := epubConvert(t, bin, dir, input, out); err != nil {
+			t.Fatal(err, msg)
+		}
+		data, err := exec.Command("pdftotext", "-layout", out, "-").Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages := strings.Split(strings.ToLower(string(data)), "\f")
+		for title, prose := range map[string]string{"foreword": "opening prose", "afterword": "closing prose", "main": "divider prose"} {
+			found := false
+			for _, page := range pages {
+				if strings.Contains(page, prose) {
+					found = true
+					if strings.Contains(page, title) != (title != "main") {
+						t.Errorf("%s %s: %q", format, title, page)
+					}
+				}
+			}
+			if !found {
+				t.Errorf("%s missing %s: %q", format, prose, pages)
+			}
 		}
 	}
 }

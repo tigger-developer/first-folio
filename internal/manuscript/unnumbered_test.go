@@ -64,3 +64,56 @@ func TestUnnumberedIsLocalWithinNotocBranch(t *testing.T) {
 		}
 	}
 }
+
+func TestUnnumberedChapterLayout(t *testing.T) {
+	for format, src := range map[string]string{
+		"markdown": "# Foreword <!-- layout: chapter --> <!-- notoc --> <!-- unnumbered -->\n\nOpening.\n\n# Main\n\nBody.\n\n# Closing <!-- layout: chapter -->\n\nEnd.\n",
+		"org":      "* Foreword :chapterlayout:notoc:unnumbered:\n\nOpening.\n\n* Main\n\nBody.\n\n* Closing :chapterlayout:\n\nEnd.\n",
+	} {
+		doc, err := Parse(format, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(doc.Blocks) != 6 {
+			t.Fatalf("%s: %+v", format, doc.Blocks)
+		}
+		for i, name := range []string{"Foreword", "Main", "Closing"} {
+			b := doc.Blocks[2*i]
+			if b.Kind != "part" || b.Name != name || b.Number != i || b.OmitContents != (i == 0) || b.Unnumbered != (i == 0) || doc.Blocks[2*i+1].ChapterOpening != (i != 1) {
+				t.Errorf("%s: %+v", format, doc.Blocks[2*i:2*i+2])
+			}
+		}
+	}
+}
+
+func TestUnnumberedOfficeChapterLayout(t *testing.T) {
+	cfg, err := LoadConfig(t.TempDir(), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms := &cfg.Folio.Manuscript
+	ms.Part.BlankPageAfter = "true"
+	ms.Chapter.BlankPageAfter = "false"
+	ms.Chapter.SkipHeader = true
+	ms.Part.SkipHeader = false
+	ms.Chapter.Align = "left"
+	ms.Part.Align = "center"
+	for format, src := range map[string]string{
+		"markdown": "# Foreword <!-- unnumbered --> <!-- layout: chapter -->\n\nOpening.\n\n# Main\n",
+		"org":      "* Foreword :unnumbered:chapterlayout:\n\nOpening.\n\n* Main\n",
+	} {
+		doc, meta, err := parseOffice(format, src, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plan, err := officePlan(doc, meta, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		first, last := "FolioHeadingLevel1Instance0", "FolioHeadingLevel1Instance2"
+		b := plan.Boundaries[first]
+		if b.Fields["part"] != "Foreword" || b.Fields["chapter"] != "" || !b.SkipHeader || b.After != "false" || plan.Styles[first].Align != "left" || plan.Boundaries[last].After != "true" || plan.Styles[last].Align != "center" {
+			t.Errorf("%s: %+v", format, plan.Boundaries)
+		}
+	}
+}

@@ -24,6 +24,7 @@ type Block struct {
 	Text           string
 	Lang           string
 	ChapterOpening bool
+	ChapterLayout  bool
 	OmitContents   bool
 	Unnumbered     bool
 	// AC18.1 / AC18.2: semantic-authoring fields for part and chapter blocks.

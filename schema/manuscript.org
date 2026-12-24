@@ -93,6 +93,8 @@ spacing belong to [[file:../docs/config.md][manuscript configuration]].
 A terminal =:notoc:= tag omits a heading and its descendants from generated contents, including EPUB navigation. Body headings, numbering, links and PDF bookmarks retain their ordinary behaviour. A peer or shallower heading ends the exclusion. If both tags occur, =:noexport:= takes precedence.
 A terminal =:unnumbered:= tag on a part or chapter prints only its title and skips its counter. Contents membership and child numbering follow their usual rules.
 
+On H1 only, =:chapterlayout:= selects chapter positioning, alignment, spacing, page breaks, blank pages, header and footer suppression and opening paragraph style. The heading keeps its part number policy, running fields and contents level. The next part uses its usual layout. Combine the two directives for an unnumbered opening or closing section, for example =* Afterword :unnumbered:chapterlayout:=.
+
 A heading tagged =:noexport:= excludes that heading and its descendants until
 the next heading of the same or a higher level.
 

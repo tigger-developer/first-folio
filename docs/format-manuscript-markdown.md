@@ -37,6 +37,7 @@ Supported frontmatter fields are `title`, `subtitle`, `author`, `attribution`, `
 | Blockquotes, links, lists, and tables | Supporting prose elements illustrated by the manuscript example |
 | `## Keep reading <!-- notoc -->` | Keep this section and its children in reading order and omit them from generated contents and EPUB navigation. PDF bookmarks and editor headings remain available. |
 | `# Foreword <!-- unnumbered -->` | On a part or chapter, retain the title in the body and contents and skip its counter. Children keep their own numbering. |
+| `# Afterword <!-- unnumbered --> <!-- layout: chapter -->` | Keep a top-level contents entry and start the prose under the heading. Use `<!-- layout: chapter -->` alone for a numbered part with chapter layout. |
 | HTML comments | Private notes, excluded |
 | Heading ending with an HTML comment containing `noexport` | Private section excluded until the next same-or-higher heading |
 

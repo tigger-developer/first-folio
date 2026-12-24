@@ -99,7 +99,7 @@
   v(0.4em)
 }
 
-#let folio-part(first: false, skip-header: false, skip-footer: false, notoc: false, name: "", number: "", prefix: "", full: "", body) = {
+#let folio-part(first: false, skip-header: false, skip-footer: false, chapter-layout: false, notoc: false, name: "", number: "", prefix: "", full: "", body) = {
   // Legacy state for backward compat (returns the full body as content).
   state("folio-current-part").update(body)
   state("folio-current-chapter").update([])
@@ -112,7 +112,8 @@
   state("folio-current-chapter-number").update("")
   state("folio-current-chapter-prefix").update("")
   state("folio-current-chapter-full").update("")
-  if not first and {{.Config.Folio.Manuscript.Part.PageBreakBefore}} {
+  let break-before = if chapter-layout { {{.Config.Folio.Manuscript.Chapter.PageBreakBefore}} } else { {{.Config.Folio.Manuscript.Part.PageBreakBefore}} }
+  if not first and break-before {
     pagebreak(weak: true)
   }
   // Seed the display-page offset at the first body block so page tokens start at 1.
@@ -138,13 +139,15 @@
       state("folio-skip-footer-pages", ()).update(pages => pages + (pg,))
     }
   }
-  align({{.Config.Folio.Manuscript.Part.Align}} + {{.PartVertical}})[
+  if chapter-layout { v({{.ChapterPosition}}) }
+  align(if chapter-layout { {{.Config.Folio.Manuscript.Chapter.Align}} } else { {{.Config.Folio.Manuscript.Part.Align}} + {{.PartVertical}} })[
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.Heading.Font}}
     )[
       #heading(level: 1, outlined: {{.Config.Folio.Manuscript.TOC.IncludeParts}} and not notoc, bookmarked: {{.Config.Folio.Manuscript.TOC.IncludeParts}})[#folio-font-stretch({{.Config.Folio.Manuscript.Heading.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.Heading.Font.Case}}, body)]
     ]
   ]
+  if chapter-layout { v({{.Config.Folio.Manuscript.Chapter.SpaceAfter}}) }
 }
 
 #let folio-chapter(first: false, skip-header: false, skip-footer: false, notoc: false, name: "", number: "", prefix: "", full: "", body) = {

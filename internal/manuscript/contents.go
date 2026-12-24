@@ -13,7 +13,7 @@ import (
 // A source-unique token survives both Org-to-Markdown and Markdown-to-Typst.
 // Decode it only on semantic headings; document text can never collide with it.
 func prepareContents(format, text string) (string, string) {
-	if !strings.Contains(text, "notoc") && !strings.Contains(text, "unnumbered") {
+	if !strings.Contains(text, "notoc") && !strings.Contains(text, "unnumbered") && !strings.Contains(text, "layout") {
 		return text, ""
 	}
 	marker := "FolioUnlistedHeading"
@@ -44,44 +44,37 @@ func prepareContents(format, text string) (string, string) {
 			level = 0
 		}
 		title := strings.TrimSpace(h.Text)
-		unnumbered := false
-		if h.Level <= 2 {
-			title, unnumbered = stripUnnumbered(format, title)
-		}
-		marked := false
-		if format == "markdown" {
-			const directive = "<!-- notoc -->"
-			if strings.HasSuffix(title, directive) {
-				title = strings.TrimSpace(strings.TrimSuffix(title, directive))
-				marked = true
+		var marked, unnumbered, layout bool
+		for {
+			old := title
+			var ok bool
+			title, ok = stripHeadingDirective(format, title, "notoc", "notoc")
+			marked = marked || ok
+			if h.Level <= 2 {
+				title, ok = stripHeadingDirective(format, title, "unnumbered", "unnumbered")
+				unnumbered = unnumbered || ok
 			}
-		} else {
-			fields := strings.Fields(title)
-			if len(fields) > 0 {
-				group := fields[len(fields)-1]
-				if strings.HasPrefix(group, ":") && strings.HasSuffix(group, ":") && strings.Contains(group, ":notoc:") {
-					remaining := strings.ReplaceAll(group, ":notoc:", ":")
-					title = strings.TrimSpace(strings.TrimSuffix(title, group))
-					if remaining != ":" {
-						title += " " + remaining
-					}
-					marked = true
-				}
+			if h.Level == 1 {
+				title, ok = stripHeadingDirective(format, title, "layout: chapter", "chapterlayout")
+				layout = layout || ok
 			}
-		}
-		if marked && h.Level <= 2 && !unnumbered {
-			title, unnumbered = stripUnnumbered(format, title)
+			if title == old {
+				break
+			}
 		}
 		if marked && level == 0 {
 			level = h.Level
 		}
-		if level != 0 || unnumbered {
+		if level != 0 || unnumbered || layout {
 			token := marker
+			if layout {
+				token += "Layout"
+			}
 			if unnumbered {
 				token += "Bare"
-				if level != 0 {
-					token += "Unlisted"
-				}
+			}
+			if level == 0 {
+				token += "Listed"
 			}
 			changed = true
 			lines[i] = line[:h.Level] + " " + token + " " + title
@@ -93,9 +86,9 @@ func prepareContents(format, text string) (string, string) {
 	return strings.Join(lines, "\n"), marker
 }
 
-func stripUnnumbered(format, title string) (string, bool) {
+func stripHeadingDirective(format, title, comment, tag string) (string, bool) {
 	if format == "markdown" {
-		t, ok := strings.CutSuffix(title, "<!-- unnumbered -->")
+		t, ok := strings.CutSuffix(title, "<!-- "+comment+" -->")
 		return strings.TrimSpace(t), ok
 	}
 	fields := strings.Fields(title)
@@ -103,10 +96,10 @@ func stripUnnumbered(format, title string) (string, bool) {
 		return title, false
 	}
 	group := fields[len(fields)-1]
-	if !strings.HasPrefix(group, ":") || !strings.HasSuffix(group, ":") || !strings.Contains(group, ":unnumbered:") {
+	if !strings.HasPrefix(group, ":") || !strings.HasSuffix(group, ":") || !strings.Contains(group, ":"+tag+":") {
 		return title, false
 	}
-	remaining := strings.ReplaceAll(group, ":unnumbered:", ":")
+	remaining := strings.ReplaceAll(group, ":"+tag+":", ":")
 	title = strings.TrimSpace(strings.TrimSuffix(title, group))
 	if remaining != ":" {
 		title += " " + remaining
@@ -114,13 +107,16 @@ func stripUnnumbered(format, title string) (string, bool) {
 	return title, true
 }
 
-func decodeHeadingMarker(text, marker string) (title string, unlisted, unnumbered bool) {
-	for _, suffix := range []string{"BareUnlisted", "Bare", ""} {
-		if tail, ok := strings.CutPrefix(text, marker+suffix); ok {
-			return strings.TrimSpace(tail), suffix != "Bare", suffix != ""
-		}
+func decodeHeadingMarker(text, marker string) (title string, unlisted, unnumbered, layout bool) {
+	tail, ok := strings.CutPrefix(text, marker)
+	if !ok || marker == "" {
+		return text, false, false, false
 	}
-	return text, false, false
+	tail, layout = strings.CutPrefix(tail, "Layout")
+	tail, unnumbered = strings.CutPrefix(tail, "Bare")
+	tail, listed := strings.CutPrefix(tail, "Listed")
+	unlisted = !listed
+	return strings.TrimSpace(tail), unlisted, unnumbered, layout
 }
 
 // manuscriptLiteralLine protects examples from heading and privacy directives.
