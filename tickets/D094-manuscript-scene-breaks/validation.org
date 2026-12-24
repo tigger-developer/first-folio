@@ -1,0 +1,37 @@
+#+TITLE: D094 manuscript scene break evidence
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT094.1 - Parse both writers and protect literals :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-094-1-result
+:COMMAND: go test ./internal/manuscript -run 'Test(SceneBreak|MarkdownSectionBreaks|OrgInlineMarkup)' -count=1
+:REVISION: 6af3b7fa885cb5a71ed3efe321d367b43106a402
+:EVIDENCE: Reproduced raw divider leakage and misclassified literal examples. Both tokens and both readers passed after correction. The source package and lint passed.
+:END:
+
+** GREEN AT094.1 - Count configured markers in eight exports :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-094-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT094|SceneBreak|MarkdownSectionBreaks|OrgInlineMarkup|AT093)' -count=1
+:REVISION: 6af3b7fa885cb5a71ed3efe321d367b43106a402
+:EVIDENCE: Both PDFs failed compilation before correction. EPUB initially omitted the configured marker. All eight exports now contain three XYZ markers. EPUB also contains three separator roles and chapter navigation.
+:END:
+
+** GREEN OT094.1 - Reproduce the reported book and validate a sample EPUB :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-094-1-result
+:COMMAND: Run folio manuscript on a temporary copy, count markers with pdftotext and inspect a sample using epubcheck.
+:REVISION: 6af3b7fa885cb5a71ed3efe321d367b43106a402
+:EVIDENCE: Pandoc 3.9.0.2 emitted three horizontalrule tokens and 3.15 emitted three divider calls for the same sample. The 3.15 book conversion produced 416 pages, 54 Typst calls and 54 printed markers. A part and chapter EPUB passed EPUBCheck with no warnings.
+:END:
+
+** AMBER UT094.1 - Inspect the regenerated edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-094-1-result
+:REASON: Operator review of the normal workflow remains open.
+:END:
+
+A separate chapter-only EPUB sample with a single H2 named Chapter failed navigation validation both with and without scene breaks. The operator's existing EPUB passed EPUBCheck.

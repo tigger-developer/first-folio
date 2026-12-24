@@ -1,0 +1,71 @@
+---
+schema: sdlc-audit-record/v1
+ticket: D094
+history: []
+resets: []
+reviews:
+- id: delivery-code-c1-r1
+  timestamp: '2026-12-24T17:05:05Z'
+  profile: SDLC
+  gate: delivery-code
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 6af3b7fa885cb5a71ed3efe321d367b43106a402
+    delta: D094 validation.org evidence
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Emergency delivery-code criteria in REVIEW.md, D094 and both manuscript schemas.
+  evidence:
+  - Reviewed CLI output tests, literal fences, both readers, the Typst block split
+    and EPUB text nodes. The same source samples generate three configured markers
+    in all eight exports. EPUB uses escaped text and a semantic separator. No new
+    dependencies, permissions or external services.
+  - The manuscript and source package suites, targeted acceptance checks, lint and
+    readiness passed. A temporary copy reproduced all 54 breaks in the printed PDF.
+    The project source guides and schemas describe the supported markers.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - The full book used Pandoc 3.15. Older writer verified at token and parser boundaries.
+    Operator review pending. Separate chapter-only navigation issue recorded in validation.
+- id: definition-c1-r1
+  timestamp: '2026-12-24T17:05:05Z'
+  profile: SDLC
+  gate: definition
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 6af3b7fa885cb5a71ed3efe321d367b43106a402
+    delta: D094 validation.org evidence
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Emergency definition criteria in REVIEW.md, D094 and both manuscript schemas.
+  evidence:
+  - The emergency specification traces the failed manuscript PDF to a changed Pandoc
+    representation. Both input conventions, protected literals and marker presentation
+    are covered by regression, export and proof checks.
+  - The existing parser and renderer boundaries match the architecture and product
+    vision. The change retains the existing marker setting and excludes new style
+    controls. No advance approval is assumed.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - The full book used Pandoc 3.15. Older writer verified at token and parser boundaries.
+    Operator review pending. Separate chapter-only navigation issue recorded in validation.
