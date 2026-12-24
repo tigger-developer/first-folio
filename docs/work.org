@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** REVIEW W095 - Manuscript signature blocks :feature:
+** ACTIVE W095 - Manuscript signature blocks :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-095
 :PRIORITY: UNASSIGNED
