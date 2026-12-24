@@ -70,7 +70,7 @@ validators. See [source configuration](../docs/config.md#manuscript-source-confi
 | `## Chapter 1` | Chapter |
 | `### Section` and deeper headings | Local section |
 | Plain paragraphs separated by blank lines | Prose |
-| `***` or `---` on its own line, with blank lines around it | Scene break |
+| `***`, `---` or `___` on its own line, with blank lines around it | Scene break |
 
 Only hash-prefixed headings are supported. Underlined headings are not.
 The scene-break marker defaults to a centred `#` in rendered output.

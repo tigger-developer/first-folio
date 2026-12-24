@@ -60,7 +60,7 @@ They are documented contract fields, not verified current source overrides.
 | =** Chapter 1= | Chapter |
 | =*** Section= and deeper headings | Local section |
 | Plain paragraphs separated by blank lines | Prose |
-| =-----= or =_____= alone on a line | Scene break |
+| Five or more hyphens or underscores (=-----= or =_____=) alone on a line | Scene break |
 
 Part and chapter headings are prose divisions, not acts and scenes. Chapter
 and part numbering and page layout are controlled by manuscript configuration.

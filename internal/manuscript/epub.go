@@ -119,6 +119,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 	}
 	css := filepath.Join(dir, "manuscript.css")
 	styles := "img,svg { max-width: 100%; height: auto } pre { white-space: pre-wrap }"
+	styles += "\n.folio-scene-break { text-align: center; margin: 1em 0; text-indent: 0 }"
 	ms := cfg.Folio.Manuscript
 	for _, rule := range []struct {
 		selector string
@@ -190,6 +191,12 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, 
 	var entries []office.Node
 	ms := cfg.Folio.Manuscript
 	for i, node := range doc.Blocks {
+		if node.Type == "HorizontalRule" {
+			attr := office.Attr("", []string{"folio-scene-break"}, []string{"role", "separator"})
+			marker := office.N("Plain", office.Text(ms.SceneBreak.Marker))
+			doc.Blocks[i] = office.N("Div", []any{attr, []office.Node{marker}})
+			continue
+		}
 		if node.Type != "Header" {
 			continue
 		}

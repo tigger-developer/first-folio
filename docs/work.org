@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** REVIEW D094 - Restore manuscript scene breaks with Pandoc 3.15 :defect:
+:PROPERTIES:
+:CUSTOM_ID: d-094
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-24
+:END:
+- Specification :: [[file:../tickets/D094-manuscript-scene-breaks/spec.org][Restore manuscript scene breaks with Pandoc 3.15]].
+
 ** REVIEW D093 - Match manuscript contents to printed page numbers :defect:
 :PROPERTIES:
 :CUSTOM_ID: d-093

@@ -25,7 +25,7 @@ Supported frontmatter fields are `title`, `subtitle`, `author`, `attribution`, `
 | `## Chapter 1` | Chapter start page |
 | `### Section` and deeper | Local section heading |
 | Plain paragraphs | Body prose |
-| `***` or `---` on its own line, surrounded by blank lines | Section break, rendered as the configured manuscript scene-break marker |
+| `***`, `---` or `___` on its own line, surrounded by blank lines | Section break, rendered as the configured manuscript scene-break marker |
 | `**bold**` | Bold text |
 | `*italic*` | Italic text |
 | `~~deleted~~` | Strikethrough text |

@@ -184,7 +184,7 @@ func (p *parser) parseBlocks(lines []string, depth int) ([]Node, error) {
 			i++
 			continue
 		}
-		if rule(trim, p.format) {
+		if IsThematicBreak(trim, p.format) {
 			if err := p.appendBlock(&out, node("HorizontalRule", nil)); err != nil {
 				return nil, err
 			}
@@ -251,7 +251,7 @@ func (p *parser) parseBlocks(lines []string, depth int) ([]Node, error) {
 			if value == "" {
 				break
 			}
-			if len(paragraph) > 0 && (next.Kind != "text" || rule(value, p.format) || strings.HasPrefix(strings.ToLower(value), "#+begin_") || strings.HasPrefix(value, "```")) {
+			if len(paragraph) > 0 && (next.Kind != "text" || IsThematicBreak(value, p.format) || strings.HasPrefix(strings.ToLower(value), "#+begin_") || strings.HasPrefix(value, "```")) {
 				break
 			}
 			paragraph = append(paragraph, value)
@@ -300,7 +300,8 @@ func standalone(text, format string) (string, bool) {
 	return text[1 : len(text)-1], true
 }
 
-func rule(text, format string) bool {
+// IsThematicBreak recognises a trimmed standalone rule in the source format.
+func IsThematicBreak(text, format string) bool {
 	if format == "org" {
 		return len(text) >= 5 && (strings.Trim(text, "-") == "" || strings.Trim(text, "_") == "")
 	}

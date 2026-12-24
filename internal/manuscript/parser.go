@@ -393,7 +393,11 @@ func runPandoc(from string, to string, text string) (string, error) {
 
 func rejectUnsupportedMarkdown(text string) error {
 	lines := strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n")
+	var fence string
 	for index, raw := range lines {
+		if manuscriptLiteralLine("markdown", raw, &fence) {
+			continue
+		}
 		lineNumber := index + 1
 		line := strings.TrimSpace(raw)
 		if line == "" {
@@ -416,7 +420,7 @@ func rejectUnsupportedMarkdown(text string) error {
 }
 
 func isMarkdownSectionBreak(line string) bool {
-	return line == "***" || line == "---"
+	return line == "***" || line == "---" || line == "___"
 }
 
 func isBlankMarkdownNeighbour(lines []string, index int) bool {
@@ -505,10 +509,11 @@ func stripRawOrgBlocks(text string) string {
 func replaceOrgSectionBreaksWithSentinel(text string) string {
 	var out []string
 	scanner := bufio.NewScanner(strings.NewReader(text))
+	var fence string
 	for scanner.Scan() {
 		line := scanner.Text()
 		trimmed := strings.TrimSpace(line)
-		if trimmed == "-----" || trimmed == "_____" {
+		if !manuscriptLiteralLine("org", line, &fence) && source.IsThematicBreak(trimmed, "org") {
 			out = append(out, "FOLIOSECTIONBREAKTOKEN")
 			continue
 		}
@@ -600,28 +605,28 @@ func pandocTypstBlocks(typst string) ([]Block, error) {
 	partNumber := 0
 	chapterNumber := 0
 	flushRaw := func() {
-		var chunk []string
-		flushChunk := func() {
-			text := strings.TrimSpace(strings.Join(chunk, "\n"))
-			if text != "" {
-				blocks = append(blocks, Block{Kind: "raw-typst", Text: text})
-			}
-			chunk = nil
+		text := strings.TrimSpace(strings.Join(raw, "\n"))
+		if text != "" {
+			blocks = append(blocks, Block{Kind: "raw-typst", Text: text})
 		}
-		for _, line := range raw {
-			if strings.TrimSpace(line) == "#horizontalrule" {
-				flushChunk()
-				blocks = append(blocks, Block{Kind: "scene-break"})
-				continue
-			}
-			chunk = append(chunk, line)
-		}
-		flushChunk()
 		raw = nil
 	}
+	var fence string
 	scanner := bufio.NewScanner(strings.NewReader(typst))
 	for scanner.Scan() {
 		line := scanner.Text()
+		// Pandoc emits backtick fences for raw Typst code examples.
+		if manuscriptLiteralLine("markdown", line, &fence) {
+			raw = append(raw, line)
+			continue
+		}
+		// Pandoc 3.15 changed the Typst representation of HorizontalRule.
+		switch strings.TrimSpace(line) {
+		case "#horizontalrule", "#divider()":
+			flushRaw()
+			blocks = append(blocks, Block{Kind: "scene-break"})
+			continue
+		}
 		if isPandocTypstLabel(line) {
 			continue
 		}

@@ -36,7 +36,7 @@ Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, 
 | `** Chapter 1` | Chapter start page |
 | `*** Section` and deeper | Local section heading |
 | Plain paragraphs | Body prose |
-| `-----` or `_____` on its own line | Section break, rendered as the configured manuscript scene-break marker |
+| Five or more hyphens or underscores (`-----` or `_____`) on its own line | Section break, rendered as the configured manuscript scene-break marker |
 | `*bold*` | Bold text |
 | `/italic/` | Italic text |
 | `_marked_` | Pale yellow (`#FFF59D`) highlighting in PDF; underline in DOCX and ODT |

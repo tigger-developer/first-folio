@@ -1,0 +1,90 @@
+#+TITLE: D094 - Restore manuscript scene breaks with Pandoc 3.15
+#+SCHEMA: 12
+#+STARTUP: overview
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+Restore manuscript PDF conversion and honour the configured scene marker across PDF, DOCX, ODT and EPUB.
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator authorized emergency correction after a manuscript containing 54 scene breaks failed with an undefined Typst divider. Pandoc 3.15 changed its horizontal rule output.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC094.1 - Recognize both writers and protect literal text :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-094-1
+:END:
+
+Accept standalone Markdown =***=, =---= and =___= between blank lines and Org runs of at least five hyphens or underscores. Preserve YAML boundaries, rejection of unsupported Setext headings and literal examples. Accept both Pandoc Typst representations.
+
+** AC094.2 - Render one configured marker per break :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-094-2
+:END:
+
+Keep the centred default hash and support the existing marker setting in PDF, DOCX, ODT and EPUB. Keep EPUB separators semantic. Additional rendering styles are outside this correction.
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT094.1 - Parse both writers and protect literals :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-094-1
+:END:
+
+Compare both Pandoc tokens inside and outside raw examples. Count scene breaks with both readers, YAML delimiters and fenced examples.
+
+** AT094.1 - Count configured markers in eight exports :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-094-1
+:END:
+
+Convert both inputs to all four formats and extract visible text. Require three XYZ markers in each.
+
+** OT094.1 - Reproduce the reported book and validate a sample EPUB :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-094-1
+:END:
+
+Render a temporary copy with the 6x9 preset. Compare source count, generated calls and printed markers. Check both installed Pandoc writers and inspect an EPUB with parts and chapters using EPUBCheck.
+
+** UT094.1 - Inspect the regenerated edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-094-1
+:END:
+
+Run the usual manuscript workflow and inspect the scene transition following the first break.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+Fenced examples can contain divider commands. Org underscores are a Folio extension. The quotation converter warnings are independent.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Recognize standalone =#horizontalrule= and =#divider()= during Typst block parsing outside fences. Flush preceding prose and append the existing scene block. Share Org rule recognition with the native reader. Keep Office styling and use an EPUB separator with a centred text node containing the marker.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Retrospective emergency record. No change to the installed application or live manuscript.
