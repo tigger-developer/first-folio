@@ -34,3 +34,32 @@ reviews:
     provisional_conditions: []
     limitations:
       - "Definition only. No implementation or execution results. Pagination in Word and reading systems remains viewer controlled. Operator sign-off is pending."
+  - id: test-code-c1-r1
+    timestamp: '2026-12-24T18:04:18Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 22e2d3c93b5cd3918f4dd64badd39d07eacd4779
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - W095 signed source, typography, safety and pagination contract and SDLC testing
+      and review criteria
+    evidence:
+    - Read CLI fixtures, helper isolation, native and measured artefact assertions.
+      All four automated groups failed as intended on the test-only revision. Controls
+      passed. Test-code readiness returned ready.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
