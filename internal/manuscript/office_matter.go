@@ -81,7 +81,9 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 		if len(title) > 0 {
 			first := title[0].Content.([]any)[0].([]any)[2].([][]string)[0][1]
 			p.Boundaries[first] = office.Boundary{Margin: sectionPoints(tp.Margin), Title: true, TitleNumber: tp.PageNumber, SkipHeader: true, SkipFooter: !tp.PageNumber, NumberFormat: ms.PageNumbering.FrontmatterFormat}
-			p.Ends[officeBlockRole(title[len(title)-1])] = office.Boundary{Break: ms.TOC.PageBreakBefore}
+			// Unheaded prose has no boundary of its own to restore the ordinary page.
+			restore := p.Page.WithMargin(p.Boundaries[first].Margin) != p.Page
+			p.Ends[officeBlockRole(title[len(title)-1])] = office.Boundary{Break: ms.TOC.PageBreakBefore || restore}
 		}
 	}
 	if ms.TOC.Enabled {

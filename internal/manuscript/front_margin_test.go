@@ -36,3 +36,23 @@ func TestRT098FlowingPart(t *testing.T) {
 		}
 	}
 }
+
+func TestRT098TitleMarginEndsBeforeLooseProse(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    margin: 20mm\n    title-page: {margin: 30mm}\n    toc: {enabled: false, page-break-before: false}\n")
+	cfg, err := LoadConfig(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := officeLayout(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = officeGeneratedMatter(&plan, Metadata{Title: "Proof"}, cfg); err != nil {
+		t.Fatal(err)
+	}
+	last := officeBlockRole(plan.Document.Blocks[len(plan.Document.Blocks)-1])
+	if !plan.Ends[last].Break {
+		t.Fatal("no boundary to restore body geometry before unheaded prose")
+	}
+}
