@@ -8,11 +8,13 @@ last-updated: 2026-12-24
 
 Org-mode manuscript input uses org front matter and headings for prose manuscript structure. It is separate from the org-mode stage-play contract.
 
-The [Org manuscript schema](../schema/manuscript.org) defines its declaration and source structure. Examples include the full schema URL. The public manuscript command writes Typst/PDF; there is currently no manuscript Org writer.
+The [Org manuscript schema](../schema/manuscript.org) defines its declaration and source structure. Examples include the full schema URL. The public manuscript command writes Typst, PDF, DOCX, ODT or EPUB. There is currently no manuscript Org writer.
 
 ## Metadata Contract
 
 All org front matter values are treated as manuscript strings. `#+WORDCOUNT: about 90,000 words`, `#+WORDCOUNT: approx 100k words`, `#+WORDCOUNT: 20.000 mots`, and `#+WORDCOUNT: 90000` render as entered. `#+WORDCOUNT: auto` instead calculates ordinary prose and block-quotation words for PDF, DOCX and ODT without modifying the source. Its token rule, exclusions and example-driven display format are documented under [automatic manuscript word counts](config.md#automatic-manuscript-word-counts). Dates should be written as ISO strings such as `2026-07-06`; rendered output uses `folio.manuscript.date-format`.
+
+The Org parser currently ignores the two attribution keywords described below. Use `--attribution` to set the book author prefix. A signature has no effect on that prefix.
 
 Supported front matter fields are `TITLE`, `SUBTITLE`, `AUTHOR`, `ATTRIBUTION`, `DATE`, `VERSION`, `WORDCOUNT`, `CONTACT-NAME`, `ADDRESS`, `PHONE`, `EMAIL`, and `WEBSITE`. `ATTRIBUTION` is optional and defaults to empty; when set, it prefixes the author name with a space, so `#+ATTRIBUTION: by` and `#+AUTHOR: Example Author` render as `by Example Author`. `AUTHOR-ATTRIBUTION` is accepted as a compatibility alias. `CONTACT-NAME` is optional and is used only for the title-page contact block; it does not default to the manuscript author.
 

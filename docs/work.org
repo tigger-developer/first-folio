@@ -87,7 +87,8 @@ classification; it is provenance, not current state.
 :END:
 - Specification :: [[file:../tickets/D096-odt-reference-styles/spec.org][ODT reference styles]].
 - Scope :: Preserve inline styles and list labels across supported ODT writers.
-- Dependencies :: No prerequisite. Retrospective emergency definition pending.
+- Dependencies :: No prerequisite. Emergency definition recorded after implementation.
+- Evidence :: [[file:../tickets/D096-odt-reference-styles/validation.org][ODT compatibility checks]].
 
 ** ACTIVE W095 - Manuscript signature blocks :feature:
 :PROPERTIES:
@@ -99,7 +100,8 @@ classification; it is provenance, not current state.
 - Specification :: [[file:../tickets/W095-manuscript-signatures/spec.org][Manuscript signature blocks]].
 - Scope :: Keep contributor credits together and exclude them from automatic prose counts.
 - Dependencies :: No prerequisite ticket or implementation hold.
-- Review :: [[file:../tickets/W095-manuscript-signatures/audits.yaml][Definition evidence]].
+- Review :: [[file:../tickets/W095-manuscript-signatures/audits.yaml][Definition and test evidence]].
+- Integration :: Operator-directed merge =dea8d7d= on 2026-12-24 includes the shared ODT correction. See [[file:../tickets/W095-manuscript-signatures/validation.org][foreword validation]].
 
 ** REVIEW D094 - Restore manuscript scene breaks with Pandoc 3.15 :defect:
 :PROPERTIES:

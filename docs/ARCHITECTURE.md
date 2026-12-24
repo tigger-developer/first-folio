@@ -1,6 +1,6 @@
 ---
 title: Architecture
-version: "0.35"
+version: "0.36"
 last-updated: 2026-12-24
 ---
 
@@ -16,7 +16,7 @@ The subcommands are:
 
 - `folio convert`: parses Org, Markdown, or Fountain stage plays into typed events and emits Org, Markdown, Fountain, semantic HTML, Typst, PDF, DOCX, or ODT.
 - `folio letter`: parses Org `:letter:` sections and renders recipient-specific PDF, DOCX or ODT files.
-- `folio manuscript`: parses Markdown or Org prose manuscripts and renders Typst, PDF, DOCX or ODT.
+- `folio manuscript`: parses Markdown or Org prose manuscripts and renders Typst, PDF, DOCX, ODT or EPUB.
 
 Typst and Pandoc remain explicit external tools where their documented features require them. No command invokes Perl or a project-owned shell script.
 
@@ -130,6 +130,12 @@ Monospace typography is configured once at `folio.mono.font` for script, letter 
 For manuscript mode, the shared loader records each external YAML file successfully loaded as a layer. The existing warning channel passes one resolved-path diagnostic per file, in cascade order, to both Typst/PDF and office command routes for stderr emission. Built-in presets, source frontmatter, CLI values, and other command modes do not produce load diagnostics. Warning collection does not change the merged configuration.
 
 ## Rendering
+
+The shared ODT reference package supplies character and list styles for
+Pandoc writers that emit named references. Character properties inherit
+the paragraph face and size. List styles provide editable markers across
+ten nesting levels. The Office layout stage applies the body font to
+number labels. Writer selection and configuration precedence stay unchanged.
 
 For signatures, Pandoc paragraph classification identifies eligible closing
 prose. Typst measures the pair at text width, keeps a fitting pair together
@@ -290,6 +296,8 @@ Automated coverage is Go-owned. Unit tests cover parsing, emission, configuratio
 Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/emitters, embedded YAML::Tiny, and shell regression suites; manuscripts used a separately built Go helper. Issue #10 replaced that split with the single Go runtime while preserving the public CLI and accepted rendering behaviour.
 
 ## Document History
+
+- 0.36 (2026-12-24) Record the ODT writer compatibility boundary.
 
 - 0.35 (2026-12-24) Trace signature recognition and pagination.
 

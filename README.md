@@ -1,7 +1,7 @@
 ---
 title: First Folio
-version: "1.20"
-last-updated: 2026-11-08
+version: "1.21"
+last-updated: 2026-12-24
 ---
 
 # First Folio
@@ -59,6 +59,11 @@ whose terminal tag group contains `letter`, such as `* Cover letters
 :draft:letter:`. `folio convert` excludes that complete subtree from every
 output, while `folio letter` continues to consume it. Org manuscript rendering
 applies the same exclusion to each physical input before joining chapter files.
+
+Sign a foreword with a [Markdown signature div](docs/format-manuscript-markdown.md#sign-a-foreword)
+or an [Org signature block](docs/format-manuscript-org.md#sign-a-foreword).
+The credit defaults to right alignment, retains deliberate line breaks and
+adds no words to the automatic count. See [signature typography](docs/config.md#manuscript-signatures).
 
 Set manuscript metadata to `wordcount: auto` or `#+WORDCOUNT: auto` to count
 ordinary prose and block quotations for PDF, DOCX and ODT title matter. Configure
@@ -298,6 +303,8 @@ make vulncheck # Go dependency and reachable-code vulnerability gate
   - [Org manuscript](docs/format-manuscript-org.md) - prose manuscript org-mode contract
 
 ## Documentation History
+
+- 1.21 (2026-12-24) Link manuscript signature syntax and layout.
 
 - 1.20 (2026-11-08): Document native editable DOCX title images and prepared inset backdrops.
 

@@ -1,6 +1,6 @@
 ---
 title: ODT Script Export
-version: "1.13"
+version: "1.14"
 last-updated: 2026-12-24
 ---
 
@@ -21,6 +21,13 @@ Pandoc 3.9.0.2 and LibreOffice 26.2.3.2. It emits Pandoc JSON API version
 1.23.1.1; incompatible Pandoc versions fail before publishing the destination.
 No Typst executable is needed for ODT. No custom template, filter or extra
 Pandoc argument interface is exposed.
+
+**Pandoc 3.15 compatibility.** The shared reference supplies the named
+styles that this writer uses for bold, italic, strikeout, link labels and
+editable bullet and numbered lists. Earlier writers can generate automatic
+styles instead. The same source and reference rendered emphasis and list
+numbers in LibreOffice 26.2.3.2 with Pandoc 3.9.0.2 and 3.15. No extra
+configuration is needed. List indentation can vary between writers.
 
 Available fonts are [embedded as complete faces](font-embedding.md) after Pandoc
 writes the document. Unsupported, missing or restricted fonts produce warnings.
@@ -148,6 +155,8 @@ its lines together and the preceding prose with it. The editor decides
 where pages break. See [signature settings](config.md#manuscript-signatures).
 
 ## History
+
+- 1.14 (2026-12-24) Document named styles for Pandoc 3.15.
 
 - 1.13 (2026-12-24) Describe editable manuscript signatures.
 

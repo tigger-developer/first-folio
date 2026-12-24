@@ -1,0 +1,33 @@
+#+TITLE: D096 - ODT compatibility validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT096.1 - Resolve ODT styles and editable markers :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-096-1-result
+:REVISION: 5485cd5708ef42f296bcee4bc15cbe5fd7cc6987
+:COMMAND: go test ./internal/app -run '^(TestRT096|TestRT_25_3_|TestOfficeSourceEmphasis|TestRT054_1OfficeContentMatrix|TestRT063_5_Office|TestRT063_13_|TestRT063_11_OfficeRenderedManuscriptFonts|TestRT063_6_OfficeGeneratedMatterBeforeStructuredBlock|TestRT063_4_OfficeAdditiveBlockClearance|TestRT063_7_OfficeLetterLiterals|TestRT063_3_OfficeManuscriptStructuredContent|TestRT070_2ScriptStrikethrough|TestRT071_2_StructuredFootnotes)' -count=1
+:EVIDENCE: All targeted application checks passed in 116.868 seconds including all 13 failing groups, the new reference checks and the ordered label measurement.
+:END:
+
+- Run :: 2026-12-24, macOS, Pandoc 3.15 and LibreOffice 26.2.3.2. See [[file:spec.org::#rt-096-1][RT096.1 - Native styles and markers]].
+- Initial RED :: At =f8e2625= the CLI produced four undefined span references and two missing list styles. The original 13 groups also failed on =ca86f75=.
+
+** GREEN OT096.1 - Compare installed Pandoc writers :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-096-1-result
+:REVISION: 5485cd5708ef42f296bcee4bc15cbe5fd7cc6987
+:EVIDENCE: Pandoc 3.9.0.2 and 3.15 produced resolved references. LibreOffice PDF extraction showed bold and italic spans and both ordered labels in both exports.
+:END:
+
+- Run :: 2026-12-24, macOS. Used one synthetic Markdown document with the same Folio ODT as reference for both writers and a private LibreOffice 26.2.3.2 profile. Older automatic L1 and newer named Numbering_20_1 both resolved. Label positions differed by 6 units in the extracted XML. See [[file:spec.org::#ot-096-1][OT096.1 - Compare writers]].
+
+** AMBER UT096.1 - Edit the list and styled text :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-096-1-result
+:REASON: Awaiting user validation in an editable ODT.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-096-1][UT096.1 - Edit and reopen the sample]].

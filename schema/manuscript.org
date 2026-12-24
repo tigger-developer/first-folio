@@ -8,7 +8,7 @@
 * Scope
 
 This schema describes *prose manuscript source*, separate from the script
-format. =folio manuscript= accepts Org manuscripts and renders Typst or PDF.
+format. =folio manuscript= accepts Org manuscripts and renders Typst, PDF, DOCX, ODT or EPUB.
 It interprets Org through First Folio's manuscript model and does not expose
 an Org manuscript output command.
 
@@ -40,7 +40,7 @@ Place document keywords at column one before the body:
 - =ATTRIBUTION= :: Optional prefix before the author name; empty by default.
   The format reference also specifies =AUTHOR-ATTRIBUTION= as an alias.
 - =DATE=, =VERSION= :: Manuscript date and draft label.
-- =WORDCOUNT= :: Display text, not a computed count. Values such as
+- =WORDCOUNT= :: Use =auto= for the automatic prose count, which excludes signatures. Literal values such as
   =about 90,000 words= and =90000= are retained as entered.
 - =CONTACT-NAME=, =ADDRESS=, =PHONE=, =EMAIL=, =WEBSITE= :: Optional contact
   details. Contact name does not fall back to the author name.

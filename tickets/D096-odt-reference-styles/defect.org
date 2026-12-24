@@ -1,0 +1,20 @@
+#+TITLE: D096 - Missing ODT character styles and list labels
+#+DATE: 2026-12-24
+
+* Observation
+
+With Pandoc 3.15, *13 test groups* failed in the application suite on the
+W095 branch and the unmodified =ca86f75= baseline. The failures affected
+script, letter and manuscript ODT exports. The generated document referred
+to undefined character and list styles. A rendered ordered list lost its
+number label. The closing name in a foreword appeared in regular weight.
+
+* Reproduction
+
+Render Markdown containing strong, italic and struck spans, a link and two
+numbered items using the same Folio reference with both local writers.
+Pandoc 3.9.0.2 generated automatic T1, T2, T3 and L1 styles. Pandoc 3.15
+referenced Strong_20_Emphasis, Emphasis, Strikeout and Numbering_20_1.
+Those names had no matching definitions in the reference.
+
+See [[file:spec.org][the correction and existing requirements]] and [[file:validation.org][the execution record]].

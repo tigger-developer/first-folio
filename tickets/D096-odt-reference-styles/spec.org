@@ -1,0 +1,90 @@
+#+TITLE: D096 - Restore ODT emphasis and numbering with Pandoc 3.15
+#+SCHEMA: 15
+#+SUBTITLE: Emergency defect correction
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: *Editable emphasis and list labels* survive ODT export.
+- Before :: Pandoc 3.15 referenced named styles absent from the Folio reference.
+- After :: The shared package supplies those styles. Older writers may still generate their own.
+- Changes :: Define character properties, a list paragraph parent and bullet and decimal list levels.
+- Unchanged :: Source syntax, YAML, the writer command and other output formats.
+- Edge cases :: Nested markers inherit layout. Indentation can differ between writers.
+- Decision :: Keep the existing generated reference and local toolchain.
+- Next step :: Review the [[#ut-096-1][editable proof]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator authorized emergency mitigation of the [[file:defect.org][observed compatibility failures]] during W095 validation. This is a retrospective record. The scope covers the shared Pandoc ODT writer for scripts, manuscripts and letters. No new syntax, version pin or alternate converter.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+- [[file:../054-script-office-export/spec.org::#ac-054-1][AC054.1 - Editable script semantics]] and [[file:../070-script-strikethrough/spec.org::#ac-070-1][AC070.1 - Script strikethrough]].
+- [[file:../063-prose-office-export/spec.org::#ac-063-3][AC063.3 - Manuscript semantic content]], [[file:../063-prose-office-export/spec.org::#ac-063-4][AC063.4 - Typography and geometry]], [[file:../063-prose-office-export/spec.org::#ac-063-7][AC063.7 - Letter emphasis]] and [[file:../063-prose-office-export/spec.org::#ac-063-13][AC063.13 - Configured ODT writer]].
+- [[file:../071-org-inline-and-footnote-parsing/spec.org::#ac-071-3][AC071.3 - Structured footnotes]] and [[file:../../docs/format-odt.md][the ODT format guide]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT096.1 - Resolve ODT styles and editable markers :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-096-1
+:END:
+
+- Covers :: [[#acceptance-criteria][Script emphasis, letter syntax, structured notes and manuscript typography]].
+- Action :: Use the CLI to export Markdown with bold, italic, strikeout, a link and two lists. Resolve referenced spans, paragraphs and lists across both XML members. Repeat the affected application regressions across all three modes.
+- Expected :: *No dangling references* in the specimen. Strong, emphasis and strike properties resolve. Bullet and number levels exist. Existing rendered list labels share the text baseline.
+
+** OT096.1 - Compare installed Pandoc writers :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-096-1
+:END:
+
+- Covers :: [[file:../063-prose-office-export/spec.org::#ac-063-13][AC063.13 - Configured ODT writer]] and [[file:../063-prose-office-export/spec.org::#ac-063-3][AC063.3 - Manuscript semantic content]].
+- Procedure :: Convert a synthetic Markdown specimen with the same Folio reference under installed Pandoc 3.9.0.2 and 3.15. Export through a private LibreOffice profile and inspect the PDFs and native XML.
+- Expected :: Both show bold and italic with visible first and second labels. Automatic and named style identifiers may differ. This bounded comparison stays outside CI.
+
+** UT096.1 - Edit the list and styled text :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-096-1
+:END:
+
+- Covers :: [[file:../063-prose-office-export/spec.org::#ac-063-3][AC063.3 - Editable content]].
+- Procedure :: Open the supplied ODT, review bold, italic and struck text, then add a third ordered item in a copy. Confirm the editor continues numbering and retains the styles after saving and reopening.
+
+* Edge cases
+
+Ordinary links inherit their face. List items may be nested or sit next to a table. Existing code and note formatting remain independent. Font availability and pagination are editor dependent.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+The [[file:../../internal/office/odt_styles.go][shared reference packager]] supplies named character styles and a List parent based on FolioBody. Ten bullet and decimal levels provide the named lists. Only the relevant inline property changes. Existing [[file:../../internal/office/list_markers.go][marker geometry]] resolves the body size after writing. Automatic styles from earlier writers remain available.
+
+** Architecture and security
+
+The existing [[file:../../docs/ARCHITECTURE.md::Rendering][rendering boundary]] owns this compatibility mapping. Fixed XML attributes use the local encoder. No arbitrary templates, new dependencies, network requests or access changes. Retain the bounded process, package checks and publication safeguards.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Use the [[file:../../docs/format-odt.md][ODT guide]] and [[file:../../internal/app/prose_office_test.go][public CLI tests]]. Reproduce with the two recorded versions. Review [[file:validation.org][execution evidence]] and retain user judgement for the editor test. The regression and bounded comparison cover this correction without a separate acceptance harness.

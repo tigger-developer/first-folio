@@ -10,7 +10,7 @@ last-updated: 2026-12-24
 
 This is First Folio's **limited Markdown prose format**, separate from its
 script format. Only the structures described here belong to the manuscript
-contract. `folio manuscript` reads this source and renders Typst or PDF.
+contract. `folio manuscript` reads this source and renders Typst, PDF, DOCX, ODT or EPUB.
 
 **Reference example:** [The Glass Orchard](../examples/dummy-manuscript.md).
 
@@ -144,7 +144,7 @@ the schema document or its examples.
 ## Output boundary
 
 The existing Markdown serializer adds this schema URL even when metadata is
-empty. The public manuscript command currently exposes Typst/PDF output only.
+empty. The public manuscript command selects Typst, PDF, DOCX, ODT or EPUB by target extension.
 The schema declaration does not itself introduce Markdown or Org output modes.
 Typst and PDF output do not receive a schema declaration.
 
