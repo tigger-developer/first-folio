@@ -576,3 +576,42 @@ func TestRT063_3_DOCXSourceSemantics(t *testing.T) {
 		}
 	}
 }
+
+// A list or emphasis reference alone is insufficient if the writer relies
+// on named styles that are absent from Folio's ODT reference.
+func TestRT096_1ODTReferenceStyles(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	dir := t.TempDir()
+	input := proseSource(t, dir, "book.md", "**Strong** *Italic* ~~Strike~~ [Profile](https://example.org)\n\n- Bullet\n- Another\n\n1. First\n2. Second\n")
+	pkg := proseConvert(t, input, filepath.Join(dir, "book.odt"))
+	body := officeBody(t, pkg, "odt")
+	named := map[string]*officeXML{}
+	for _, name := range []string{"styles.xml", "content.xml"} {
+		for _, kind := range []string{"style", "list-style"} {
+			for _, style := range pkg[name].all(kind) {
+				named[style.attr("name")] = style
+			}
+		}
+	}
+	for _, kind := range []string{"span", "p", "list"} {
+		for _, node := range body.all(kind) {
+			id := node.attr("style-name")
+			if id != "" && named[id] == nil {
+				t.Errorf("undefined %s style %q", kind, id)
+			}
+		}
+	}
+	lists := body.all("list")
+	if len(lists) != 2 {
+		t.Fatalf("expected two lists, got %d", len(lists))
+	}
+	for i, kind := range []string{"list-level-style-bullet", "list-level-style-number"} {
+		style := named[lists[i].attr("style-name")]
+		if style == nil || len(style.all(kind)) == 0 {
+			t.Errorf("missing %s", kind)
+		}
+	}
+	officeAssertEffective(t, proseInlineLayers(t, pkg, "odt", "Strong"), "text-properties", "font-weight", "bold")
+	officeAssertEffective(t, proseInlineLayers(t, pkg, "odt", "Italic"), "text-properties", "font-style", "italic")
+	officeAssertEffective(t, proseInlineLayers(t, pkg, "odt", "Strike"), "text-properties", "text-line-through-style", "solid")
+}
