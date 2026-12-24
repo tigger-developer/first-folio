@@ -97,3 +97,33 @@ reviews:
     provisional_conditions: []
     limitations:
     - Self review. Office and reader appearance require operator proof.
+  - id: test-code-c1-r3
+    timestamp: '2026-12-24T18:16:41Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 6a33dab65095ea46f75dd0fc307da67b26770e92
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - W095 export fidelity, TESTING.md and REVIEW.md criteria
+    evidence:
+    - Reviewed complete change from test round two and XML reader against observed ODT
+      proof. Existing style checks did not detect a missing bold face. The new checks
+      require the span references and the XML properties of both scoped styles. All
+      six ODT exports reproduce that failure, with unaffected controls passing. Candidate
+      published and test-code readiness true.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
