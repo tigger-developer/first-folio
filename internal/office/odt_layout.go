@@ -386,6 +386,12 @@ func odtSignatureSpans(flow, styles *docxNode) {
 			continue
 		}
 		paragraph.visit(func(n *docxNode) {
+			// The link itself carries the destination. Pandoc may wrap its
+			// label in a Definition span that our reference does not define.
+			if n.name == "text:span" && odtRole(n) == "Definition" {
+				n.attrs = withoutStyleAttribute(n.attrs, "text:style-name")
+				return
+			}
 			a, ok := aliases[odtRole(n)]
 			if !ok || n.name != "text:span" {
 				return
