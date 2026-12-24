@@ -378,7 +378,7 @@
 
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}
-  {{if .GutterActive}}margin: (inside: {{.Config.Folio.Manuscript.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.Margin}}, rest: {{.Config.Folio.Manuscript.Margin}}),{{else}}margin: {{.Config.Folio.Manuscript.Margin}},{{end}}
+  {{if .GutterActive}}margin: (inside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}}, rest: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}}),{{else}}margin: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}},{{end}}
   numbering: {{if .Config.Folio.Manuscript.TitlePage.PageNumber}}"1"{{else}}none{{end}},
 )
 
@@ -496,7 +496,7 @@
 #let folio-toc-continuation-padding = {{.Config.Folio.Manuscript.TOC.ContinuationPad}}
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}
-  {{if .GutterActive}}margin: (top: {{.Config.Folio.Manuscript.Margin}} + folio-toc-continuation-padding, bottom: {{.Config.Folio.Manuscript.Margin}}, inside: {{.Config.Folio.Manuscript.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.Margin}}),{{else}}margin: (top: {{.Config.Folio.Manuscript.Margin}} + folio-toc-continuation-padding, rest: {{.Config.Folio.Manuscript.Margin}}),{{end}}
+  {{if .GutterActive}}margin: (top: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}} + folio-toc-continuation-padding, bottom: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}}, inside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}}),{{else}}margin: (top: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}} + folio-toc-continuation-padding, rest: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}}),{{end}}
 )
 {{.Config.Folio.Manuscript.TOC.BlankPageBefore.TypstDirective}}
 #place(top + left, dy: -folio-toc-continuation-padding)[

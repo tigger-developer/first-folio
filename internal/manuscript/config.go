@@ -169,6 +169,7 @@ type PageNumberingConfig struct {
 // compatibility. When enabled, the page renders on the frontmatter (verso, page
 // ii by default) between the title page and the TOC.
 type CopyrightConfig struct {
+	Margin          string        `yaml:"margin"`
 	Enabled         bool          `yaml:"enabled"`
 	Position        string        `yaml:"position"`              // "after-title" (default), "after-toc", "after-frontmatter"
 	SkipHeader      *bool         `yaml:"skip-header,omitempty"` // default true
@@ -201,6 +202,7 @@ type CopyrightConfig struct {
 }
 
 type TitlePageConfig struct {
+	Margin             string              `yaml:"margin"`
 	Enabled            bool                `yaml:"enabled"`
 	PageNumber         bool                `yaml:"page-number"`
 	IncludeTitle       bool                `yaml:"include-title"`
@@ -270,6 +272,7 @@ type PageFooterConfig struct {
 }
 
 type TOCConfig struct {
+	Margin          string        `yaml:"margin"`
 	Enabled         bool          `yaml:"enabled"`
 	Links           bool          `yaml:"links"`
 	Title           string        `yaml:"title"`
@@ -342,6 +345,7 @@ type FontConfig = sharedconfig.Font
 var typstLengthRE = regexp.MustCompile(`^([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))(pt|mm|cm|in|em)$`)
 
 type HeadingConfig struct {
+	Margin          string        `yaml:"margin"`
 	PageBreakBefore bool          `yaml:"page-break-before"`
 	BlankPageBefore BlankPageMode `yaml:"blank-page-before"`
 	BlankPageAfter  BlankPageMode `yaml:"blank-page-after"`
@@ -459,6 +463,9 @@ func validateConfig(cfg *Config) error {
 		return err
 	}
 	if err := validateTypstLength("folio.manuscript.paragraph-spacing", ms.ParagraphSpacing, true, false); err != nil {
+		return err
+	}
+	if err := ms.validateSectionMargins(); err != nil {
 		return err
 	}
 	if _, err := ParsePageSpec(ms.Page); err != nil {

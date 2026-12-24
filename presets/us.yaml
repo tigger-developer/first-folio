@@ -118,6 +118,7 @@ folio:
         size: 10pt
 
     title-page:
+      # margin: 30mm  # Title page, including publisher logo. Defaults to manuscript.margin.
       include-date: false
       include-version: false
       title:
@@ -149,6 +150,7 @@ folio:
     date-format: "January 2, 2006"
 
     toc:
+      # margin: 25mm  # Every contents page. Defaults to manuscript.margin.
       font:
         family: Menlo
       heading:
@@ -158,9 +160,11 @@ folio:
           weight: regular
 
     part:
+      # margin: 35mm  # Standalone part pages only. Defaults to manuscript.margin.
       case-transform: upper
 
     copyright:
+      # margin: 28mm  # Copyright page. Defaults to manuscript.margin.
       font:
         family: Menlo
         size: 10pt

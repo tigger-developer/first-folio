@@ -28,6 +28,10 @@ func renderCopyrightPage(meta Metadata, cfg Config) string {
 	// / skip-footer are applied per-page via the state list below.
 	b.WriteString("#set page(numbering: none, footer: none)\n")
 
+	ms := cfg.Folio.Manuscript
+	if c.Margin != "" || ms.TitlePage.Margin != "" || ms.TOC.Margin != "" {
+		b.WriteString(ms.marginRule(ms.SectionMargin(c.Margin)) + "\n")
+	}
 	// Blank-page-before directive (enforce-left / enforce-right / true / false).
 	if d := c.BlankPageBefore.TypstDirective(); d != "" {
 		b.WriteString(d)

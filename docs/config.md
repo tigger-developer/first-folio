@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.51"
+version: "0.52"
 last-updated: 2026-12-24
 ---
 
@@ -628,6 +628,33 @@ folio:
 
 Default: `align: left-right` for the header (outer-edge, both sides), `align: center` for the footer.
 
+### Manuscript section margins
+
+For PDF, Typst, DOCX and ODT, set an optional `margin` on any of four
+sections. Each inherits `folio.manuscript.margin` independently.
+
+```yaml
+folio:
+  manuscript:
+    margin: 20mm
+    title-page: {margin: 30mm}
+    copyright: {margin: 28mm}
+    toc: {margin: 25mm}
+    part: {margin: 35mm}
+```
+
+The override applies to all four edges. The **gutter remains additive**.
+Use a non-negative length in mm, cm, in, pt or em. An em uses the manuscript
+body font size. Leave room for the text and gutter. The title page uses its
+own margin when fitting a publisher logo. The contents margin applies on
+continuation pages too, with continuation padding added as configured.
+
+Only **standalone part pages** use the part margin. Chapters, parts sharing
+a page with prose and headings marked `layout: chapter` use the ordinary
+manuscript margin. This includes a foreword or afterword using chapter
+layout. A change in page geometry can start a new page. Reflowable EPUB
+has no physical page margins.
+
 ### Custom page dimensions
 
 `folio.manuscript.page` accepts either a named Typst preset (`a4`, `us-letter`, `uk-book-b`, ...) or a custom `WxHmm` dimension. Imperial custom dimensions remain accepted for backward compatibility but public configuration should use metric values.
@@ -1064,6 +1091,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.52 (2026-12-24) Document independent manuscript section margins.
 - 0.51 (2026-12-24) Document signature block indentation.
 - 0.50 (2026-12-24) Explain optional name and tagline fonts.
 - 0.49 (2026-12-24) Document local manuscript signature typography.

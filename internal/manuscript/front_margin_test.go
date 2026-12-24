@@ -17,3 +17,22 @@ func TestRT098FrontMargin(t *testing.T) {
 		}
 	}
 }
+
+func TestRT098FlowingPart(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    part: {margin: 65pt, page-break-before: false}\n")
+	cfg, err := LoadConfig(dir, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, blocks := range [][]Block{
+		{{Kind: "paragraph", Text: "Intro"}, {Kind: "part", Name: "Inline"}, {Kind: "chapter", Name: "Next"}},
+		{{Kind: "part", Name: "Inline"}, {Kind: "paragraph", Text: "Prose"}},
+		{{Kind: "part", Name: "Afterword", ChapterLayout: true}},
+	} {
+		body, err := renderBlocks(blocks, cfg)
+		if err != nil || strings.Contains(body, "65pt") {
+			t.Errorf("part margin escaped onto shared page: %v %s", err, body)
+		}
+	}
+}

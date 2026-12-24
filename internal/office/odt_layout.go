@@ -9,7 +9,8 @@ import (
 )
 
 func odtRole(n *docxNode) string { return n.get("text:style-name") }
-func (p *Prose) odtLayout(files map[string][]byte) error {
+func (p Prose) odtLayout(files map[string][]byte) error {
+	basePage := p.Page
 	root, err := parseXML(files["content.xml"])
 	if err != nil {
 		return err
@@ -191,7 +192,9 @@ func (p *Prose) odtLayout(files map[string][]byte) error {
 			if boundary.Fields == nil {
 				boundary.Fields = state.Fields
 			}
-			change = change || boundary.Break || boundary.Before == "true" || strings.HasPrefix(boundary.Before, "enforce-") || boundary.NumberFormat != state.NumberFormat || p.odtBodyMasterChange(state, boundary)
+			nextPage := basePage.WithMargin(boundary.Margin)
+			change = change || p.Page != nextPage || boundary.Break || boundary.Before == "true" || strings.HasPrefix(boundary.Before, "enforce-") || boundary.NumberFormat != state.NumberFormat || p.odtBodyMasterChange(state, boundary)
+			p.Page = nextPage
 			if change {
 				index++
 				masterName = fmt.Sprintf("FolioMaster%d", index)

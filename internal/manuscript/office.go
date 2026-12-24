@@ -319,6 +319,9 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			boundary.SkipHeader = hc.SkipHeader
 			boundary.SkipFooter = hc.SkipFooter
 			if level == 1 && !chapterLayout && officePartOwnPage(doc.Blocks, i, cfg.Folio.Manuscript) {
+				if startsPartPage(i, hc) {
+					boundary.Margin = sectionPoints(hc.Margin)
+				}
 				boundary.Vertical = hc.VerticalAlign
 				if hc.VerticalAlign != "" && hc.VerticalAlign != "top" {
 					plan.Placements[role] = office.Placement{Vertical: hc.VerticalAlign, Horizontal: hc.Align, Group: role}

@@ -27,6 +27,21 @@ type Page struct {
 	Width, Height, Top, Bottom, Left, Right, Gutter float64
 	Header, Footer                                  Band
 }
+
+// WithMargin returns an independent section page, retaining the binding gutter.
+func (p Page) WithMargin(margin *float64) Page {
+	if margin != nil {
+		p.Top, p.Bottom, p.Left, p.Right = *margin, *margin, *margin, *margin
+		if p.Header.Enabled {
+			p.Header.Edge = max(0, *margin-p.Header.Clearance)
+		}
+		if p.Footer.Enabled {
+			p.Footer.Edge = max(0, *margin-p.Footer.Clearance)
+		}
+	}
+	return p
+}
+
 type Band struct {
 	Enabled                        bool
 	Font                           Style
@@ -37,6 +52,7 @@ type Band struct {
 
 // Boundary applies at a named paragraph style, separating physical and displayed numbering.
 type Boundary struct {
+	Margin                                     *float64
 	Before, After                              string
 	Break, Body, Reset, SkipHeader, SkipFooter bool
 	NumberFormat, Vertical                     string

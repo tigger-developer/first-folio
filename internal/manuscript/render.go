@@ -366,7 +366,7 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 	var lines []string
 	firstPageBlock := true
 	currentPartNumber := 0
-	for _, block := range blocks {
+	for index, block := range blocks {
 		notocArg := ""
 		if block.OmitContents {
 			notocArg = "notoc: true, "
@@ -374,6 +374,10 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 		switch block.Kind {
 		case "part":
 			hc := cfg.Folio.Manuscript.Part
+			ownMargin := hc.Margin != "" && standalonePart(blocks, index, cfg.Folio.Manuscript)
+			if ownMargin {
+				lines = append(lines, "#[", cfg.Folio.Manuscript.marginRule(hc.Margin))
+			}
 			layout := hc
 			skipHeader, skipFooter := partSkipHeader, partSkipFooter
 			if block.ChapterLayout {
@@ -403,6 +407,9 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 				composed.Full,
 				escapeTypstEnumPrefix(caseTransform(composed.Full, hc.CaseTransform)),
 			))
+			if ownMargin {
+				lines = append(lines, "]")
+			}
 			lines = emitDirective(lines, layout.BlankPageAfter.TypstDirective())
 			firstPageBlock = false
 		case "chapter":

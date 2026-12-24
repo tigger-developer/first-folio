@@ -1,6 +1,6 @@
 ---
 title: Architecture
-version: "0.37"
+version: "0.38"
 last-updated: 2026-12-24
 ---
 
@@ -136,6 +136,12 @@ Pandoc writers that emit named references. Character properties inherit
 the paragraph face and size. List styles provide editable markers across
 ten nesting levels. The Office layout stage applies the body font to
 number labels. Writer selection and configuration precedence stay unchanged.
+
+The manuscript renderer resolves optional title, copyright, contents and
+standalone part margins before pagination. Typst scopes part geometry to
+the heading page. Office boundaries carry local margins into Word sections
+and ODT page layouts. Each boundary starts from the original page settings
+so that subsequent chapters retain the manuscript margin and gutter.
 
 For signatures, Pandoc paragraph classification identifies eligible closing
 prose. Typst measures the pair at text width, keeps a fitting pair together
@@ -300,6 +306,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.38 (2026-12-24) Describe section geometry.
 - 0.37 (2026-12-24) Describe signature line roles.
 - 0.36 (2026-12-24) Record the ODT writer compatibility boundary.
 

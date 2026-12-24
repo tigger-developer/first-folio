@@ -27,7 +27,7 @@ func resolveLogoGeometry(cfg Config) error {
 	if err != nil {
 		return err
 	}
-	page := layout.Page
+	page := layout.Page.WithMargin(sectionPoints(cfg.Folio.Manuscript.TitlePage.Margin))
 	if a.WidthPT > page.Width-page.Left-page.Right-page.Gutter || a.HeightPT > page.Height-page.Top-page.Bottom {
 		return fmt.Errorf("folio.publisher-logo.size does not fit the manuscript page")
 	}
@@ -44,7 +44,7 @@ func checkLogoFit(meta Metadata, cfg Config, officeOutput bool) error {
 	if err != nil {
 		return err
 	}
-	page := plan.Page
+	page := plan.Page.WithMargin(sectionPoints(cfg.Folio.Manuscript.TitlePage.Margin))
 	width := page.Width - page.Left - page.Right - page.Gutter
 	tp := cfg.Folio.Manuscript.TitlePage
 	usableHeight := page.Height - page.Top - page.Bottom

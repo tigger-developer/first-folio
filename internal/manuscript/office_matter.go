@@ -57,7 +57,7 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 			if logo.Format == "svg" {
 				mime = "image/svg+xml"
 			}
-			p.PublisherImage = &office.GeneratedImage{Data: logo.Data, MIME: mime, Width: logo.WidthPT, Height: logo.HeightPT, BottomOffset: logo.BottomOffsetPT, PageMargin: p.Page.Right}
+			p.PublisherImage = &office.GeneratedImage{Data: logo.Data, MIME: mime, Width: logo.WidthPT, Height: logo.HeightPT, BottomOffset: logo.BottomOffsetPT, PageMargin: p.Page.WithMargin(sectionPoints(tp.Margin)).Right}
 			placement := office.Placement{Vertical: "bottom", Horizontal: "center", Group: "publisher-logo"}
 			p.Placements[role] = placement
 			style := p.Styles["FolioBody"]
@@ -80,7 +80,7 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 		}
 		if len(title) > 0 {
 			first := title[0].Content.([]any)[0].([]any)[2].([][]string)[0][1]
-			p.Boundaries[first] = office.Boundary{Title: true, TitleNumber: tp.PageNumber, SkipHeader: true, SkipFooter: !tp.PageNumber, NumberFormat: ms.PageNumbering.FrontmatterFormat}
+			p.Boundaries[first] = office.Boundary{Margin: sectionPoints(tp.Margin), Title: true, TitleNumber: tp.PageNumber, SkipHeader: true, SkipFooter: !tp.PageNumber, NumberFormat: ms.PageNumbering.FrontmatterFormat}
 			p.Ends[officeBlockRole(title[len(title)-1])] = office.Boundary{Break: ms.TOC.PageBreakBefore}
 		}
 	}
@@ -92,6 +92,7 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 			return err
 		}
 		boundary := p.Boundaries["FolioContentsHeading"]
+		boundary.Margin = sectionPoints(ms.TOC.Margin)
 		boundary.ContinuationPadding = padding
 		p.Boundaries["FolioContentsHeading"] = boundary
 		for i, node := range p.Document.Blocks {
@@ -236,7 +237,7 @@ func officeCopyright(p *office.Prose, meta Metadata, cfg Config) ([]office.Node,
 	}
 	if len(nodes) > 0 {
 		role := nodes[0].Content.([]any)[0].([]any)[2].([][]string)[0][1]
-		p.Boundaries[role] = office.Boundary{Before: string(c.BlankPageBefore), After: string(c.BlankPageAfter), SkipHeader: c.SkipHeader != nil && *c.SkipHeader, SkipFooter: c.SkipFooter != nil && *c.SkipFooter, NumberFormat: cfg.Folio.Manuscript.PageNumbering.FrontmatterFormat}
+		p.Boundaries[role] = office.Boundary{Margin: sectionPoints(c.Margin), Before: string(c.BlankPageBefore), After: string(c.BlankPageAfter), SkipHeader: c.SkipHeader != nil && *c.SkipHeader, SkipFooter: c.SkipFooter != nil && *c.SkipFooter, NumberFormat: cfg.Folio.Manuscript.PageNumbering.FrontmatterFormat}
 	}
 	return nodes, nil
 }

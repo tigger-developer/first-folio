@@ -19,7 +19,8 @@ func wordRole(n *docxNode) string {
 	}
 	return style.get("w:val")
 }
-func (p *Prose) wordLayout(files map[string][]byte) error {
+func (p Prose) wordLayout(files map[string][]byte) error {
+	basePage := p.Page
 	root, err := parseXML(files["word/document.xml"])
 	if err != nil {
 		return err
@@ -158,7 +159,7 @@ func (p *Prose) wordLayout(files map[string][]byte) error {
 				last.ensure("w:pPr").children = append(last.ensure("w:pPr").children, current)
 			}
 			kind := "continuous"
-			if boundary.Break {
+			if boundary.Break || (len(output) > 0 && p.Page != basePage.WithMargin(boundary.Margin)) {
 				kind = "nextPage"
 			}
 			if boundary.Before == "enforce-right" {
@@ -171,6 +172,7 @@ func (p *Prose) wordLayout(files map[string][]byte) error {
 				output = append(output, wordBlankPage())
 				kind = "nextPage"
 			}
+			p.Page = basePage.WithMargin(boundary.Margin)
 			current = p.Page.wordSection()
 			current.children = append(current.children, dxVal("type", kind))
 			state = boundary
