@@ -6,57 +6,68 @@
 
 * Execution
 
-** RED RT095.1 - Source boundaries and prose counts :testdef:
+** GREEN RT095.1 - Source boundaries and prose counts :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-095-1-result
-:REVISION: 52c8d766c1ad8e2c2002cc76374f8707ec4494ca
+:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Markdown counted 10 rather than 5 words and Org rejected the block.
+:EVIDENCE: Counts, controls, exclusions and unsigned metadata comparison passed.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-2][AC095.2 - Prose isolation]] and [[file:spec.org::#ac-095-5][AC095.5 - Exclusions]].
 - Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
 
-** RED RT095.2 - Reject invalid input safely :testdef:
+- Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Markdown counted 10 rather than 5 words and Org rejected the block.
+
+** GREEN RT095.2 - Reject invalid input safely :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-095-2-result
-:REVISION: 52c8d766c1ad8e2c2002cc76374f8707ec4494ca
+:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Invalid input replaced output or failed without a location.
+:EVIDENCE: Invalid source, links, block content and settings protected targets, including dry runs.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-5][AC095.5 - Safe diagnostics]].
 - Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
 
+- Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Invalid input replaced output or failed without a location.
+
 ** RED AT095.1 - Compare exports and overrides :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-095-1-result
-:REVISION: 52c8d766c1ad8e2c2002cc76374f8707ec4494ca
+:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Missing angle text and wrong PDF edges, missing Office style and missing EPUB signature class.
+:EVIDENCE: All six ODT variants lacked a defined character style for bold signature text. PDF, Typst, DOCX and EPUB assertions passed.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-1][AC095.1 - Signed contribution]], [[file:spec.org::#ac-095-2][AC095.2 - Prose isolation]] and [[file:spec.org::#ac-095-3][AC095.3 - Typography]].
 - Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
 
-** RED AT095.2 - Exercise pagination boundaries :testdef:
+- Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Missing angle text and wrong PDF edges, missing Office style and missing EPUB signature class.
+
+** GREEN AT095.2 - Exercise pagination boundaries :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-095-2-result
-:REVISION: 52c8d766c1ad8e2c2002cc76374f8707ec4494ca
+:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)095' -count=1
-:EVIDENCE: Short pair split and Office and EPUB attachment missing.
+:EVIDENCE: Pair movement, overflow and local keep checks passed.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-4][AC095.4 - Keep and overflow]].
 - Run :: 2026-12-24 on macOS, Go CLI, Pandoc 3.15 and Typst 0.14.2.
 
-** AMBER OT095.1 - Inspect package and layout compatibility :testdef:
+- Earlier run :: 2026-12-24, 52c8d766c1ad8e2c2002cc76374f8707ec4494ca. Short pair split and Office and EPUB attachment missing.
+
+** RED OT095.1 - Inspect package and layout compatibility :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-095-1-result
-:REASON: Awaiting the implemented package.
+:REVISION: 6a33dab65095ea46f75dd0fc307da67b26770e92
+:EVIDENCE: LibreOffice 26.2.3.2 rendered the ODT name in regular type at 1989dd3. The span referenced Strong_20_Emphasis without a matching definition. DOCX and PDF showed bold. EPUBCheck 5.3.0 reported no errors or warnings.
 :END:
 
 - Covers :: [[file:spec.org::#ac-095-3][AC095.3 - Typography]] and [[file:spec.org::#ac-095-4][AC095.4 - Pagination]].
+
+- Run :: 2026-12-24. Synthetic 6x9 foreword. Prior status AMBER pending package.
 
 ** AMBER UT095.1 - Review a foreword proof :testdef:
 :PROPERTIES:
