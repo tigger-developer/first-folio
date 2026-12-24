@@ -42,6 +42,9 @@ func (p *Prose) odtLayout(files map[string][]byte) error {
 			}
 		})
 	})
+	if _, ok := p.Styles["FolioSignature"]; ok {
+		odtSignatureSpans(flow, styles.ensure("office:styles"))
+	}
 	auto := styles.ensure("office:automatic-styles")
 	masters := styles.ensure("office:master-styles")
 	masters.children = nil
@@ -364,4 +367,36 @@ func (p *Prose) odtPlacementGroups(flow *docxNode) {
 		previous = placement
 	}
 	flow.children = output
+}
+
+// Some Pandoc writers reference character styles absent from the reference
+// document. Supply only the requested property so the credit still determines
+// the family, size, stretch and case. Leave ordinary paragraphs untouched.
+func odtSignatureSpans(flow, styles *docxNode) {
+	aliases := map[string]struct{ name, key, value string }{
+		"Strong_20_Emphasis": {"FolioSignatureStrong", "fo:font-weight", "bold"},
+		"Emphasis":           {"FolioSignatureEmphasis", "fo:font-style", "italic"},
+		"Strikeout":          {"FolioSignatureStrike", "style:text-line-through-style", "solid"},
+		"Underline":          {"FolioSignatureUnderline", "style:text-underline-style", "solid"},
+	}
+	defined := map[string]bool{}
+	for i := range flow.children {
+		paragraph := &flow.children[i]
+		if odtRole(paragraph) != "FolioSignature" {
+			continue
+		}
+		paragraph.visit(func(n *docxNode) {
+			a, ok := aliases[odtRole(n)]
+			if !ok || n.name != "text:span" {
+				return
+			}
+			n.set("text:style-name", a.name)
+			if !defined[a.name] {
+				props := ox("style:text-properties").attr(a.key, a.value)
+				style := ox("style:style", props).attr("style:name", a.name).attr("style:family", "text")
+				styles.children = append(styles.children, style)
+				defined[a.name] = true
+			}
+		})
+	}
 }
