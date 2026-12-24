@@ -1,0 +1,109 @@
+#+TITLE: W098 - Manuscript section margins
+#+SCHEMA: 15
+#+SUBTITLE: Emergency change record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Adjust *four section margins* independently.
+- Before :: All sections shared the manuscript margin.
+- After :: The title, copyright, contents and standalone parts can override it.
+- Changes :: Add a =margin= length under each of those existing blocks.
+- Unchanged :: Chapters, chapter-style headings, prose and reflowable EPUB.
+- Edge cases :: Keep the gutter additive and prevent local geometry leaking into body pages.
+- Decisions :: Use the normal YAML cascade and preserve existing defaults.
+- Next step :: [[#ut-098-1][Review the printed and editable proofs]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+Operator authorization under BYPASS-GATE-7 superseded the paused frontmatter-wide proposal. The operator explicitly excluded chapter overrides. This retrospective covers manuscript PDF, Typst, DOCX and ODT. The existing frontmatter boolean remains independent.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC098.1 - Apply section margins and restore the body :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-098-1
+:END:
+
+- Criterion :: Under =folio.manuscript= accept =margin= on =title-page=, =copyright=, =toc= and =part=. Apply all four edges to the respective generated pages including continued contents and standalone parts. Inherit =folio.manuscript.margin= when omitted. Preserve the gutter, chapter layout and subsequent prose. Reject invalid lengths and impossible page sizes.
+- Proven by :: [[#rt-098-1][RT098.1 - Validate margins and isolate page styles]], [[#at-098-1][AT098.1 - Compare paged exports]], [[#ot-098-1][OT098.1 - Compare proofs with a binding gutter]], [[#ut-098-1][UT098.1 - Review book layout]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT098.1 - Validate margins and isolate page styles :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-098-1
+:END:
+
+- Covers :: [[#ac-098-1][AC098.1 - Independent section geometry]].
+- Action :: Load malformed, negative, oversized and percentage margins. Try a part sharing prose on either side, chapter layout and a title followed by unheaded prose without a contents break.
+- Expected :: Reject invalid values with the field path. Keep body geometry for shared parts and restore it after the title.
+
+** AT098.1 - Compare paged exports :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-098-1
+:END:
+
+- Covers :: [[#ac-098-1][AC098.1 - Independent section geometry]].
+- Action :: Export Markdown with a title, copyright, TOC, standalone part, chapter and chapter-style afterword to PDF, Typst, DOCX and ODT. Use 60, 70, 80 and 90pt overrides with a 40pt base. Compile the Typst file and inspect text coordinates and native XML.
+- Expected :: Both PDFs have six pages and the specified offsets. Both Office packages include the four overrides and base margins.
+
+** OT098.1 - Compare proofs with a binding gutter :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-098-1
+:END:
+
+- Covers :: [[#ac-098-1][AC098.1 - Independent section geometry]].
+- Action :: Render six pages with the configuration guide example and a 3mm gutter. Repeat without overrides. Convert both Office outputs with a private LibreOffice profile. Check physical offsets and compare a separate Org PDF with copyright after contents.
+- Expected :: The override deltas match the configured differences in each format. Chapter and afterword offsets stay unchanged. Record reader differences.
+
+** UT098.1 - Review book layout :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-098-1
+:END:
+
+- Covers :: [[#ac-098-1][AC098.1 - Independent section geometry]].
+- Action :: Use your manuscript with the guide settings. Review the title including logo where present, copyright, continued contents, standalone parts and an afterword using chapter layout. Inspect facing pages in your target editor.
+- Expected :: Confirm margins, binding edges and wrapping suit the edition. Report the format and page of any discrepancy.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+A foreword or afterword using =layout: chapter= keeps the body margin. An in-flow part shares the prose margin. A geometry transition may need a page boundary. Account for the publisher logo and contents continuation padding.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Use the [[file:../../docs/config.md][configuration guide]] and commented British and US presets. The [[file:../../internal/manuscript/section_margin.go][resolver]] checks lengths in pt, mm, cm, in or em using the body font. Resolve to points before rendering. Keep omission distinct from explicit zero. Reject a non-positive printable width or height including gutter.
+
+Typst sets title and contents geometry independently, resets copyright geometry and scopes the part page. Native Office uses the [[file:../../docs/ARCHITECTURE.md][existing layout boundaries]]. Derive each page from the base, set its frame and contents widths, and restore the original settings after the section. Word uses sections and ODT uses master pages.
+
+** Security
+
+Validate lengths before template interpolation. Retain the existing encoders, converter controls and publication path. No new dependency, network request, storage or permission.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Run =folio manuscript sample.md sample.pdf= and repeat with editable extensions. See [[file:validation.org][validation and reader limitations]]. Operator acceptance remains open.

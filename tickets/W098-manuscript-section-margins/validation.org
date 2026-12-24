@@ -1,0 +1,49 @@
+#+TITLE: W098 - Section margin validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT098.1 - Validate margins and isolate page styles :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-098-1-result
+:REVISION: 6d6bc78c3eaf98caa2f7d5a0e7d4f4bc652059ac
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT098|AT098|AT093|RT087Geometry|RT_33_|RT_15_(49|50)_)' -count=1
+:EVIDENCE: Invalid configuration, in-flow headings and title ending passed after initial failures.
+:END:
+
+- 2026-12-24 on macOS :: [[file:spec.org::#rt-098-1][RT098.1 - Validate margins and isolate page styles]].
+
+** GREEN AT098.1 - Compare paged exports :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-098-1-result
+:REVISION: 6d6bc78c3eaf98caa2f7d5a0e7d4f4bc652059ac
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT098|AT098|AT093|RT087Geometry|RT_33_|RT_15_(49|50)_)' -count=1
+:EVIDENCE: Six-page PDF and compiled Typst matched the expected coordinates. Native Office files contained five distinct margin pairs. Combined checks passed in 6.782s.
+:END:
+
+- 2026-12-24 on macOS :: [[file:spec.org::#at-098-1][AT098.1 - Compare paged exports]].
+
+** GREEN OT098.1 - Compare proofs with a binding gutter :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-098-1-result
+:REVISION: c03d84e1684422e0f6237e48284773742ada9193
+:EVIDENCE: Compared rendered proof positions with and without overrides in PDF and LibreOffice. The part moved by 64 extraction units, copyright by 34, chapter and afterword by zero.
+:END:
+
+- 2026-12-24 on macOS :: [[file:spec.org::#ot-098-1][OT098.1 - Compare proofs with a binding gutter]].
+
+** AMBER UT098.1 - Review book layout :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-098-1-result
+:REASON: Awaiting operator review of actual edition.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-098-1][UT098.1 - Review book layout]].
+
+* Additional evidence
+
+- Initial failures :: At =dc0d25c= all four outputs ignored overrides and invalid lengths passed. An added flowing-part test initially exposed a margin on shared prose. At =c03d84e= the unheaded Office prose case lacked a restoring boundary with contents breaks disabled.
+- Package checks :: Manuscript, configuration and Office suites passed during implementation. The final targeted checks include the two follow-ups, existing contents numbering, logo geometry, gutters and running margins. Lint and vulnerability checks passed.
+- Additional proofs :: Org with copyright after contents returned to 20mm for copyright and a shared part. At =6d6bc78= an A5 PDF with 95 chapters placed the first entry at x=124 on all four contents pages with a 25mm margin and chapter indent.
+- Reader limitation :: With a 3mm gutter, LibreOffice placed the gutter on a different side from direct PDF on some pages in both the control and override proofs. The margin changes matched within each renderer. Verify binding parity in the target reader.
