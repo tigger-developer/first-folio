@@ -1,0 +1,70 @@
+---
+schema: sdlc-audit-record/v1
+ticket: D093
+history: []
+resets: []
+reviews:
+- id: delivery-code-c1-r1
+  timestamp: '2026-12-24T15:51:12Z'
+  profile: SDLC
+  gate: delivery-code
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 31bc00fdfd356eb44edf228d92cd148f510e86ae
+    delta: D093 validation.org evidence
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Emergency delivery-code criteria in REVIEW.md, D093 and docs/config.md.
+  evidence:
+  - The CLI acceptance test extracts PDF text and compares independent expected values
+    with header and contents labels. A separate chapter-first proof printed 1 in contents,
+    header and footer. Physical link targets verified with mutool. Lint and affected
+    checks passed.
+  - The template uses one location formatter and a document-local first body page.
+    Existing link destinations, physical parity and total counters are unchanged.
+    No new dependencies, permissions, external calls or changes to Office and EPUB.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - The operator's 6x9 edition awaits visual review.
+- id: definition-c1-r1
+  timestamp: '2026-12-24T15:51:12Z'
+  profile: SDLC
+  gate: definition
+  cycle: 1
+  round: 1
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 31bc00fdfd356eb44edf228d92cd148f510e86ae
+    delta: D093 validation.org evidence
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Emergency definition criteria in REVIEW.md, D093 and docs/config.md.
+  evidence:
+  - Operator-authorized retrospective emergency scope matches the numbered proof and
+    reported discrepancy. The specification distinguishes physical destinations from
+    printed labels, covers first-page header ordering, and preserves existing reset
+    choices.
+  - The project vision and manuscript template boundary support this approach. Configuration
+    guidance, automated labels, link inspection and operator review cover the observable
+    requirements.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - The operator's 6x9 edition awaits visual review.

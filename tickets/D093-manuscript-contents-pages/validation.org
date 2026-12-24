@@ -1,0 +1,35 @@
+#+TITLE: D093 manuscript contents page validation
+#+SCHEMA: 2
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT093.1 - Preserve body boundary and numbering options :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-093-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT093|AT092|AT089|RT_15_|RT_16_|RT_24_)' -count=1
+:REVISION: 31bc00fdfd356eb44edf228d92cd148f510e86ae
+:EVIDENCE: Related manuscript configuration, numbering, heading and running matter tests passed. Lint passed.
+:END:
+
+** GREEN AT093.1 - Compare contents and running headers :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-093-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run TestAT093 -count=1
+:REVISION: 31bc00fdfd356eb44edf228d92cd148f510e86ae
+:EVIDENCE: Before the change the extracted labels were 3, 4, 5 and the first header was iii. The rendered PDF now agrees with the expected labels 1, 2, 3 or I, II, III or continuous 3, 4, 5 and each header.
+:END:
+
+** GREEN OT093.1 - Inspect PDF link targets and printed labels :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-093-1-result
+:COMMAND: Compare pdftotext -layout and mutool show pages and link objects on the numbered Journey and Departure proof.
+:REVISION: 31bc00fdfd356eb44edf228d92cd148f510e86ae
+:EVIDENCE: At 6757eca Departure was listed as 4 with header 2. New contents, headers and footers agree on 1 and 2. PDF destinations 51 and 50 reference objects 58 and 60, physical pages 3 and 4.
+:END:
+
+** AMBER UT093.1 - Review the 6x9 edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-093-1-result
+:REASON: Awaiting operator review of the regenerated edition.
+:END:
