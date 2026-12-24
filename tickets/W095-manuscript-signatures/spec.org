@@ -1,0 +1,305 @@
+#+TITLE: W095 - Manuscript signature blocks
+#+SCHEMA: 15
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- A writer can *sign a foreword* with a name and optional credentials that read as a single credit.
+
+** Before
+
+- Ordinary credit paragraphs *inherit prose indentation* and enter the automatic word count.
+
+** After
+
+- An explicit signature *aligns right* with no indent and a 1.5em gap above.
+- Names and credentials *retain their line breaks and emphasis* in PDF, Typst, DOCX, ODT and EPUB.
+- Signatures *contribute no prose words*.
+
+** Changes
+
+- Use a Markdown =::: signature= div or an Org =#+BEGIN_SIGNATURE= block. See [[#source-contract][both examples]].
+- Configure *alignment, spacing and font* under =folio.manuscript.signature=.
+
+** Unchanged
+
+- The book author, title-page prefix, navigation, numbering and ordinary prose *keep their meanings*.
+- Scripts and letters *remain outside scope*.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- *Invalid signatures fail safely* before publication. Code examples and private sections remain protected.
+- An oversized signature *can split* to keep all text visible.
+
+** Decisions
+
+- Each non-empty source line *starts a new line*. Longer lines wrap naturally.
+- PDF *keeps a fitting credit with its paragraph*. Editors and EPUB readers receive keep requests.
+
+** Next step
+
+- Review the definition for *operator sign-off* before [[#delivery-handoff][delivery]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+A contributor's name and credentials at the end of a foreword currently inherit *body indentation and justification*. A page break can separate the name from the credentials. Ordinary paragraphs also contribute to the automatic word count.
+
+** Outcome and scope
+
+- In scope :: A writer marks *one local credit* in Markdown or Org. The existing =folio manuscript= command renders it in PDF, exported Typst, editable DOCX and ODT, and reflowable EPUB.
+- Unchanged :: The book author, title-page =attribution= prefix, contents, running fields, heading counters, scripts and letters *retain their existing meanings*.
+- Outside scope :: No handwritten image, digital signing, automatic contributor detection, contributor metadata or new command flags.
+
+** Authority and starting point
+
+- Project :: [[file:../../.sdlc/project.yaml][Project profile]], [[file:../../README.md][Manuscript commands]] and [[file:../../docs/vision.md::Goals][Faithful formatting and reliable manuscript metadata]].
+- Architecture :: [[file:../../docs/ARCHITECTURE.md::Document Models][Document models]], [[file:../../docs/ARCHITECTURE.md::Configuration][Configuration]], [[file:../../docs/ARCHITECTURE.md::Rendering][Rendering]] and [[file:../../docs/ARCHITECTURE.md::EPUB publication][EPUB publication]] govern the *existing output routes*. The EPUB section and [[file:../W088-manuscript-epub/spec.org][W088 - Reflowable EPUB]] supplement the older format table.
+- Baseline :: [[file:../W086-automatic-manuscript-word-count/spec.org][W086 - Prose word count]] and [[file:../../internal/manuscript/w086_wordcount_test.go][Unicode token regressions]] retain their rules for ordinary paragraphs. [[file:../../internal/manuscript/wordcount.go][The collector]] currently counts paragraphs and quotations. A signature is *neither*.
+- Compatibility :: [[file:../../schema/manuscript.md][Markdown metadata]] and [[file:../../schema/manuscript.org][Org metadata]] describe the title-page prefix. The new block *never sets it*.
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- Keep *native DOCX* independent of Pandoc and Typst. Reuse the current Go readers, configured ODT writer and EPUB packaging. No new dependency or prerequisite ticket.
+- Folio controls PDF layout. Office applications and reading systems *control final pagination* and may override styles.
+- Decision :: Each non-empty signature line represents a *deliberate line break*. This avoids invisible trailing-space requirements. Use one source line for a credential that should wrap naturally.
+- Unresolved blockers :: None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC095.1 - Preserve the signed contribution :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-095-1
+:END:
+
+- Criterion :: Both syntaxes produce *one selectable text block per signature* in source order. Names and credentials retain their line boundaries, supported inline styling and natural wrapping. Delimiters disappear.
+- Proven by :: [[#rt-095-1][RT095.1 - Source boundaries]], [[#at-095-1][AT095.1 - Export matrix]] and [[#ut-095-1][UT095.1 - Foreword proof]].
+
+** AC095.2 - Isolate the credit from prose and metadata :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-095-2
+:END:
+
+- Criterion :: Adding signatures contributes *zero automatic words* and leaves literal counts, book metadata, numbering and navigation unchanged. Ordinary credited prose outside the delimiters still counts.
+- Proven by :: [[#rt-095-1][RT095.1 - Source boundaries]] and [[#at-095-1][AT095.1 - Export matrix]].
+
+** AC095.3 - Apply local signature typography :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-095-3
+:END:
+
+- Criterion :: A signature is *right aligned without first-line indent* by default. Only its role receives the effective [[#signature-config][signature font and spacing]]. Adjacent prose resumes its own style. Office text is editable and EPUB text reflows.
+- Proven by :: [[#at-095-1][AT095.1 - Export matrix]], [[#ot-095-1][OT095.1 - Package and layout checks]] and [[#ut-095-1][UT095.1 - Foreword proof]].
+
+** AC095.4 - Keep a credit with its closing paragraph :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-095-4
+:END:
+
+- Criterion :: A fitting PDF signature *stays together* with the immediately preceding prose paragraph if the pair fits on a fresh page. Oversized content follows [[#pagination][the overflow rules]] without clipping, duplication or loss. Editable and reflowable outputs carry the corresponding keep requests.
+- Proven by :: [[#at-095-2][AT095.2 - Pagination boundaries]], [[#ot-095-1][OT095.1 - Package and layout checks]] and [[#ut-095-1][UT095.1 - Foreword proof]].
+
+** AC095.5 - Diagnose invalid input without losing output :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-095-5
+:END:
+
+- Criterion :: Malformed reserved blocks or invalid signature settings *fail before publication* with the offending source location or field. Excluded and literal material cannot create a signature, change counts or trigger signature diagnostics.
+- Proven by :: [[#rt-095-1][RT095.1 - Source boundaries]] and [[#rt-095-2][RT095.2 - Invalid input]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT095.1 - Source boundaries and prose counts :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-095-1
+:END:
+
+- Covers :: [[#ac-095-1][AC095.1 - Signed contribution]], [[#ac-095-2][AC095.2 - Prose isolation]] and [[#ac-095-5][AC095.5 - Exclusions]].
+- Boundary :: Retain Go CLI tests under =make test=. Use synthetic Markdown and Org with =wordcount: auto= or the matching Org field. Give the book a distinct author and prefix.
+- Action :: Render PDF and DOCX with two signatures between "Last two words." and "Next paragraph." Repeat with an unmarked two-word name, then a literal count. Use =#+WORDCOUNT: auto= in Org. Include a fenced example, an excluded subtree containing an incomplete signature and an Org letter subtree.
+- Expected :: Extract *5 words* with both signatures and *7 words* with the additional ordinary name. The literal value survives. Only the two live blocks acquire signature styling. Literal delimiters remain visible in code. Private text is absent. The book author and prefix remain unchanged.
+
+** RT095.2 - Reject invalid input safely :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-095-2
+:END:
+
+- Covers :: [[#ac-095-5][AC095.5 - Safe diagnostics]].
+- Boundary :: Retain table-driven CLI checks under =make test=, using both readers and a pre-existing output containing known bytes.
+- Action :: Exercise empty, nested, unclosed, cross-file and unsupported block content, an unmatched Org end, an unsafe link, an unknown signature key, an invalid alignment, negative or malformed spacing and an invalid font size. Repeat representative failures with =--dry-run=. Include valid neighbours with literal divider text, an unrelated fenced div and escaped punctuation.
+- Expected :: Invalid cases return *non-zero* and identify the input file and original line or full YAML path on stderr. Existing bytes survive and fresh targets stay absent. Valid controls keep their previous meaning without exposing hidden text.
+
+** AT095.1 - Compare exports and overrides :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-095-1
+:END:
+
+- Covers :: [[#ac-095-1][AC095.1 - Signed contribution]], [[#ac-095-2][AC095.2 - Prose isolation]] and [[#ac-095-3][AC095.3 - Typography]].
+- Setup :: Extend the existing Go =folio_acceptance= suite outside =make test=. Use the [[#source-contract][paired examples]] in a book with a part and chapter. Include two signatures, one with a single line, text containing an ampersand and a long credential. Include a safe link, inline code and a struck word. Use a known 12pt body.
+- Action :: Run =folio manuscript book.md book.pdf= and equivalent Org, Typst, DOCX, ODT and EPUB commands. Compile exported Typst. Repeat with local centre alignment, 2mm after and 0.9em size. Override only alignment to left in first-input Markdown YAML.
+- Expected :: PDF coordinates and Office XML show *right alignment, zero indent and 18pt before* by default, then the selected alignments, 10.8pt size within target rounding and 2mm after. Compare resolved spacing properties or measured gaps against a zero-spacing control. Verify regular following prose, bold first line, italic second line and no trailing empty line. Verify the link destination, monospace and strikeout in the exported content. Check left alignment wins only for Markdown. Repeat with a scoped font weight and case override and confirm following prose is unchanged. Check text order, styling and line breaks in EPUB XHTML and CSS, including relative size and alignment. No new heading, navigation entry or author appears. DOCX succeeds with external converters unavailable.
+
+** AT095.2 - Exercise pagination boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-095-2
+:END:
+
+- Covers :: [[#ac-095-4][AC095.4 - Keep and overflow]].
+- Setup :: Use the same CLI suite with fixed page dimensions, bundled fonts and controlled prose. Make the pair fit on a fresh page but exceed the remaining space. Also exercise an overlong preceding paragraph, a signature taller than a page and a standalone signature after a scene break. Repeat with two consecutive signatures and across an input boundary.
+- Action :: Extract page text and bounding boxes from PDF. Inspect generated Office styles and EPUB CSS by parsing the packages.
+- Expected :: The *short pair moves together*. A long paragraph can split while a fitting signature stays intact. The oversized signature splits with every numbered line visible once inside the text area. No keep crosses the scene break, signatures or file boundary. Only the relevant Office paragraphs and EPUB elements request the documented keeps.
+
+** OT095.1 - Inspect package and layout compatibility :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-095-1
+:END:
+
+- Covers :: [[#ac-095-3][AC095.3 - Typography]] and [[#ac-095-4][AC095.4 - Pagination]].
+- Procedure :: On one synthetic near-page-end proof, run EPUBCheck once and export each Office document once through the established private LibreOffice profile. Inspect the resulting pages for spacing, wrapping and an intact short pair.
+- Expected :: *No EPUB validation errors* or clipped or missing text. Record any viewer-specific pagination difference against the serialized keep requests.
+- Bounds :: Local temporary files only. Record tool versions and observations in =validation.org=. This check is outside CI.
+
+** UT095.1 - Review a foreword proof :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-095-1
+:END:
+
+- Covers :: [[#ac-095-1][AC095.1 - Signed contribution]], [[#ac-095-3][AC095.3 - Typography]] and [[#ac-095-4][AC095.4 - Pagination]].
+- Procedure :: Review a 6x9 foreword with a bold name and a long italic credential in PDF. Edit the credential in an Office copy and enlarge the type in an EPUB reader.
+- Expected :: The credit *reads as a single attribution* with clear separation from the prose. The name and credential have a common right edge, the credential wraps without stretched word spaces, and editing or reflow leaves both readable.
+- Record :: Record dated user validation, revision, applications and visual judgement in =validation.org=.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+- Consecutive signatures :: Each stays independent. Only the first can attach to the previous prose. See [[#ac-095-4][AC095.4 - Pagination]] and [[#at-095-2][AT095.2 - Boundary cases]].
+- Literal examples :: A reserved opener in a code example *stays literal*. Excluded sections cannot supply a closer for a visible block. See [[#rt-095-1][RT095.1 - Source boundaries]].
+- Name only :: A single line needs *no credential placeholder*. See [[#at-095-1][AT095.1 - Export matrix]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Source contract
+:PROPERTIES:
+:CUSTOM_ID: source-contract
+:END:
+
+Markdown uses a *named fenced div* at the top level.
+
+#+begin_src markdown
+::: signature
+**Guest contributor**
+_Author of several books for young readers._
+:::
+#+end_src
+
+Org uses a *special block*.
+
+#+begin_example
+,#+BEGIN_SIGNATURE
+,*Guest contributor*
+/Author of several books for young readers./
+,#+END_SIGNATURE
+#+end_example
+
+- Boundaries :: Recognize standalone delimiters at column zero, ignoring trailing horizontal whitespace. Markdown uses exactly three colons and the lower-case class shown above. Org keywords are case-insensitive. Blank lines around the block are optional. A bare Markdown closer outside a signature retains its ordinary meaning.
+- Lines :: Trim surrounding horizontal whitespace per line. Ignore empty lines. Join remaining lines with *one hard break* each, including when Markdown already has two trailing spaces or a line ends with its format's explicit hard-break escape. Strip that escape once. Preserve escaped literal backslashes. No initial or final break.
+- Content :: Accept one or more lines of inline prose. Use the existing manuscript conventions for emphasis, strong text, underline, strikeout, code and links to absolute HTTPS or HTTP addresses. Reject other link destinations with a source diagnostic. Literal text containing ampersands or angle brackets must be escaped on output. A newline ends inline scope. Unmarked lines receive no inferred styling. Reject nested blocks, headings, lists, tables, scene breaks, images, footnote definitions and references, or raw executable markup inside the signature. Ordinary punctuation and escaped markup remain text.
+- Compatibility :: Only the reserved forms opt in. Scope is top-level manuscript body content within *one physical input*. No parsing inside YAML, comments, excluded regions, examples, code, quotations or other containers. Existing users of the exact reserved div gain signature styling. Document fenced code for literal examples.
+
+** Configuration
+:PROPERTIES:
+:CUSTOM_ID: signature-config
+:END:
+
+#+begin_src yaml
+folio:
+  manuscript:
+    signature:
+      align: right
+      space-before: 1.5em
+      space-after: 0em
+      font:
+        size: 1em
+#+end_src
+
+- Defaults :: Show these defaults with descriptors in =presets/british.yaml=. US inherits them. Accept =left=, =center= or =right=. Spacing accepts non-negative decimal lengths in =em=, =pt=, =mm=, =cm= or =in=. Zero with a unit is valid. Font size must be positive.
+- Resolution :: Extend [[file:../../internal/config/font.go][the shared font registry]], alignment validation and [[file:../../internal/manuscript/config.go][typed manuscript configuration]]. Apply the [[file:../../docs/ARCHITECTURE.md::Configuration][existing cascade]] per key, including first-input Markdown frontmatter. Org uses its existing file configuration. Preserve explicit zero. Reject unknown keys within the new block.
+- Typography :: Fill missing signature font fields from a copy of the *resolved manuscript body font*. Resolve size in em against body size exactly once, then spacing in em against the resulting signature size. Apply the standard family, weight, style, case, stretch and letter-spacing contract, with inline emphasis and monospace following existing role rules. Never mutate the body role. Display case cannot change metadata.
+- EPUB :: Retain the reader's prose family by default. Express size and margins relative to body and signature size respectively, converting absolute units using the resolved print sizes. Apply alignment, emphasis, weight, style, letter spacing and case with scoped CSS. Use the existing EPUB font eligibility and fallback policy for an explicitly selected signature family. Use CSS font-stretch where supported. Reader overrides remain possible.
+
+** Recognition and data flow
+
+1. At the [[file:../../internal/manuscript/run.go][manuscript input boundary]] retain file and original line information through each input's existing frontmatter, privacy and letter exclusions. Use the same preparation for [[file:../../internal/manuscript/office.go][Office and EPUB]]. Treat excluded ranges and file ends as boundaries. Do not validate private text.
+2. Extend [[file:../../internal/source/prose.go][bounded source recognition]] with a manuscript-only signature reader. Recognize reserved openers before generic div and Org block handling. Track literal and container context. Consume through the matching closer, reject nested or missing boundaries and parse each visible line once with [[file:../../internal/source/inline.go][native prose inline rules]]. Return one typed signature with ordered inline nodes and hard breaks. Count its lines and nodes against existing input budgets.
+3. For the Pandoc route, replace each recognized span with a standalone, source-unique alphanumeric paragraph token before Org canonicalization and Markdown heading preparation. Keep the signature nodes in a conversion-local table. Preserve surrounding paragraph boundaries. Split raw Typst chunks at exact token paragraphs and restore a typed signature block before layout. A missing, repeated or unexpected allocated token *aborts output*. A token following a chapter is not prose and cannot acquire an opening indent.
+4. For native output, project signatures directly as typed blocks before [[file:../../internal/manuscript/office.go][officePlan]] and [[file:../../internal/manuscript/epub.go][epubProjection]]. Never send a private node type to a writer. Preserve heading indices. In [[file:../../internal/manuscript/wordcount.go][the automatic count path]], use the same recognition and skip the complete node before paragraph traversal. No token, link label or credential enters the count.
+5. Keep placement local to the current document. Mark only an immediately preceding ordinary or chapter-opening paragraph in the same section for attachment. Blank separator lines are immaterial. A heading, list, quotation, table, code, scene break, file boundary or another signature *ends attachment*.
+
+** Placement and overflow
+:PROPERTIES:
+:CUSTOM_ID: pagination
+:END:
+
+- Common :: Use the full text width, *zero first-line indent*, no justification and no extra paragraph gap between signature lines. Apply the configured space once at each outer edge. Allow ordinary wrapping inside the text area. Retain the previous paragraph's own formatting.
+- PDF and Typst :: Extend [[file:../../internal/manuscript/render.go][block rendering]] and [[file:../../templates/manuscript.typ][the file-backed template]]. Identify the last ordinary paragraph using the existing Pandoc block classification, retaining boundaries through raw chunks. Project escaped inline nodes through the existing Typst inline machinery, including a safe link mapping. Apply the scoped signature font and geometric stretch once. Measure at actual text width with the same style, spacing and usable page height as final layout. If the pair fits a fresh text area, place it in an unbreakable block. Otherwise let the paragraph flow and keep the signature alone intact if it fits. A taller signature *breaks across pages*. Never shrink text to force a fit.
+- DOCX and ODT :: Use one editable =FolioSignature= paragraph with inline runs and explicit line breaks. Extend [[file:../../internal/office/prose.go][Office style data]] and [[file:../../internal/office/styles.go][paragraph properties]] for keep-together (=w:keepLines= and =fo:keep-together="always"=). Apply existing KeepNext only to the attached predecessor via a reusable style variant. Preserve its indent and numbering. Request no keep with following prose. Word and ODF readers decide actual breaks.
+- EPUB :: Replace the node with a Pandoc Div of class =folio-signature= enclosing one paragraph with inline nodes and line breaks. Apply scoped CSS to reset paragraph margin and indent, set block margins and request =break-inside: avoid=. Request =break-after: avoid= on the attached predecessor only. Preserve source order and selectable text. No generated navigation or package creator entry.
+
+** Failure and recovery
+
+- Validation :: An empty or unterminated reserved block, orphan Org end, nested opener or unsupported content yields a *non-zero exit* with path and original line on stderr. Report an unclosed block at its opener. Identify configuration failures by full key. Apply the same preflight during dry runs.
+- Publication :: Abort before replacing the target or writing a sidecar on signature errors. Retain existing temporary output and atomic publication boundaries. Correct the source or setting and rerun. No stored state or migration.
+
+** Architecture impact
+
+*** Security impact
+
+- Trust boundary :: Names, credentials and links are *untrusted manuscript text*. Retain existing depth, size and output bounds. Reuse link validation and context-specific escaping for Typst, XML and XHTML. Never execute embedded material, resolve images or fetch link targets.
+- Privacy :: Preserve existing exclusions. Diagnostics include location and reason without reproducing contributor text. Use synthetic credits in tests. No additional storage, secrets, permissions or services.
+
+*** Verification and maintenance
+
+- Tooling :: Use Go testing and the existing CLI helpers, native ZIP/XML inspection, actual Pandoc and Typst, and existing PDF measurement tools. The [[file:../../internal/manuscript/d094_acceptance_test.go][scene marker export matrix]] demonstrates the four document boundaries. No new runner or simulated editor. Reader behaviour remains subject to [[#ut-095-1][UT095.1 - Foreword proof]].
+- Review :: Check that the ordinary prose path retains its existing block grouping when no signature is present. Verify the shared recognizer, safe links, role inheritance, marker recovery and scoped keep flags directly in the implementation. Helper names and fixture layout are routine choices.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Required reading :: [[#context][Context and authorities]], [[file:../../docs/config.md][Configuration reference]], [[file:../../docs/format-docx.md][Word export]] and [[file:../../docs/format-odt.md][OpenDocument export]].
+- Entry :: Require *explicit definition sign-off and delivery authority*, current [[file:audits.yaml][definition evidence]] and the [[#constraints-and-dependencies][existing toolchain]]. No dependency on a future scene-break style change.
+- First step :: Write the [[#test-definitions][regression and acceptance tests]] against the CLI. Observe the expected failures before implementation. Preserve already passing controls. Run =make test=, =make lint= and the tagged acceptance cases separately.
+- Evidence :: At admission create =validation.org= beside this file with one tagged result per test. Record one-off checks and human judgement separately.
+- Documentation :: Update both manuscript source schemas, both manuscript format guides, =docs/config.md=, =presets/british.yaml=, the manuscript examples and the document model and rendering sections of =docs/ARCHITECTURE.md=. Include the EPUB and Office pagination limits and the automatic word count exclusion.
