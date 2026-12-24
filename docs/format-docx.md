@@ -1,6 +1,6 @@
 ---
 title: DOCX Script Export
-version: "1.16"
+version: "1.17"
 last-updated: 2026-12-24
 ---
 
@@ -169,6 +169,13 @@ DOCX-to-ODT experiment preserved text and merged tables but lost role typography
 title composition, page settings and spacing. That generic conversion is not
 the product ODT route. The native DOCX writer serves scripts, manuscripts and letters.
 
+## Manuscript binding gutter
+
+**Check facing pages before printing.** In a DOCX manuscript proof,
+LibreOffice placed the gutter on the opposite side from Folio's direct
+PDF on some pages. The cause is unconfirmed. See the
+[binding gutter check](config.md#binding-gutter).
+
 ## Manuscript signatures
 
 `folio manuscript` writes each signature as one editable `FolioSignature`
@@ -177,6 +184,8 @@ its lines together and the preceding prose with it. The editor decides
 where pages break. See [signature settings](config.md#manuscript-signatures).
 
 ## History
+
+- 1.17 (2026-12-24) Document mirrored gutter placement in LibreOffice.
 
 - 1.16 (2026-12-24) Describe editable manuscript signatures.
 

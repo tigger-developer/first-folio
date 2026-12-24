@@ -1,6 +1,6 @@
 ---
 title: ODT Script Export
-version: "1.14"
+version: "1.15"
 last-updated: 2026-12-24
 ---
 
@@ -147,6 +147,13 @@ nonregular destinations and destination symlinks are rejected. File output is
 staged beside the destination and published by rename with mode 0600. A failed
 conversion leaves an existing destination unchanged.
 
+## Manuscript binding gutter
+
+**Check facing pages before printing.** In an ODT manuscript proof,
+LibreOffice placed the gutter on the opposite side from Folio's direct
+PDF on some pages. The cause is unconfirmed. See the
+[binding gutter check](config.md#binding-gutter).
+
 ## Manuscript signatures
 
 `folio manuscript` writes each signature as one editable `FolioSignature`
@@ -155,6 +162,8 @@ its lines together and the preceding prose with it. The editor decides
 where pages break. See [signature settings](config.md#manuscript-signatures).
 
 ## History
+
+- 1.15 (2026-12-24) Document mirrored gutter placement in LibreOffice.
 
 - 1.14 (2026-12-24) Document named styles for Pandoc 3.15.
 

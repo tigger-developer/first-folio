@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.52"
+version: "0.53"
 last-updated: 2026-12-24
 ---
 
@@ -679,6 +679,16 @@ folio:
     gutter: 15mm
 ```
 
+**Check facing pages in LibreOffice before printing.** In a six-page
+manuscript proof with a 3mm gutter, LibreOffice placed the extra space on
+the opposite side from Folio's direct PDF on some DOCX and ODT pages.
+This happened with and without section margin overrides. The cause is
+unconfirmed.
+
+Check the physical sheets, especially where page numbering restarts.
+For a left-bound book, the wider margin belongs on the right of each
+left-hand page and on the left of each right-hand page.
+
 A `0mm` gutter leaves the running-page margin configuration byte-identical to the pre-gutter behaviour.
 
 ### Blank pages before or after headings
@@ -1090,6 +1100,8 @@ folio:
 At non-100% stretch, First Folio supplies English discretionary break points from bundled patterns. No download is needed. Words containing non-ASCII letters and tokens longer than 128 letters remain whole. Break points that would alter a ligature or kerned pair are omitted, preserving unbroken word widths. Typst chooses which permitted breaks to use; enabling hyphenation does not force every line to end in a hyphen. The inserted discretionary hyphen uses its native glyph width, while the source letters retain the configured geometric stretch. These restrictions apply to stretched prose; normal-width prose uses Typst's native hyphenation.
 
 ## Changelog
+
+- 0.53 (2026-12-24) Document mirrored gutter placement in LibreOffice.
 
 - 0.52 (2026-12-24) Document independent manuscript section margins.
 - 0.51 (2026-12-24) Document signature block indentation.
