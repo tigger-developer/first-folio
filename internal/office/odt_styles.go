@@ -138,6 +138,7 @@ func (p *odtProjection) reference() ([]byte, error) {
 }
 
 func odtReferencePackage(root docxNode) ([]byte, error) {
+	odtWriterDefaults(root.ensure("office:styles"))
 	raw, err := docxEncode(root, docxXMLLimit)
 	if err != nil {
 		return nil, err
@@ -173,4 +174,36 @@ func odtReferencePackage(root docxNode) ([]byte, error) {
 		return nil, err
 	}
 	return out.Bytes(), nil
+}
+
+// Pandoc 3.15 references named styles from the supplied ODT instead of
+// synthesizing all of them. Preserve configured faces and sizes by inheriting
+// paragraph properties and setting only the requested inline attribute.
+func odtWriterDefaults(styles *docxNode) {
+	for _, entry := range []struct{ name, key, value string }{
+		{"Strong_20_Emphasis", "fo:font-weight", "bold"},
+		{"Emphasis", "fo:font-style", "italic"},
+		{"Strikeout", "style:text-line-through-style", "solid"},
+		{"Definition", "", ""},
+		{"Numbering_20_Symbols", "", ""},
+	} {
+		style := ox("style:style").attr("style:name", entry.name).attr("style:family", "text")
+		if entry.key != "" {
+			style.children = append(style.children, ox("style:text-properties").attr(entry.key, entry.value))
+		}
+		styles.children = append(styles.children, style)
+	}
+	styles.children = append(styles.children, ox("style:style").attr("style:name", "List").attr("style:family", "paragraph").attr("style:parent-style-name", "FolioBody"))
+	for _, name := range []string{"List_20_1", "Numbering_20_1"} {
+		list := ox("text:list-style").attr("style:name", name)
+		for level := 1; level <= 10; level++ {
+			props := ox("style:list-level-properties").attr("text:space-before", strconv.Itoa((level-1)*18)+"pt").attr("text:min-label-width", "18pt")
+			item := ox("text:list-level-style-number", props).attr("style:num-format", "1").attr("style:num-suffix", ".")
+			if name == "List_20_1" {
+				item = ox("text:list-level-style-bullet", props).attr("text:bullet-char", "•")
+			}
+			list.children = append(list.children, item.attr("text:level", strconv.Itoa(level)))
+		}
+		styles.children = append(styles.children, list)
+	}
 }
