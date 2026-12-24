@@ -25,3 +25,15 @@
 :CUSTOM_ID: ut-092-1-result
 :REASON: Operator visual inspection of the foreword and epilogue proof is pending.
 :END:
+
+** GREEN AT092.2 - Check opening and closing page layout :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-092-2-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(Unnumbered|AT092|AT089|RT089|RT_15_61)' -count=1
+:REVISION: 314071875a12fd0679b16306bce1191df1be3fbc
+:EVIDENCE: Initial tests exposed literal directives in both readers. PDF page extraction now pairs both titles with their prose and separates the ordinary divider. Office plan tests check part fields, alignment, blank pages and header suppression. Both inputs passed PDF, Typst, DOCX, ODT and EPUB label checks.
+:END:
+
+The reader proof uses continuous page numbering. With the default body reset the contents uses physical numbers and the footer restarts at one. Control revision 44f8fb3 reproduces the discrepancy without the new directive.
+
+The manuscript package passed with =go test ./internal/manuscript -count=1= after restoring the Typst macro argument order. The existing macro regression test passed unchanged. =make lint= passed.

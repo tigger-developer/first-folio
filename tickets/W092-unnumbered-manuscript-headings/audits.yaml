@@ -58,3 +58,64 @@ reviews:
   provisional_conditions: []
   limitations:
   - Operator visual review of the manuscript remains outstanding.
+- id: delivery-code-c1-r2
+  timestamp: '2026-12-24T13:32:09Z'
+  profile: SDLC
+  gate: delivery-code
+  cycle: 1
+  round: 2
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 314071875a12fd0679b16306bce1191df1be3fbc
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Delivery criteria in REVIEW.md including tests, implementation and source documentation.
+  evidence:
+  - Checked local directive parsing, opening paragraph classification, layout selection
+    and part fields. Targeted tests passed on both sources, including notoc regression
+    checks and the existing Typst macro contract. Lint passed.
+  - The PDF proof places opening prose with each heading. EPUB navigation lists Foreword,
+    Part I and Afterword as peers and nests Chapter 1 under Part I. Office plan tests
+    check layout settings independently of the part fields.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Operator visual review remains open. Office pagination was checked through layout
+    settings and exported content, without visual inspection in desktop editors.
+- id: definition-c1-r2
+  timestamp: '2026-12-24T13:32:09Z'
+  profile: SDLC
+  gate: definition
+  cycle: 1
+  round: 2
+  method: self
+  reviewer: current author session
+  recorder: current author session
+  separation: same context
+  candidate:
+    commit: 314071875a12fd0679b16306bce1191df1be3fbc
+    delta: null
+  live_operator_supervision:
+    requester_confirmed: false
+    reviewer_confirmed: false
+  verdict: PASS
+  criteria:
+  - Retrospective scope, design, tests and compatibility under emergency delivery.
+  evidence:
+  - The local H1 option preserves hierarchy, composes with the existing numbering
+    and contents options and has separate controls for ordinary dividers and numbered
+    headings. Both source schemas specify the syntax.
+  findings: []
+  prior_finding_dispositions: []
+  provisional_conditions: []
+  limitations:
+  - Operator visual review remains open. Office pagination was checked through layout
+    settings and exported content, without visual inspection in desktop editors.
