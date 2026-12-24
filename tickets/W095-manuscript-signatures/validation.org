@@ -99,3 +99,9 @@
 - Candidate :: =feature/w095-manuscript-signatures= at =dd64c21=. The isolated build leaves the installed executable untouched.
 - 2026-12-24 :: =make lint= and =make vulncheck= passed. The paired Markdown and Org examples rendered matching text with both presets. The default justification check passed after limiting the signature template to manuscripts containing credits.
 - Controls :: The first regression pass also exposed missing ODT style references and a missing ordered list label. Repeating the affected tests on an archive of =ca86f75= with the same Pandoc 3.15 reproduced 13 failing groups without signature support.
+
+* Combined verification
+
+- 2026-12-24 :: Candidate =a15b259e246583d28a386acdb1a60d53f10a3b49=, integrated at =dea8d7d=. Code, presets, tests and templates match the merged tree.
+- Regression :: =make test= passed across all packages including the previously failing ODT groups. The application package took 524.185s. Both =make lint= and =make vulncheck= passed.
+- Signature compatibility :: Both signature regressions and both tagged acceptance groups passed again with the shared reference. The LibreOffice proof of the foreword matched the inspected ODT rendering pixel for pixel. The reference change affects only ODT. Existing PDF, DOCX and EPUB evidence remains applicable.

@@ -31,3 +31,9 @@
 :END:
 
 - Procedure :: [[file:spec.org::#ut-096-1][UT096.1 - Edit and reopen the sample]].
+
+* Combined verification
+
+- 2026-12-24 :: Candidate =a15b259e246583d28a386acdb1a60d53f10a3b49=, integrated at =dea8d7d=. Code, presets, tests and templates match the merged tree.
+- Regression :: =make test= passed across all packages including the previously failing ODT groups. The application package took 524.185s. Both =make lint= and =make vulncheck= passed.
+- Signature compatibility :: Both signature regressions and both tagged acceptance groups passed again with the shared reference. The LibreOffice proof of the foreword matched the inspected ODT rendering pixel for pixel. The reference change affects only ODT. Existing PDF, DOCX and EPUB evidence remains applicable.
