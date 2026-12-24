@@ -1,0 +1,107 @@
+#+TITLE: W097 - Signature name and tagline fonts
+#+SCHEMA: 15
+#+SUBTITLE: Emergency change record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Give the *name and attribution* separate typography.
+- Before :: One font governed a contributor credit.
+- After :: Optional line fonts inherit that shared font.
+- Changes :: Add =name.font= and =tagline.font= under =folio.manuscript.signature=.
+- Unchanged :: Source delimiters, spacing, counts, metadata and defaults.
+- Edge cases :: Blank lines do not count. Wrapping does not create a new role.
+- Decisions :: Use explicit source lines and retain inline emphasis.
+- Next step :: [[#ut-097-1][Review the foreword proof]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator requested separate treatments under BYPASS-GATE-7 directly on master. This retrospective extends [[file:../W095-manuscript-signatures/spec.org::#ac-095-3][local signature typography]] for long credentials in manuscript exports. Scripts and letters are outside scope.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC097.1 - Style a signature by source line :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-097-1
+:END:
+
+- Criterion :: The first non-empty line uses the name font and subsequent lines use the tagline font in Markdown and Org manuscripts across PDF, Typst, DOCX, ODT and EPUB. Either may inherit unchanged. Sizes in em use the resolved signature size. Reject invalid overrides before publication. Keep the whole credit separate from ordinary prose.
+- Proven by :: [[#rt-097-1][RT097.1 - Validate inheritance]], [[#at-097-1][AT097.1 - Compare five exports]], [[#ot-097-1][OT097.1 - Inspect the foreword]], [[#ut-097-1][UT097.1 - Review a contributor credit]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT097.1 - Validate inheritance :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-097-1
+:END:
+
+- Covers :: [[#ac-097-1][AC097.1 - Signature line roles]].
+- Action :: Load a 0.8em signature with an italic tagline. Reject a scalar name, misplaced size, invalid size and unknown font key.
+- Expected :: The parent stays unchanged and the tagline inherits family and resolved size. Errors identify the role.
+
+** AT097.1 - Compare five exports :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-097-1
+:END:
+
+- Covers :: [[#ac-097-1][AC097.1 - Signature line roles]].
+- Action :: Run the CLI on Markdown and Org with blank lines, three credit lines and following prose. Compile Typst. Inspect PDF typography, Office XML and EPUB CSS. Repeat PDF with only a tagline override.
+- Expected :: The uppercase bold name uses 10pt, credentials use 9pt italic and prose resumes at 12pt in PDF. Office styles and EPUB classes preserve the distinction.
+
+** OT097.1 - Inspect the foreword :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-097-1
+:END:
+
+- Covers :: [[#ac-097-1][AC097.1 - Signature line roles]].
+- Action :: Render the W095 foreword with 12pt body, bold name and 0.9em regular weight tagline. Keep italic markup. Convert Office proofs with LibreOffice and inspect PDF text and EPUBCheck results.
+- Expected :: The smaller italic attribution wraps below the bold name. EPUB has no validation errors.
+
+** UT097.1 - Review a contributor credit :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-097-1
+:END:
+
+- Covers :: [[#ac-097-1][AC097.1 - Signature line roles]].
+- Action :: Apply the example to your foreword. Review the wrap at final page width, edit the name in Office and enlarge EPUB text.
+- Expected :: The name remains prominent, attribution readable and following prose independent. Record any unsuitable wrap.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+A single line has no tagline. Omitting both roles preserves existing output. Office may round point sizes and EPUB readers can override presentation. No automatic widow correction.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Use the [[file:../../docs/config.md][documented cascade]] and [[file:../../presets/british.yaml][commented example]]. Clone the resolved signature font with size 1em before merging a partial child. Validate with the shared font rules. The [[file:../../internal/manuscript/signature_roles.go][line adapter]] splits on explicit breaks inside the existing measured block. Typst applies case and stretch once. Office uses editable character spans and EPUB uses scoped classes with existing embedding permissions. Inline code retains its own style.
+
+** Security and architecture
+
+Retain the [[file:../../docs/ARCHITECTURE.md][rendering boundaries]], validated font properties, constant style names, escaped content and existing source limits. No additional process, service, dependency or permission.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Use =folio manuscript foreword.md foreword.pdf= with the configuration example. See [[file:validation.org][validation evidence]]. Operator judgement remains outstanding.

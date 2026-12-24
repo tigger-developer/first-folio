@@ -1,0 +1,46 @@
+#+TITLE: W097 - Signature typography validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT097.1 - Validate inheritance :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-097-1-result
+:REVISION: e85f862e03fcd8a058ba688c242d598afb3b0d0c
+:COMMAND: go test ./internal/manuscript -run TestRT097
+:EVIDENCE: Passed within the combined signature run. Configuration, source and Office package tests also passed.
+:END:
+
+- 2026-12-24 on macOS :: [[file:spec.org::#rt-097-1][RT097.1 - Validate inheritance]].
+
+** GREEN AT097.1 - Compare five exports :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-097-1-result
+:REVISION: e85f862e03fcd8a058ba688c242d598afb3b0d0c
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT|AT)09[57]' -count=1
+:EVIDENCE: Passed in 20.439 seconds including original signature checks. Before implementation both role keys failed validation.
+:END:
+
+- 2026-12-24 on macOS :: [[file:spec.org::#at-097-1][AT097.1 - Compare five exports]].
+
+** GREEN OT097.1 - Inspect the foreword :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-097-1-result
+:REVISION: e85f862e03fcd8a058ba688c242d598afb3b0d0c
+:EVIDENCE: PDF and LibreOffice 26.2.3.2 proofs showed bold Nora Bell at 18 extraction units and two italic lines at 16 in PDF and ODT, 17 in DOCX due to half-point rounding. EPUBCheck reported no warnings or errors.
+:END:
+
+- 2026-12-24 on macOS :: [[file:spec.org::#ot-097-1][OT097.1 - Inspect the foreword]].
+
+** AMBER UT097.1 - Review a contributor credit :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-097-1-result
+:REASON: Awaiting operator foreword review.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-097-1][UT097.1 - Review a contributor credit]].
+
+* Additional checks
+
+Lint and vulnerability checks passed. The full regression pass recorded for W095 predates this extension.
