@@ -45,14 +45,17 @@ func splitHeadingPrefix(heading string, re *regexp.Regexp) (name, sourceNumber, 
 }
 
 func Parse(format string, text string) (Document, error) {
+	return parseCredits(format, text, nil)
+}
+func parseCredits(format, text string, credits signatures) (Document, error) {
 	text, marker := prepareContents(format, text)
 	var doc Document
 	var err error
 	switch format {
 	case "markdown":
-		doc, err = parseMarkedMarkdown(text, marker)
+		doc, err = parseMarkedMarkdown(text, marker, credits)
 	case "org":
-		doc, err = parseOrg(text, marker)
+		doc, err = parseOrg(text, marker, credits)
 	default:
 		return Document{}, fmt.Errorf("unsupported manuscript format: %s", format)
 	}
@@ -89,9 +92,9 @@ func Parse(format string, text string) (Document, error) {
 	return doc, err
 }
 
-func parseMarkdown(text string) (Document, error) { return parseMarkedMarkdown(text, "") }
+func parseMarkdown(text string) (Document, error) { return parseMarkedMarkdown(text, "", nil) }
 
-func parseMarkedMarkdown(text, marker string) (Document, error) {
+func parseMarkedMarkdown(text, marker string, credits signatures) (Document, error) {
 	var doc Document
 	var err error
 	text, err = parseMarkdownFrontmatter(&doc.Metadata, text)
@@ -103,7 +106,7 @@ func parseMarkedMarkdown(text, marker string) (Document, error) {
 	}
 	text = removeMarkdownPrivateSections(text)
 	text = promoteStandaloneMarkdownCodeSpans(text)
-	chapterOpenings, err := pandocChapterOpeningParagraphs(text)
+	chapterOpenings, err := pandocChapterOpeningParagraphs(text, credits)
 	if err != nil {
 		return Document{}, err
 	}
@@ -176,7 +179,7 @@ type pandocBlock struct {
 	Content json.RawMessage `json:"c,omitempty"`
 }
 
-func pandocChapterOpeningParagraphs(text string) ([]bool, error) {
+func pandocChapterOpeningParagraphs(text string, credits signatures) ([]bool, error) {
 	encoded, err := runPandoc("markdown-raw_html", "json", text)
 	if err != nil {
 		return nil, err
@@ -187,6 +190,18 @@ func pandocChapterOpeningParagraphs(text string) ([]bool, error) {
 	}
 	var openings []bool
 	for index, block := range document.Blocks {
+		if len(credits) > 0 && block.Type == "Para" && bytes.Contains(block.Content, []byte("FolioCredit")) {
+			var spans []struct {
+				Type  string          `json:"t"`
+				Value json.RawMessage `json:"c"`
+			}
+			if json.Unmarshal(block.Content, &spans) == nil && len(spans) == 1 && spans[0].Type == "Str" {
+				var key string
+				if json.Unmarshal(spans[0].Value, &key) == nil && credits[key] != nil {
+					credits[key].attach = credits[key].attach && index > 0 && document.Blocks[index-1].Type == "Para"
+				}
+			}
+		}
 		if block.Type != "Header" {
 			continue
 		}
@@ -351,7 +366,7 @@ func longestRun(text string, marker byte) int {
 	return longest
 }
 
-func parseOrg(text, marker string) (Document, error) {
+func parseOrg(text, marker string, credits signatures) (Document, error) {
 	text = source.ExcludeOrgLetterSubtrees(text)
 	meta := parseOrgMetadataBlock(text)
 	text = removeOrgPrivateSections(text)
@@ -366,7 +381,7 @@ func parseOrg(text, marker string) (Document, error) {
 	markdown = normalizePandocMarkdownEscapes(markdown)
 	markdown = strings.ReplaceAll(markdown, "<u>", "[")
 	markdown = strings.ReplaceAll(markdown, "</u>", "]{.underline}")
-	doc, err := parseMarkedMarkdown(markdown, marker)
+	doc, err := parseMarkedMarkdown(markdown, marker, credits)
 	if err != nil {
 		return Document{}, err
 	}

@@ -38,6 +38,7 @@ var fontRolePaths = []string{
 	"folio.manuscript.font",
 	"folio.manuscript.heading.font",
 	"folio.manuscript.mono.font",
+	"folio.manuscript.signature.font",
 	"folio.manuscript.quoted-block.font",
 	"folio.manuscript.title-page.title.font",
 	"folio.manuscript.title-page.subtitle.font",
@@ -140,6 +141,9 @@ func TestRT039_1EveryPublicFontPropertyCanBeConfiguredIndependently(t *testing.T
 				}
 				otherRoles := map[string]any{}
 				for _, otherPath := range fontRolePaths {
+					if path == "folio.manuscript.font" && otherPath == "folio.manuscript.signature.font" && property != "size" {
+						continue // Signature inherits all body properties except its relative size.
+					}
 					if path == "folio.font" && otherPath == "folio.positioning.frontmatter.paragraph.font" {
 						continue // This role intentionally inherits the body font.
 					}
@@ -203,6 +207,11 @@ func TestRT039_2BritishBaseIsNormativeSharedRuntimeBase(t *testing.T) {
 		expected := runningMatterLayer(installed, mode)
 		root, _ := (Config{data: expected}).Get("folio.font")
 		setPath(expected, "folio.positioning.frontmatter.paragraph.font", root)
+		body, _ := (Config{data: expected}).Get("folio.manuscript.font")
+		signature := map[string]any{}
+		deepMerge(signature, body.(map[string]any))
+		signature["size"] = "1em"
+		setPath(expected, "folio.manuscript.signature.font", signature)
 		if !reflect.DeepEqual(plain.data, expected) || !reflect.DeepEqual(copied.data, expected) {
 			t.Errorf("Load(%s) does not resolve to the shared British base", mode)
 		}
@@ -360,7 +369,7 @@ func leafValues(node map[string]any, prefix string) map[string]any {
 
 func ExampleFont() {
 	fmt.Println(len(FontRolePaths) * len(fontPropertyNames))
-	// Output: 222
+	// Output: 228
 }
 
 func TestFontCaseProperty(t *testing.T) {

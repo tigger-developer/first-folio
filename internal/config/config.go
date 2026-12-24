@@ -4,6 +4,7 @@ package config
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -31,8 +32,9 @@ type Options struct {
 }
 
 type Config struct {
-	data     map[string]any
-	warnings []string
+	SignatureFamilyExplicit bool
+	data                    map[string]any
+	warnings                []string
 }
 
 func Load(opts Options) (Config, error) {
@@ -165,6 +167,27 @@ func Load(opts Options) (Config, error) {
 			return Config{}, err
 		}
 	}
+	unresolved := Config{data: base}
+	_, explicit := unresolved.Get("folio.manuscript.signature.font.family")
+	if opts.Mode == ModeManuscript {
+		raw, _ := unresolved.Get("folio.manuscript.signature")
+		block, ok := raw.(map[string]any)
+		if !ok {
+			return Config{}, fmt.Errorf("folio.manuscript.signature must be a mapping")
+		}
+		for k, v := range block {
+			switch k {
+			case "align", "font":
+			case "space-before", "space-after":
+				s, _ := v.(string)
+				if !fontSizeRE.MatchString(s) || math.IsInf(numericPart(s), 0) {
+					return Config{}, fmt.Errorf("folio.manuscript.signature.%s must be a non-negative length", k)
+				}
+			default:
+				return Config{}, fmt.Errorf("folio.manuscript.signature.%s is not supported", k)
+			}
+		}
+	}
 	if err := validateFonts(base, opts.Mode); err != nil {
 		return Config{}, err
 	}
@@ -179,7 +202,7 @@ func Load(opts Options) (Config, error) {
 			return Config{}, fmt.Errorf("folio.manuscript.hyphenation must be true, false, or auto; got %#v", value)
 		}
 	}
-	return Config{data: base, warnings: warnings}, nil
+	return Config{data: base, warnings: warnings, SignatureFamilyExplicit: explicit}, nil
 }
 
 func (c Config) Get(path string) (any, bool) {

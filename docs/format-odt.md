@@ -1,7 +1,7 @@
 ---
 title: ODT Script Export
-version: "1.12"
-last-updated: 2026-11-03
+version: "1.13"
+last-updated: 2026-12-24
 ---
 
 # ODT script export
@@ -140,7 +140,16 @@ nonregular destinations and destination symlinks are rejected. File output is
 staged beside the destination and published by rename with mode 0600. A failed
 conversion leaves an existing destination unchanged.
 
+## Manuscript signatures
+
+`folio manuscript` writes each signature as one editable `FolioSignature`
+paragraph with explicit line breaks. The ODT reader receives a request to keep
+its lines together and the preceding prose with it. The editor decides
+where pages break. See [signature settings](config.md#manuscript-signatures).
+
 ## History
+
+- 1.13 (2026-12-24) Describe editable manuscript signatures.
 
 - 1.12 (2026-11-03): Preserve separator and word-internal slashes outside valid Org emphasis boundaries.
 - 1.11 (2026-11-01): Retain structured Org notes and document the DOCX-only comment-conversion boundary.

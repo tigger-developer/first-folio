@@ -318,6 +318,13 @@ A short paragraph followed, because not every thought arrives wearing a long coa
 
 "Then we wait," Mira said. Rowan shook his head. "Waiting is how the clock wins."
 
+That was the last entry in the ledger.
+
+#+BEGIN_SIGNATURE
+*Nora Bell*
+/Editor of The Harbour Review/
+#+END_SIGNATURE
+
 *** Notes :noexport:
 
 This private planning section must not appear in the rendered manuscript.

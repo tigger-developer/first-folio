@@ -132,6 +132,15 @@ func officeLayout(cfg Config) (office.Prose, error) {
 		p.Styles[name] = s
 		return s
 	}
+	if ms.Signature.Font.Size != "" {
+		credit := addFont("FolioSignature", ms.Signature.Font)
+		credit.Before = length(ms.Signature.Before, credit.Size, 0)
+		credit.After = length(ms.Signature.After, credit.Size, 0)
+		credit.Line = (office.CapHeight(credit) + 0.65*credit.Size) * parseMultiplier(ms.LineSpacing)
+		credit.Align = ms.Signature.Align
+		credit.KeepTogether = true
+		p.Styles["FolioSignature"] = credit
+	}
 	heading := addFont("FolioHeading", ms.Heading.Font)
 	heading.KeepNext = true
 	p.Styles["FolioHeading"] = heading

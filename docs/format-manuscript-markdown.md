@@ -1,7 +1,7 @@
 ---
 title: Markdown Manuscript Format
-version: "0.10"
-last-updated: 2026-12-12
+version: "0.11"
+last-updated: 2026-12-24
 ---
 
 # Markdown Manuscript Format
@@ -61,6 +61,30 @@ Only a prose paragraph directly opening a chapter is flush left. Every other pro
 
 Fountain is not accepted by manuscript mode.
 
+## Sign a foreword
+
+Place the credit immediately after the last paragraph in the same file.
+
+```markdown
+::: signature
+**Nora Bell**
+_Editor of The Harbour Review_
+:::
+```
+
+Start both delimiters in column one. Use exactly three colons and lower-case `signature`.
+Each non-empty line starts a new line. Long credentials wrap naturally.
+Use inline formatting and absolute HTTP or HTTPS links. Keep headings,
+lists, images, footnotes and nested blocks outside the signature.
+Use a fenced code block to print the delimiters literally.
+
+**Signatures contribute no automatic words** and leave book authorship and
+contents unchanged. PDF and exported Typst keep the closing paragraph with
+the credit when both fit on a fresh page. A longer paragraph can flow, and
+a credit taller than a page can split. DOCX and ODT use an editable paragraph.
+Office and EPUB readers decide where to break pages.
+See [signature settings](config.md#manuscript-signatures).
+
 ## Example
 
 ```markdown
@@ -97,6 +121,8 @@ The previous example also included a private Notes section containing the text
 described in the table; the example no longer embeds HTML-comment syntax.
 
 ## Revision History
+
+- 0.11 (2026-12-24) Show Markdown signatures and their layout.
 
 - 0.9 (2026-10-19): Describe native office parsing and unchanged PDF configuration precedence.
 

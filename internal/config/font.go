@@ -49,6 +49,7 @@ var FontRolePaths = []string{
 	"folio.manuscript.font",
 	"folio.manuscript.heading.font",
 	"folio.manuscript.mono.font",
+	"folio.manuscript.signature.font",
 	"folio.manuscript.quoted-block.font",
 	"folio.manuscript.title-page.title.font",
 	"folio.manuscript.title-page.subtitle.font",
@@ -145,10 +146,14 @@ func validateFonts(data map[string]any, mode Mode) error {
 		if !ok {
 			return fmt.Errorf("%s must be a mapping", path)
 		}
-		if path == "folio.positioning.frontmatter.paragraph.font" {
+		if path == "folio.positioning.frontmatter.paragraph.font" || path == "folio.manuscript.signature.font" {
 			// Resolve after every configuration layer. Copying prevents paragraph
 			// overrides from mutating the body font or any other role.
-			parent, _ := cfg.Get("folio.font")
+			base := "folio.font"
+			if path == "folio.manuscript.signature.font" {
+				base = "folio.manuscript.font"
+			}
+			parent, _ := cfg.Get(base)
 			inherited := maps.Clone(parent.(map[string]any)) // Validated earlier in the role inventory.
 			deepMerge(inherited, block)
 			block = inherited
@@ -211,7 +216,7 @@ func validateFontProperty(path, property string, value any) (string, error) {
 		if !isString || !fontSizeRE.MatchString(text) {
 			return "", fmt.Errorf("%s %q must be a positive length in pt, mm, cm, in, or em", path, value)
 		}
-		if numericPart(text) <= 0 {
+		if numericPart(text) <= 0 || math.IsInf(numericPart(text), 0) {
 			return "", fmt.Errorf("%s %q must be greater than zero", path, value)
 		}
 		return text, nil

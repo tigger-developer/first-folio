@@ -121,11 +121,18 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 	styles := "img,svg { max-width: 100%; height: auto } pre { white-space: pre-wrap }"
 	styles += "\n.folio-scene-break { text-align: center; margin: 1em 0; text-indent: 0 }"
 	ms := cfg.Folio.Manuscript
+	if ms.Signature.Align != "" {
+		css, err := signatureCSS(ms)
+		if err != nil {
+			return err
+		}
+		styles += css
+	}
 	for _, rule := range []struct {
 		selector string
 		font     FontConfig
 	}{
-		{"body", ms.Font}, {"blockquote", ms.QuotedBlock.Font}, {"pre,code", ms.Mono.Font},
+		{"body", ms.Font}, {".folio-signature", ms.Signature.Font}, {"blockquote", ms.QuotedBlock.Font}, {"pre,code", ms.Mono.Font},
 		{"h1,h2,h3,h4,h5,h6", ms.Heading.Font}, {"#folio-title > h1", ms.TitlePage.Title.Font},
 		{"#folio-contents > h1", ms.TOC.Heading.Font},
 	} {
@@ -191,6 +198,18 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, 
 	var entries []office.Node
 	ms := cfg.Folio.Manuscript
 	for i, node := range doc.Blocks {
+		if node.Type == "Signature" || node.Type == "BeforeSignature" {
+			class := "folio-before-signature"
+			if node.Type == "Signature" {
+				class = "folio-signature"
+				if ms.Signature.ExplicitFamily {
+					displayRoles[".folio-signature"] = plan.Styles["FolioSignature"]
+				}
+			}
+			node.Type = "Para"
+			doc.Blocks[i] = office.N("Div", []any{office.Attr("", []string{class}), []office.Node{node}})
+			continue
+		}
 		if node.Type == "HorizontalRule" {
 			attr := office.Attr("", []string{"folio-scene-break"}, []string{"role", "separator"})
 			marker := office.N("Plain", office.Text(ms.SceneBreak.Marker))
@@ -374,4 +393,33 @@ func epubImageLoader(root, staging string) func(string) (string, error) {
 		cache[actual] = p
 		return p, nil
 	}
+}
+
+func signatureCSS(ms ManuscriptConfig) (string, error) {
+	body, err := office.ResolveStyle(ms.Font, 12)
+	if err != nil {
+		return "", err
+	}
+	s := ms.Signature
+	style, err := office.ResolveStyle(s.Font, body.Size)
+	if err != nil {
+		return "", err
+	}
+	before, err := office.Points(s.Before, style.Size, 0)
+	if err != nil {
+		return "", err
+	}
+	after, err := office.Points(s.After, style.Size, 0)
+	if err != nil {
+		return "", err
+	}
+	slant := "normal"
+	if style.Italic {
+		slant = "italic"
+	}
+	return fmt.Sprintf(`
+.folio-signature { break-inside: avoid; text-align: %s; margin: %.7gem 0 %.7gem; font-size: %.7gem; font-weight: %s; font-style: %s; font-stretch: %s; letter-spacing: %.7gem }
+.folio-signature > p { margin: 0; text-align: inherit; text-indent: 0 }
+.folio-before-signature { break-after: avoid }
+`, s.Align, before/style.Size, after/style.Size, style.Size/body.Size, style.CSSWeight(), slant, s.Font.Stretch, style.Tracking/style.Size), nil
 }

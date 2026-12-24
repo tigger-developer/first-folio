@@ -1,7 +1,7 @@
 #+SCHEMA: https://github.com/tigger-developer/first-folio/blob/master/schema/manuscript.org
 #+TITLE: First Folio Org Manuscript Schema
-#+VERSION: 0.4
-#+DATE: 2026-12-12
+#+VERSION: 0.5
+#+DATE: 2026-12-24
 #+STARTUP: overview
 #+OPTIONS: toc:2 num:nil
 
@@ -98,6 +98,22 @@ On H1 only, =:chapterlayout:= selects chapter positioning, alignment, spacing, p
 A heading tagged =:noexport:= excludes that heading and its descendants until
 the next heading of the same or a higher level.
 
+* Signature blocks
+
+#+begin_example
+,#+BEGIN_SIGNATURE
+,*Nora Bell*
+,/Editor of The Harbour Review/
+,#+END_SIGNATURE
+#+end_example
+
+Start both delimiters in column one in the same file. Keywords ignore case.
+Each non-empty line starts a new line. Use inline prose and absolute HTTP or
+HTTPS links. Keep headings, nested blocks, images and notes outside. Put
+literal examples in a source block. The credit *adds no automatic words*
+and leaves book authorship and contents unchanged. See the
+[[file:../docs/config.md::Manuscript signatures][signature settings]].
+
 * Boundaries
 
 Source-document images and Fountain input are outside the manuscript contract.
@@ -109,6 +125,8 @@ The existing Markdown manuscript serializer uses the Markdown manuscript URL.
 Typst and PDF output do not receive a schema declaration.
 
 * Reference and revision history
+
+- 0.5, 2026-12-24 :: Define signature blocks.
 
 - [[file:../docs/format-manuscript-org.md][Org manuscript format reference]].
 - 0.3, 2026-09-10 :: Rewrite around prose structure, metadata, and supported blocks.

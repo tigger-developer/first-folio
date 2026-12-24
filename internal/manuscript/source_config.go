@@ -8,22 +8,24 @@ import (
 	"strings"
 )
 
-func readConfiguredInputs(inputs InputSet) (string, map[string]any, error) {
-	if inputs.Format != "markdown" {
-		text, err := readJoinedOrg(inputs.Paths)
-		return text, nil, err
-	}
-	return readConfiguredMarkdown(inputs, os.ReadFile)
-}
-
-func readConfiguredMarkdown(inputs InputSet, read func(string) ([]byte, error)) (string, map[string]any, error) {
-	var joined strings.Builder
-	var source map[string]any
-	for index, path := range inputs.Paths {
-		raw, err := read(path)
+func (s signatures) readConfiguredInputs(inputs InputSet) (string, map[string]any, error) {
+	raws := make([][]byte, len(inputs.Paths))
+	for i, path := range inputs.Paths {
+		raw, err := os.ReadFile(path)
 		if err != nil {
 			return "", nil, fmt.Errorf("reading %s: %w", path, err)
 		}
+		raws[i] = raw
+	}
+	return s.prepare(inputs, raws)
+}
+
+func readConfiguredMarkdown(inputs InputSet, raws [][]byte) (string, map[string]any, error) {
+	var joined strings.Builder
+	var source map[string]any
+	for index, path := range inputs.Paths {
+		raw := raws[index]
+		var err error
 		values, _, probeErr := markdownFrontmatter(string(raw))
 		if index == 0 && probeErr != nil {
 			return "", nil, fmt.Errorf("%s: %w", path, probeErr)

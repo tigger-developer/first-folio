@@ -1,9 +1,9 @@
 ---
 schema: https://github.com/tigger-developer/first-folio/blob/master/schema/manuscript.md
 title: First Folio Markdown Manuscript Schema
-version: "0.5"
-updated: 2026-12-12
-last-updated: 2026-12-12
+version: "0.6"
+updated: 2026-12-24
+last-updated: 2026-12-24
 ---
 
 # Markdown Manuscript Schema
@@ -100,6 +100,30 @@ blockquote or code block that opens a chapter.
 Blockquotes are prose quotations in this format. The linked example shows
 supported quotations, links, lists, tables, and emphasis together.
 
+## Sign a foreword
+
+Place the credit immediately after the last paragraph in the same file.
+
+```markdown
+::: signature
+**Nora Bell**
+_Editor of The Harbour Review_
+:::
+```
+
+Start both delimiters in column one. Use exactly three colons and lower-case `signature`.
+Each non-empty line starts a new line. Long credentials wrap naturally.
+Use inline formatting and absolute HTTP or HTTPS links. Keep headings,
+lists, images, footnotes and nested blocks outside the signature.
+Use a fenced code block to print the delimiters literally.
+
+**Signatures contribute no automatic words** and leave book authorship and
+contents unchanged. PDF and exported Typst keep the closing paragraph with
+the credit when both fit on a fresh page. A longer paragraph can flow, and
+a credit taller than a page can split. DOCX and ODT use an editable paragraph.
+Office and EPUB readers decide where to break pages.
+See [signature settings](../docs/config.md#manuscript-signatures).
+
 ## Limits and private material
 
 HTML blocks, source-document images, and Fountain input are outside the
@@ -131,6 +155,8 @@ Typst and PDF output do not receive a schema declaration.
 - [Manuscript configuration](../docs/config.md).
 
 ## Revision history
+
+- 0.6 (2026-12-24) Define signature divs.
 
 - 0.3, 2026-09-10: Rewrite around the limited prose contract; use YAML version
   metadata and remove literal HTML comments from the schema document.

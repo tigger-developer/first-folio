@@ -1,7 +1,7 @@
 ---
 title: Org-mode Manuscript Format
-version: "0.11"
-last-updated: 2026-12-12
+version: "0.12"
+last-updated: 2026-12-24
 ---
 
 # Org-mode Manuscript Format
@@ -77,6 +77,30 @@ Code-block clearance adds to normal body paragraph separation, including between
 
 Source blocks take their typography from top-level `folio.mono.font`, the same shared role as verbatim spans; `folio.manuscript.code-block` carries layout only. The former `folio.manuscript.mono.font` path remains a deprecated compatibility input. A configured `stretch` scales the block horizontally by that percentage, matching inline verbatim text, while the block keeps its glyph height, its column alignment and its page breaks.
 
+## Sign a foreword
+
+Place the credit immediately after the last paragraph in the same file.
+
+```org
+#+BEGIN_SIGNATURE
+*Nora Bell*
+/Editor of The Harbour Review/
+#+END_SIGNATURE
+```
+
+Start both delimiters in column one. Org keywords ignore case.
+Each non-empty line starts a new line. Long credentials wrap naturally.
+Use inline formatting and absolute HTTP or HTTPS links. Keep headings,
+lists, images, footnotes and nested blocks outside the signature.
+Use an Org source block to print the delimiters literally.
+
+**Signatures contribute no automatic words** and leave book authorship and
+contents unchanged. PDF and exported Typst keep the closing paragraph with
+the credit when both fit on a fresh page. A longer paragraph can flow, and
+a credit taller than a page can split. DOCX and ODT use an editable paragraph.
+Office and EPUB readers decide where to break pages.
+See [signature settings](config.md#manuscript-signatures).
+
 ## Example
 
 ```org
@@ -107,6 +131,8 @@ This planning note is excluded.
 ```
 
 ## Revision History
+
+- 0.12 (2026-12-24) Show Org signatures and their layout.
 
 - 0.10, 2026-12-02: Exclude level-one embedded letter subtrees independently in every Org manuscript input.
 - 0.9, 2026-11-09: Render Org underline as pale yellow highlighting in PDF manuscripts while retaining office underline behaviour.

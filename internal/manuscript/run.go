@@ -56,7 +56,8 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 		return runOffice(inputSet, opts, stdout, stderr)
 	}
 
-	text, source, err := readConfiguredInputs(inputSet)
+	credits := signatures{}
+	text, source, err := credits.readConfiguredInputs(inputSet)
 	if err != nil {
 		return err
 	}
@@ -71,12 +72,18 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 			return fmt.Errorf("writing manuscript configuration warning: %w", err)
 		}
 	}
-	doc, err := Parse(inputSet.Format, text)
+	doc, err := parseCredits(inputSet.Format, text, credits)
 	if err != nil {
 		return err
 	}
+	if len(credits) > 0 {
+		doc.Blocks, err = credits.restore(doc.Blocks, inputSet.Format)
+		if err != nil {
+			return err
+		}
+	}
 	applyMetadataOverrides(&doc.Metadata, opts, cfg)
-	if err = applyAutomaticWordCount(inputSet.Format, text, &doc.Metadata, cfg); err != nil {
+	if err = applyAutomaticWordCount(inputSet.Format, credits.prose(text), &doc.Metadata, cfg); err != nil {
 		return err
 	}
 	// #16 AC16.4: when chapter.number-reset is "never", renumber chapters

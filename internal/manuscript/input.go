@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/tigger-developer/first-folio/internal/config"
-	nativesource "github.com/tigger-developer/first-folio/internal/source"
 )
 
 func ResolveInputs(patterns []string) (InputSet, error) {
@@ -96,16 +95,6 @@ func manuscriptFormat(path string) (string, error) {
 }
 
 func ReadJoined(paths []string) (string, error) {
-	return readJoined(paths, nil)
-}
-
-func readJoinedOrg(paths []string) (string, error) {
-	return readJoined(paths, func(text string) string {
-		return nativesource.ExcludeOrgLetterSubtrees(text)
-	})
-}
-
-func readJoined(paths []string, transform func(string) string) (string, error) {
 	var builder strings.Builder
 	for index, path := range paths {
 		data, err := os.ReadFile(path)
@@ -115,11 +104,7 @@ func readJoined(paths []string, transform func(string) string) (string, error) {
 		if index > 0 {
 			builder.WriteString("\n\n")
 		}
-		text := string(data)
-		if transform != nil {
-			text = transform(text)
-		}
-		builder.WriteString(text)
+		builder.Write(data)
 		builder.WriteString("\n")
 	}
 	return builder.String(), nil

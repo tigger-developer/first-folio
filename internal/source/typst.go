@@ -12,17 +12,25 @@ import (
 // TypstInline renders already parsed inline nodes, resolving script note references
 // from the same structured note map used by editable office output.
 func TypstInline(nodes []Node, notes map[string][]string, format string) (string, error) {
-	return typstNodes(nodes, notes, format, map[string]bool{}, 0)
+	return typstNodes(nodes, notes, format, map[string]bool{}, 0, typstutil.EscapeContent)
 }
 
-func typstNodes(nodes []Node, notes map[string][]string, format string, resolving map[string]bool, depth int) (string, error) {
+// TypstCredit uses string literals so angle brackets, comments and escaped
+// markup in a name cannot become Typst labels or commands.
+func TypstCredit(nodes []Node, format string) (string, error) {
+	return typstNodes(nodes, nil, format, map[string]bool{}, 0, func(s string) string {
+		return `#text("` + typstutil.EscapeString(s) + `")`
+	})
+}
+
+func typstNodes(nodes []Node, notes map[string][]string, format string, resolving map[string]bool, depth int, literal func(string) string) (string, error) {
 	if depth > 128 {
 		return "", fmt.Errorf("Typst inline nesting exceeds 128")
 	}
 	var out strings.Builder
 	for _, n := range nodes {
 		wrap := func(open, close string, children []Node) error {
-			value, err := typstNodes(children, notes, format, resolving, depth+1)
+			value, err := typstNodes(children, notes, format, resolving, depth+1, literal)
 			if err != nil {
 				return err
 			}
@@ -33,7 +41,7 @@ func typstNodes(nodes []Node, notes map[string][]string, format string, resolvin
 		}
 		switch n.Type {
 		case "Str":
-			out.WriteString(typstutil.EscapeContent(n.Content.(string)))
+			out.WriteString(literal(n.Content.(string)))
 		case "Code":
 			content := n.Content.([]any)
 			out.WriteString(`#mono-text[#raw("`)
@@ -59,6 +67,11 @@ func typstNodes(nodes []Node, notes map[string][]string, format string, resolvin
 			if err := wrap("#strike[", "]", n.Content.([]Node)); err != nil {
 				return "", err
 			}
+		case "Link":
+			parts := n.Content.([]any)
+			if err := wrap(`#link("`+typstutil.EscapeString(parts[2].([]string)[0])+`")[`, "]", parts[1].([]Node)); err != nil {
+				return "", err
+			}
 		case "LineBreak":
 			out.WriteString(" \\\n")
 		case "NoteReference":
@@ -78,7 +91,7 @@ func typstNodes(nodes []Node, notes map[string][]string, format string, resolvin
 					delete(resolving, id)
 					return "", err
 				}
-				value, err := typstNodes(parsed, notes, format, resolving, depth+1)
+				value, err := typstNodes(parsed, notes, format, resolving, depth+1, literal)
 				if err != nil {
 					delete(resolving, id)
 					return "", err

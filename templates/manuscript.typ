@@ -342,6 +342,28 @@
   }
 }
 
+{{if .HasSignature}}
+#let mono-text(it) = it
+#let folio-signature(previous: none, body) = layout(area => {
+  let credit = block(width: 100%, spacing: 0pt)[
+    #set text({{fontArgs .Config.Folio.Manuscript.Signature.Font}})
+    #set par(first-line-indent: 0pt, justify: false)
+    #v({{.Config.Folio.Manuscript.Signature.Before}})
+    #align({{.Config.Folio.Manuscript.Signature.Align}})[
+      #folio-prose-stretch(body, casing: "{{.Config.Folio.Manuscript.Signature.Font.Case}}")
+    ]
+    #v({{.Config.Folio.Manuscript.Signature.After}})
+  ]
+  let fits(it) = measure(it, width: area.width).height <= area.height
+  let pair = [#previous#credit]
+  if previous != none and fits(pair) {
+    block(width: 100%, breakable: false, pair)
+  } else {
+    previous
+    block(width: 100%, spacing: 0pt, breakable: not fits(credit), credit)
+  }
+})
+{{end}}
 #show raw.where(block: true): it => folio-code(it)
 
 #show raw.where(block: false): it => text(
