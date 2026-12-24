@@ -139,7 +139,7 @@ func checkCreditPackage(t *testing.T, out, ext, align, variant string) {
 	case "docx":
 		raw = string(files["word/document.xml"])
 		visible = creditText(t, out)
-		styles = creditStyle(t, files["word/styles.xml"])
+		styles = creditStyle(t, files["word/styles.xml"], "FolioSignature")
 		requireCreditTokens(t, raw, "FolioSignature", "<w:br", "<w:b", "<w:i", "<w:strike")
 		requireCreditTokens(t, string(files["word/_rels/document.xml.rels"]), "https://example.org")
 		requireCreditTokens(t, styles, "keepLines", `firstLine="0"`, `val="`+align+`"`)
@@ -151,7 +151,10 @@ func checkCreditPackage(t *testing.T, out, ext, align, variant string) {
 	case "odt":
 		raw = string(files["content.xml"])
 		visible = notocVisible(t, files["content.xml"])
-		styles = creditStyle(t, files["styles.xml"])
+		styles = creditStyle(t, files["styles.xml"], "FolioSignature")
+		requireCreditTokens(t, raw, `text:style-name="FolioSignatureStrong"`, `text:style-name="FolioSignatureEmphasis"`)
+		requireCreditTokens(t, creditStyle(t, files["styles.xml"], "FolioSignatureStrong"), `font-weight="bold"`)
+		requireCreditTokens(t, creditStyle(t, files["styles.xml"], "FolioSignatureEmphasis"), `font-style="italic"`)
 		requireCreditTokens(t, raw, "FolioSignature", "line-break", "https://example.org")
 		if align == "left" {
 			align = "start"
@@ -170,19 +173,19 @@ func checkCreditPackage(t *testing.T, out, ext, align, variant string) {
 	requireCreditTokens(t, visible, "Finaltext", "Following")
 }
 
-func creditStyle(t *testing.T, b []byte) string {
+func creditStyle(t *testing.T, b []byte, name string) string {
 	d := xml.NewDecoder(strings.NewReader(string(b)))
 	for {
 		tok, e := d.Token()
 		if e != nil {
-			t.Fatal("missing signature style", e)
+			t.Fatal("missing style", name, e)
 		}
 		start, ok := tok.(xml.StartElement)
 		if !ok || start.Name.Local != "style" {
 			continue
 		}
 		for _, a := range start.Attr {
-			if a.Value == "FolioSignature" {
+			if a.Value == name {
 				var content struct {
 					Raw string `xml:",innerxml"`
 				}
