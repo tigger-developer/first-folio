@@ -272,3 +272,28 @@ func TestAT095SignaturePagination(t *testing.T) {
 		}
 	}
 }
+
+// Compare on the same page with all surrounding paragraph settings held fixed.
+func TestAT095SignatureSpacing(t *testing.T) {
+	dir := t.TempDir()
+	bin := buildFontCLI(t)
+	input, out := filepath.Join(dir, "book.md"), filepath.Join(dir, "proof.pdf")
+	writeFile(t, input, "Closing\n::: signature\nGuest <Editor>\\\n\nSecond\n:::\nFollowing\n")
+	measure := func(before, after string) [2]float64 {
+		writeFile(t, filepath.Join(dir, "script.yaml"), fmt.Sprintf("folio:\n  manuscript:\n    font: {size: 12pt}\n    signature: {font: {size: 0.9em}, space-before: %s, space-after: %s}\n", before, after))
+		if msg, e := epubConvert(t, bin, dir, input, out); e != nil {
+			t.Fatal(e, msg)
+		}
+		words := inlinePDFWords(t, out)
+		for _, key := range []string{"Closing", "Guest", "<Editor>", "Second", "Following"} {
+			if words[key].Text == "" {
+				t.Fatalf("missing %s in %q", key, creditText(t, out))
+			}
+		}
+		return [2]float64{words["Guest"].YMin - words["Closing"].YMin, words["Following"].YMin - words["Second"].YMin}
+	}
+	zero, custom := measure("0em", "0mm"), measure("1.5em", "2mm")
+	if math.Abs(custom[0]-zero[0]-16.2) > 0.5 || math.Abs(custom[1]-zero[1]-72*2/25.4) > 0.5 {
+		t.Errorf("signature gaps: zero %v custom %v", zero, custom)
+	}
+}

@@ -50,6 +50,15 @@ func TestRT095SignatureCounts(t *testing.T) {
 			t.Run(format+ext, func(t *testing.T) {
 				dir := t.TempDir()
 				input, out := filepath.Join(dir, "book."+format), filepath.Join(dir, "book."+ext)
+				before, _, _ := strings.Cut(src, "Last two words.")
+				writeFile(t, input, before+"Last two words.\n")
+				if msg, e := epubConvert(t, bin, dir, input, out); e != nil {
+					t.Fatal(e, msg)
+				}
+				prefix := strings.Contains(strings.Join(strings.Fields(creditText(t, out)), " "), "by Novelist")
+				if format == "md" && !prefix {
+					t.Fatal("missing Markdown attribution in control")
+				}
 				for _, want := range []string{"5 words", "7 words", "LiteralCount"} {
 					s := src
 					if want == "7 words" {
@@ -72,7 +81,7 @@ func TestRT095SignatureCounts(t *testing.T) {
 							t.Errorf("want one %q in %q", word, text)
 						}
 					}
-					if strings.Contains(text, "Secret") || !strings.Contains(text, "by Novelist") {
+					if strings.Contains(text, "Secret") || strings.Contains(text, "by Novelist") != prefix {
 						t.Errorf("metadata or privacy: %q", text)
 					}
 				}
@@ -104,6 +113,11 @@ func TestRT095SignatureErrors(t *testing.T) {
 			{"nested", "::: signature\n::: signature\n:::\n:::", ":4"},
 			{"unclosed", "::: signature\nHiddenCredit", ":3"},
 			{"cross", "::: signature\nHiddenCredit", ":3"},
+			{"raw", "::: signature\n`danger()`{=typst}\n:::", ":4"},
+			{"image", "::: signature\n![alt](bad.png)\n:::", ":4"},
+			{"note", "::: signature\nName[^1]\n:::", ":4"},
+			{"list", "::: signature\n- One\n:::", ":4"},
+			{"scene", "::: signature\n***\n:::", ":4"},
 			{"heading", "::: signature\n# Heading\n:::", ":4"},
 			{"link", "::: signature\n[Bad](javascript:alert)\n:::", ":4"},
 			{"orphan", "#+END_SIGNATURE", ":3"},
