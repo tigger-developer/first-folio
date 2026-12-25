@@ -77,3 +77,36 @@ reviews:
     provisional_conditions: []
     limitations:
     - Self review. Office and reader appearance require operator proof.
+  - id: test-code-c1-r2
+    timestamp: '2026-12-25T12:34:58Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 428e2b9987cd6ca5a56ecab3f373fd9ad3f8d5d2
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, W044 signed scope, SELF-AUDIT.md and Go standards
+    evidence:
+    - Reviewed the new same-baseline PDF measurement and acceptance-only build tag on
+      top of the original reviewed CLI package. The measurement requires exact case,
+      contiguous fragments and the original width tolerance. Earlier Poppler split at
+      0.1em made the one-box assumption invalid. The test-only rerun retained the intended
+      failures without depending on the in-progress implementation. No production changes
+      in the candidate. Existing local tools and isolated profiles only. Test-code readiness
+      evaluated true ready true errors empty.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
