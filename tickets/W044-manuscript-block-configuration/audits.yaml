@@ -110,3 +110,36 @@ reviews:
     provisional_conditions: []
     limitations:
     - Self review. Office and reader appearance require operator proof.
+  - id: test-code-c1-r3
+    timestamp: '2026-12-25T12:36:31Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 3bf713257eff89c699732beb690aca65271d71f6
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, W044 signed scope, SELF-AUDIT.md and Go standards
+    evidence:
+    - 'Checked the additional CLI regression against the prior British preset: no scalar
+      after code-block is the actual shipped placeholder. The two explicit null spellings
+      exercise the signed invalid-parent rule separately. All three inspect diagnostics
+      or publication and prior bytes. Test-only checkout reproduced accepted nulls,
+      and pre-correction candidate rejected the legacy placeholder. Existing tests unchanged.
+      No additional tools or permissions. Readiness evaluated true ready true errors
+      empty.'
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
