@@ -1,5 +1,6 @@
 #+TITLE: W044 - Manuscript quote geometry and code-block fonts
 #+SCHEMA: 15
+#+OPERATOR_SIGNOFF: APPROVED 2026-12-25
 #+STARTUP: overview
 #+OPTIONS: toc:2 num:nil
 
@@ -176,3 +177,8 @@ Use existing validated font and length serializers. Reject invalid inputs before
 :END:
 
 Definition only. No user files or runtime changes. Begin delivery with failing layer and rendered matrix tests. Record execution separately in validation.org. Retain the [[#ut-044-1][operator page review]] for actual editor and print acceptance.
+
+* Hands-off mode decision log
+** 2026-12-25T12:21:27Z :hands-off:review:
+*** Local proof
+Use installed tools and synthetic temporary inputs. No metered OT, expected spend zero. Preserve the live binary and leave the print and editor proof for the operator.
