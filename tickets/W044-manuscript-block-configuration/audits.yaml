@@ -40,3 +40,40 @@ reviews:
     limitations:
     - Self review of the proposed definition only. Operator approval pending. Product
       behaviour and viewer appearance require delivery evidence.
+  - id: test-code-c1-r1
+    timestamp: '2026-12-25T12:30:21Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 3b6035d5e212b6899e22693d60e11a4e548f5357
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, W044 signed scope, SELF-AUDIT.md and Go standards
+    evidence:
+    - Reviewed both Go test files against the signed acceptance and test definitions.
+      CLI invocations isolate HOME, exercise layer order, failures with preserved bytes
+      and actual effective character and paragraph styles. The rendered matrix compares
+      PDF coordinates, exported Typst, DOCX and ODT on both input formats. Static LibreOffice
+      batches reuse the local timeout helper and private profiles without a field refresh
+      or new framework. No network, mock or production scaffolding.
+    - Four intended failing groups. The original size and family, existing defaults,
+      EPUB CSS and other command controls are preservation checks. Confirmed 7pt instead
+      of 2pt, ignored 3pt and 9pt spacing and absent uppercase code. The ODT assertion
+      uses original text plus native transform after the currently failing visual check.
+      Test-code readiness evaluated true ready true errors empty.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
