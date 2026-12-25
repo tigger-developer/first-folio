@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** ACTIVE W100 - Shared page edges and contents indentation :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-100
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-25
+:END:
+- Scope :: Shared per-edge margins for fixed pages and independent chapter column indentation for PDF and Typst. Emergency delivery.
+
 ** REVIEW W099 - Manuscript contents typography :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-099
