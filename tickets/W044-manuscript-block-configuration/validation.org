@@ -1,0 +1,65 @@
+#+TITLE: W044 - Manuscript block validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** RED RT044.1 - Resolve the layer matrix :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-044-1-result
+:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
+:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
+:EVIDENCE: The legacy inset stayed at 7pt rather than 2pt and the new after value of zero was ignored. The expected alias warnings were absent.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-044-1][RT044.1 - Resolve the layer matrix]].
+- Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+
+** RED RT044.2 - Check failures and font isolation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-044-2-result
+:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
+:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
+:EVIDENCE: The CLI replaced sentinel documents for invalid new fields. The block inherited the family and size but did not become bold.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-044-2][RT044.2 - Check failures and font isolation]].
+- Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+
+** RED AT044.1 - Measure rendered quotes :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-044-1-result
+:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
+:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
+:EVIDENCE: Both quote lines stayed at their old position and 3pt and 9pt settings produced zero changes. Legacy zero spacing exposed extra internal Office separation.
+:END:
+
+- Procedure :: [[file:spec.org::#at-044-1][AT044.1 - Measure rendered quotes]].
+- Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+
+** RED AT044.2 - Separate block and inline typography :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-044-2-result
+:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
+:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
+:EVIDENCE: The mixed-case code token did not become uppercase. The unchanged EPUB and other command controls protect existing behaviour.
+:END:
+
+- Procedure :: [[file:spec.org::#at-044-2][AT044.2 - Separate block and inline typography]].
+- Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+
+** AMBER OT044.1 - Exercise documented migration :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-044-1-result
+:REASON: Awaiting implementation and migrated documentation.
+:END:
+
+- Procedure :: [[file:spec.org::#ot-044-1][OT044.1 - Exercise documented migration]].
+
+** AMBER UT044.1 - Review a typeset and editable page :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-044-1-result
+:REASON: Awaiting operator print and editor review.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-044-1][UT044.1 - Review a typeset and editable page]].
