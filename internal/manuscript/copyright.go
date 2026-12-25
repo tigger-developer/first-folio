@@ -110,7 +110,9 @@ func composeCopyrightBlocks(meta Metadata, cfg Config, c CopyrightConfig) (top, 
 		if trimmed == "" {
 			continue
 		}
-		top = append(top, renderBodyParagraph(trimmed, cfg))
+		// An embedded newline starts a line within this credit, not a new block.
+		content := renderBodyParagraph(strings.ReplaceAll(trimmed, "\r\n", "\n"), cfg)
+		top = append(top, strings.ReplaceAll(content, "\n", " \\\n"))
 	}
 	for _, para := range c.Body {
 		trimmed := strings.TrimSpace(para)

@@ -687,8 +687,8 @@ folio:
       blank-page-before: enforce-left
       blank-page-after: false
       align: center
-      credits: []
-      separator: "———"
+      credits: []  # One paragraph per item. Use |- or "\n" for line breaks.
+      separator: "———"  # Set to "" to omit the separator and its spacing.
       separator-space-before: 1.5em
       separator-space-after: 1.5em
       publication: []

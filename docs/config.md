@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.55"
+version: "0.56"
 last-updated: 2026-12-25
 ---
 
@@ -842,7 +842,7 @@ folio:
 
 **Rendering order** (fixed):
 
-1. `credits` lines (rendered as centred paragraphs; write the exact text including `©`, year, name)
+1. `credits` items (one paragraph per item, centred by default; write the exact text including `©`, year, name)
 2. `body` paragraphs (markdown-mini: `**bold**`, `*italic*`, `--` en-dash, `---` em-dash; a body entry that is only `---` / `***` / `___` renders as a scene-break line)
 3. Separator glyph (centred, between top and bottom sections)
 4. `#v(1fr)` --- pushes the sections below to the bottom of the page
@@ -850,6 +850,25 @@ folio:
 6. `<preposition> <publisher>` (publisher bold)
 7. `<isbn-label>: <isbn>` (label bold)
 8. Barcode (when `isbn-barcode: render` or `render-and-file`)
+
+**Line breaks within a credit.** Use `\n` inside a double-quoted YAML string,
+or write the same lines as a literal block. The lines share one paragraph.
+A new list item starts a paragraph with the configured `block-spacing`.
+
+```yaml
+folio:
+  manuscript:
+    copyright:
+      enabled: true
+      separator: ""
+      credits:
+        - |-
+          Text copyright © 2027 A. Writer.
+          Cover photograph © 2026 B. Artist.
+```
+
+Set `separator: ""` to omit the separator and both of its spacing settings.
+Omit the key to inherit the separator from the configuration cascade.
 
 Missing blocks silently collapse. The bottom section (publication onwards) is always page-bottom-aligned; the top section flows from the top.
 
@@ -1171,6 +1190,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.56 (2026-12-25) Explain credit line breaks and separator suppression.
 - 0.55 (2026-12-25) Describe shared margin edges and contents indentation.
 - 0.54 (2026-12-25) Document dot leaders and chapter label alignment.
 - 0.53 (2026-12-24) Document mirrored gutter placement in LibreOffice.

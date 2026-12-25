@@ -749,7 +749,7 @@ func normalizeConfig(cfg *Config) {
 	if ms.Copyright.BlankPageBefore == BlankPageMode("") {
 		ms.Copyright.BlankPageBefore = BlankPageMode("enforce-left")
 	}
-	fill(&ms.Copyright.Separator, "———")
+	// The base preset supplies the separator. An empty override suppresses it.
 	fill(&ms.Copyright.SeparatorSpaceBefore, "1.5em")
 	fill(&ms.Copyright.SeparatorSpaceAfter, "1.5em")
 	fill(&ms.Copyright.PublisherPreposition, "by")
