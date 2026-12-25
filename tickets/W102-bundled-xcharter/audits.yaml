@@ -1,0 +1,33 @@
+schema: sdlc-audit-record/v1
+ticket: W102
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: '2026-12-25T23:05:33Z'
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 0ba20d9cf126b39fc3ecc2515ecc8bf39bda62a0
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, ISSUES.md, TESTING.md, ARCHITECTURE.md, Go and Org specification conventions
+    evidence:
+    - Checked two criteria against three reciprocal tests and rendered Org. CLI checks distinguish PDF face names, editable package bytes and EPUB display CSS.
+    - Checked assets.go, Typst compilation, Office resolution and EPUB display selection against the vision and architecture. Existing embedded paths, rights filtering and local Go tooling suffice without new permissions.
+    - Compared local SHA-256 values and version 1.221. All four faces report zero fsType. The CTAN README requires preserving the notice. Slanted variants are excluded by explicit inventory.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Definition only. No candidate executable or viewer evidence. Operator sign-off pending.
