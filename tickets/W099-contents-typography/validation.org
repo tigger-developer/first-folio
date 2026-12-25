@@ -1,0 +1,47 @@
+#+TITLE: W099 - Contents typography validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT099.1 - Validate contents controls :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-099-1-result
+:REVISION: f1ccb2c433a78d74478e3ff66c8e6342f3e93a42
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT099|AT099|RT_27_|RT_32_|RT037|AT093|AT098|TOC|.*[Nn]otoc)' -count=1
+:EVIDENCE: Invalid fields initially passed and a numeric title became a list. Both regressions now pass.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#rt-099-1][RT099.1 - Validate contents controls]].
+
+** GREEN AT099.1 - Measure both rendering paths :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-099-1-result
+:REVISION: f1ccb2c433a78d74478e3ff66c8e6342f3e93a42
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT099|AT099|RT_27_|RT_32_|RT037|AT093|AT098|TOC|.*[Nn]otoc)' -count=1
+:EVIDENCE: Both paths initially missed the requested dot colour and size and differed by 4.65pt at the number edge. Both now pass within 0.3pt. Org switch checks also passed.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#at-099-1][AT099.1 - Measure both rendering paths]].
+
+** GREEN OT099.1 - Review a long contents list :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-099-1-result
+:REVISION: f1ccb2c433a78d74478e3ff66c8e6342f3e93a42
+:EVIDENCE: Labels 9, 10, 100 and 110 ended at x=86.603pt. Visually inspected a long wrapped title with leaders ending on its last line. Default 1200px rasters matched byte for byte.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#ot-099-1][OT099.1 - Review a long contents list]].
+
+** AMBER UT099.1 - Check the print edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-099-1-result
+:REASON: Awaiting operator print review.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-099-1][UT099.1 - Check the print edition]].
+
+* Other checks
+
+- The targeted suite passed in 15.914s including link, numbering, contents spacing and margin regressions. Lint and vulnerability checks passed.
+- A separate heading with Markdown emphasis displayed literal Typst emphasis syntax in both the prior installed binary and the candidate. Inline heading parsing falls outside this layout change.

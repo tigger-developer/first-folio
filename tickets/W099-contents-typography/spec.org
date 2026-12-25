@@ -1,0 +1,109 @@
+#+TITLE: W099 - Manuscript contents typography
+#+SCHEMA: 15
+#+SUBTITLE: Emergency change record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Use *lighter dot leaders* and align chapter labels.
+- Before :: Labels and titles shared one text run with fixed leaders.
+- After :: Optional leader styling and a measured chapter column with hanging titles.
+- Changes :: Add =leader= and =chapter-number= under =folio.manuscript.toc=.
+- Unchanged :: Printed headings, DOCX, ODT and EPUB layouts.
+- Edge cases :: Preserve unnumbered entries, hidden headings and numeric title text.
+- Decisions :: Use semantic heading components in PDF and Typst only.
+- Next step :: [[#ut-099-1][Review the printed contents]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator requested implementation under BYPASS-GATE-7 and confirmed PDF and Typst first. This retrospective covers both controls independently. The operator left Office output unchanged.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC099.1 - Set dot treatment and align chapter numbers :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-099-1
+:END:
+
+- Criterion :: Configure leader size, spacing and colour independently. Align numbered chapters with names in a shared column and indent wrapped lines under the title. Preserve links, displayed page numbers, heading destinations and unnumbered titles. Validate the settings and retain the original layout when omitted.
+- Proven by :: [[#rt-099-1][RT099.1 - Validate contents controls]], [[#at-099-1][AT099.1 - Measure both rendering paths]], [[#ot-099-1][OT099.1 - Review a long contents list]], [[#ut-099-1][UT099.1 - Check the print edition]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT099.1 - Validate contents controls :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-099-1
+:END:
+
+- Covers :: [[#ac-099-1][AC099.1 - Contents typography]].
+- Action :: Load invalid alignments, lengths and colours. Project a title beginning with 99 followed by a full stop and space.
+- Expected :: Identify invalid fields before rendering. Escape a leading enumeration marker.
+
+** AT099.1 - Measure both rendering paths :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-099-1
+:END:
+
+- Covers :: [[#ac-099-1][AC099.1 - Contents typography]].
+- Action :: Convert Markdown to PDF and compile its Typst output. Inspect bounding boxes and dot attributes for chapters 9 through 11 and an unnumbered heading. Compare Org dot densities, left alignment, hidden page labels and disabled links.
+- Expected :: Number edges, title starts and wrapped lines align. Dot size, colour, density and visibility respond independently. Keep heading links when enabled.
+
+** OT099.1 - Review a long contents list :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-099-1
+:END:
+
+- Covers :: [[#ac-099-1][AC099.1 - Contents typography]].
+- Action :: Inspect the sample and measure a 110-chapter book. Compare the default contents raster with the installed build.
+- Expected :: Use one label width across pages. Keep the existing default appearance.
+
+** UT099.1 - Check the print edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-099-1
+:END:
+
+- Covers :: [[#ac-099-1][AC099.1 - Contents typography]].
+- Action :: Use the guide example on a manuscript with numbered chapters. Check the printed dots, title wraps and page numbers at final size.
+- Expected :: Confirm density and contrast on paper and record any unsuitable layout.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+Preserve prefix, separator punctuation and suffix. Replace trailing separator spaces with the gap. A number alone, a name alone and a part use the original entry layout. Disabled page numbers suppress leaders. Leave space for the title when choosing a gap.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Follow the normal cascade and [[file:../../docs/config.md][contents typography example]]. Within =leader= use =size= (1em), =spacing= (0.15em) and =color= (inherited). Within =chapter-number= use =align= (right or left, default right) and =gap= (0.5em). Omit the block for inline labels.
+
+The [[file:../../internal/manuscript/toc_display.go][Go projection]] supplies separate label and title content from composed heading parts. The [[file:../../templates/manuscript.typ][Typst outline]] reads state at heading locations, measures visible labels in the contents font and uses a shared grid width. Keep page display and link targets on the existing heading location. Render the fill after the final line.
+
+** Security
+
+Validate lengths and alignment, restrict colour to quoted six-digit RGB and escape content through the heading renderer. No new dependency, permissions, external calls or changes to Office writers.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Run =folio manuscript book.md book.pdf= or target =book.typ=. See the commented British and US presets and [[file:validation.org][verification record]]. Operator acceptance remains open.
