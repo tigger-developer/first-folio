@@ -1,0 +1,70 @@
+schema: sdlc-audit-record/v1
+ticket: W099
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-25T01:45:12Z'
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: '08241a0baf52fae2b41bd9abdcf3a3fc43f2f7b1'
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Reviewed isolated CLI tests and invalid cases first. Compared observed RED and
+      GREEN number edges, title starts, wrapped lines, links, disabled options and leader
+      density. Reviewed validation, heading escaping, state changes, shared label measurement
+      and scoped fill against the sample, 110 chapters and identical default raster.
+      No Office writer, external service, CI, permissions or dependency changes. Verified
+      guide and both presets, lint, vulnerability scan and targeted results. Readiness
+      evaluated true and ready true without errors. Prior heading emphasis limitation
+      recorded.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
+  - id: definition-c1-r1
+    timestamp: '2026-12-25T01:45:12Z'
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: '08241a0baf52fae2b41bd9abdcf3a3fc43f2f7b1'
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Checked retrospective scope against the operator request and explicit PDF and
+      Typst restriction. Verified reciprocal criterion and four test links, number and
+      title composition, wrapped title semantics, pagination, default fallback and rendering
+      evidence. Configuration, architecture, tool permissions and user proof align with
+      the bounded emergency change.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.

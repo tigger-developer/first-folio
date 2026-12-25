@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W099 - Manuscript contents typography :feature:
+** REVIEW W099 - Manuscript contents typography :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-099
 :PRIORITY: UNASSIGNED
@@ -86,6 +86,8 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-25
 :END:
 - Scope :: Optional dot leader styling, aligned numbered chapter titles and hanging indents for PDF and Typst. Emergency delivery.
+- Specification :: [[file:../tickets/W099-contents-typography/spec.org][Contents typography]].
+- Evidence :: [[file:../tickets/W099-contents-typography/validation.org][Rendered comparisons]] and [[file:../tickets/W099-contents-typography/audits.yaml][internal reviews]].
 
 ** REVIEW W098 - Manuscript section margins :feature:
 :PROPERTIES:
