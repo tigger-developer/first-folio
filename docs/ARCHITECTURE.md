@@ -1,6 +1,6 @@
 ---
 title: Architecture
-version: "0.41"
+version: "0.42"
 last-updated: 2026-12-25
 ---
 
@@ -127,13 +127,14 @@ files. Output roots, slugs, collisions and target types are preflighted first.
 
 Monospace typography is configured once at `folio.mono.font` for script, letter and manuscript inline code and supported code blocks. The deprecated `folio.manuscript.mono.font` path is normalized into that shared role within each layer, with explicit top-level properties winning overlaps. Public commands report legacy use on stderr. The effective role then follows the ordinary PDF YAML cascade and is projected into Typst, DOCX and ODT renderers.
 
-The [W044 proposal](../tickets/W044-manuscript-block-configuration/spec.org)
-keeps this shared role as the default. It specifies an optional manuscript
-code-block override derived from a copy of the resolved monospace font.
-This exception is local to fixed-layout manuscript blocks. Inline code
-continues to use the shared role. The proposal also normalizes legacy
-quote geometry in each configuration layer before merging. These changes
-are pending delivery.
+[Manuscript block configuration](../tickets/W044-manuscript-block-configuration/spec.org)
+normalizes legacy quote geometry before each layer merges and records the
+winning spelling for diagnostics. Typst pads the quote once. Office uses
+reusable first, middle and last paragraph styles for multi-paragraph quotes.
+A partial code-block font overlays a copy of the validated monospace role
+after the cascade. Typst selects the block font and stretch at the block
+boundary. Office builds character styles from shared monospace independently
+of block styles. EPUB retains its existing shared code presentation.
 
 For manuscript mode, the shared loader records each external YAML file successfully loaded as a layer. The existing warning channel passes one resolved-path diagnostic per file, in cascade order, to both Typst/PDF and office command routes for stderr emission. Built-in presets, source frontmatter, CLI values, and other command modes do not produce load diagnostics. Warning collection does not change the merged configuration.
 
@@ -327,6 +328,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.42 (2026-12-25) Explain resolved manuscript block styles.
 - 0.41 (2026-12-25) Record the proposed manuscript block override boundary.
 - 0.40 (2026-12-25) Describe margin precedence and contents indentation.
 - 0.39 (2026-12-25) Explain Typst contents label measurement.

@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.56"
+version: "0.57"
 last-updated: 2026-12-25
 ---
 
@@ -389,9 +389,9 @@ For **manuscript body and quoted blocks**, `font.stretch` and `quoted-block.font
 
 For **manuscript monospace**, `mono.font.stretch` instead specifies proportional horizontal scaling from the normal-width face: 150% is 1.5 times the width, 200% twice, and 50% half. Glyph height stays unchanged. Words and inter-word spacing scale, so paragraphs can still wrap between code words and code blocks keep their column alignment and their page breaks. This corrects the earlier interpretation of monospace stretch as font-face selection only.
 
-Paragraph inline monospace and fenced code blocks receive the same treatment: they are one font role, so a given `mono.font` configuration renders identically wherever monospace appears. Scaling applied to inline code from version 0.12 was extended to code blocks in version 0.13.
+By default inline code and fenced blocks share `folio.mono.font`. Fixed-layout manuscripts may override the block font independently. Scaling applied to inline code from version 0.12 was extended to code blocks in version 0.13.
 
-Monospace text uses the complete top-level `folio.mono.font` block in script conversion, letters and manuscripts, including inline code and fenced code blocks where the source format supports them. The former `folio.manuscript.mono.font` path remains a compatibility input but is deprecated; commands that encounter it emit one warning on stderr directing users to `folio.mono.font`. When both paths occur in one YAML layer, the top-level path wins for overlapping properties. The effective shared role follows the same YAML cascade as the PDF renderer, named in [Precedence - layered merge](#precedence---layered-merge), including input-file frontmatter YAML where that input mode supports it. Ordinary manuscript headings use `folio.manuscript.heading.font`, including its configured size and weight without implicit heading-level scaling or bold. Table-of-contents entries, running headers and footers retain their own font roles. Existing source emphasis and title casing still apply.
+Monospace text defaults to the complete top-level `folio.mono.font` block in script conversion, letters and manuscripts, including inline code and fenced code blocks where the source format supports them. The former `folio.manuscript.mono.font` path remains a compatibility input but is deprecated; commands that encounter it emit one warning on stderr directing users to `folio.mono.font`. When both paths occur in one YAML layer, the top-level path wins for overlapping properties. The effective shared role follows the same YAML cascade as the PDF renderer, named in [Precedence - layered merge](#precedence---layered-merge), including input-file frontmatter YAML where that input mode supports it. Ordinary manuscript headings use `folio.manuscript.heading.font`, including its configured size and weight without implicit heading-level scaling or bold. Table-of-contents entries, running headers and footers retain their own font roles. Existing source emphasis and title casing still apply.
 
 Code within headings and their table-of-contents entries is outside the manuscript font-rendering repair's acceptance scope. The earlier documentation included those cases; that inclusion was withdrawn on 2026-09-12. This scope change does not disable existing syntax.
 
@@ -514,15 +514,48 @@ The built-in [British base](../presets/british.yaml) is the canonical default an
 | `title-page` | `enabled`, `page-number`, `include-title`, `include-subtitle`, `include-author`, `include-date`, `include-wordcount`, `include-contact-name`, `include-address`, `include-phone`, `include-email`, `include-website`, `include-version`, `title-block-align`, `footer-align` |
 | `title-page.<item>` | `align`, `font`, where `<item>` is `title`, `subtitle`, `author`, `date`, `wordcount`, `version`, or `contact` |
 | `scene-break` | `marker` |
-| `quoted-block-spacing`, `code-block-spacing` | Equal clearance above and below quoted and fenced-code blocks |
-| `quote-block-indent`, `code-block-indent` | Left inset applied to every line of quoted and fenced-code blocks; defaults to `0em` |
+| `quoted-block.space-before`, `quoted-block.space-after` | Additional clearance above and below the whole quotation, each 6mm by default |
+| `code-block-spacing` | Equal clearance above and below fenced code |
+| `quoted-block.indent`, `code-block-indent` | Left inset applied to every line of quoted and fenced-code blocks; defaults to `0em` |
 | `quoted-block.font` | Uniform font block; omitted properties inherit only from the same path in a lower configuration layer |
 | `list`, `table`, `code-block` | `space-before`, `space-after`; code-block values override `code-block-spacing` on their respective side |
 | `page-numbering` | `frontmatter-format`, `body-format`, `body-reset` |
 
-`code-block` controls layout only and accepts no font block. Fenced-code typography comes from top-level `folio.mono.font`, the same shared role as inline code. The deprecated `folio.manuscript.mono.font` path remains compatible. Quoted blocks differ: they carry their own `quoted-block.font`.
+### Quoted blocks and code blocks
 
-Quoted-block clearance also adds to normal body paragraph separation. `quote-block-indent` is the entire left inset from the body text edge: `6mm` means exactly 6mm, with no native quote inset or prose first-line indent added. Every paragraph in the quote uses that same inset. Quote clearance and indentation in `em` resolve against the body font size, independently of `quoted-block.font`.
+For Markdown and Org manuscripts in PDF, Typst, DOCX and ODT, set these
+fields in `script.yaml` or supported source frontmatter. EPUB retains its
+reflowable layout.
+
+```yaml
+folio:
+  manuscript:
+    quoted-block:
+      indent: 1em
+      space-before: 3pt
+      space-after: 9pt
+    code-block:
+      font:
+        weight: bold
+```
+
+**Migrate older settings.** Replace `quote-block-indent: 1em` with
+`quoted-block.indent: 1em`. Replace `quoted-block-spacing: 6mm` with
+`space-before: 6mm` and `space-after: 6mm` inside `quoted-block`.
+Both old keys still work. Each produces one warning per manuscript run,
+such as `folio.manuscript.quote-block-indent is deprecated; use folio.manuscript.quoted-block.indent`.
+In the same layer, nested settings win for each side, including `0pt`.
+A later layer wins for each property it sets, even using an old name.
+Use non-negative lengths with pt, mm, cm, in or em units.
+
+**Code font.** Previously `code-block` controlled layout only. Its optional
+`font` now overrides individual properties of the resolved `folio.mono.font`
+for fenced blocks and standalone code spans promoted to blocks. The example
+changes only weight. Inline code, even within quotes, retains the shared
+font. The deprecated `folio.manuscript.mono.font` path remains compatible.
+Quoted text keeps its own `quoted-block.font`.
+
+Quoted-block clearance also adds to normal body paragraph separation. `quoted-block.indent` is the entire left inset from the body text edge: `6mm` means exactly 6mm, with no native quote inset or prose first-line indent added. Every paragraph in the quote uses that same inset. Quote clearance and indentation in `em` resolve against the body font size, independently of `quoted-block.font`.
 
 Code-block clearance is additional to normal body paragraph separation. This applies to fenced blocks and complete-line code spans promoted to blocks, including consecutive blocks. `code-block-spacing` sets both sides; `code-block.space-before` and `.space-after` override their respective sides. These vertical `em` clearances resolve against the body font size. Code indentation retains its existing basis. Inline code within prose remains part of its paragraph.
 
@@ -1190,6 +1223,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.57 (2026-12-25) Document quote migration and block-only code typography.
 - 0.56 (2026-12-25) Explain credit line breaks and separator suppression.
 - 0.55 (2026-12-25) Describe shared margin edges and contents indentation.
 - 0.54 (2026-12-25) Document dot leaders and chapter label alignment.

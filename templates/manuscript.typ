@@ -214,16 +214,16 @@
 // consumer of the mono role widens identically whatever face the family actually provides.
 // Words scale independently and inter-word spacing scales with them: paragraphs still break
 // between code words, and code blocks keep both their column alignment and their pagination.
-#let folio-mono-stretch(body) = {
-  let body = folio-display-case("{{.Config.Folio.Manuscript.Mono.Font.Case}}", body)
+#let folio-mono-stretch(body, x: 100%, casing: "") = {
+  let body = folio-display-case(casing, body)
   folio-font-role.update("mono")
   // Scale the normal-width face so condensed variants do not compound stretch.
-  set text(stretch: 100%, spacing: {{.Config.Folio.Manuscript.Mono.Font.Stretch}}, hyphenate: false)
+  set text(stretch: 100%, spacing: x, hyphenate: false)
   show regex("\\S+"): word => context {
     // Scaling loses the text baseline; retain the actual depth below it.
     let descent = measure(text(top-edge: "baseline", word)).height
     box(baseline: descent, scale(
-      x: {{.Config.Folio.Manuscript.Mono.Font.Stretch}}, y: 100%, reflow: true,
+      x: x, y: 100%, reflow: true,
     )[#word])
   }
   body
@@ -296,8 +296,8 @@
     below: par.spacing + {{.Config.Folio.Manuscript.CodeBlock.SpaceAfter}},
   )[
     #pad(left: indent)[#text(
-      {{normalFontArgs .Config.Folio.Manuscript.Mono.Font}}
-    )[#folio-mono-stretch(body)]]
+      {{normalFontArgs .Config.Folio.Manuscript.CodeBlock.Font}}
+    )[#folio-mono-stretch(body, x: {{.Config.Folio.Manuscript.CodeBlock.Font.Stretch}}, casing: "{{.Config.Folio.Manuscript.CodeBlock.Font.Case}}")]]
   ]
   }
 }
@@ -332,10 +332,10 @@
   set text({{fontArgs .Config.Folio.Manuscript.Font}})
   context {
     block(
-      above: par.spacing + {{.Config.Folio.Manuscript.QuotedBlockSpacing.Value}},
-      below: par.spacing + {{.Config.Folio.Manuscript.QuotedBlockSpacing.Value}},
+      above: par.spacing + {{.Config.Folio.Manuscript.QuotedBlock.SpaceBefore.Value}},
+      below: par.spacing + {{.Config.Folio.Manuscript.QuotedBlock.SpaceAfter.Value}},
     )[
-      #pad(left: {{.Config.Folio.Manuscript.QuoteBlockIndent.Value}})[#text(
+      #pad(left: {{.Config.Folio.Manuscript.QuotedBlock.Indent.Value}})[#text(
         {{fontArgs .Config.Folio.Manuscript.QuotedBlock.Font}}
       )[
         #set par(first-line-indent: 0pt)
@@ -377,7 +377,7 @@
 
 #show raw.where(block: false): it => text(
   {{normalFontArgs .Config.Folio.Manuscript.Mono.Font}}
-)[#folio-mono-stretch(it)]
+)[#folio-mono-stretch(it, x: {{.Config.Folio.Manuscript.Mono.Font.Stretch}}, casing: "{{.Config.Folio.Manuscript.Mono.Font.Case}}")]
 
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}

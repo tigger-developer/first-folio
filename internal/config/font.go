@@ -168,6 +168,24 @@ func validateFonts(data map[string]any, mode Mode) error {
 			return err
 		}
 	}
+	if mode == ModeManuscript {
+		const path = "folio.manuscript.code-block.font"
+		if raw, present := cfg.Get(path); present {
+			partial, ok := raw.(map[string]any)
+			if !ok {
+				return fmt.Errorf("%s must be a mapping", path)
+			}
+			parent, _ := cfg.Get("folio.mono.font")
+			child := maps.Clone(parent.(map[string]any)) // validated above
+			for key, value := range partial {
+				child[key] = value
+			}
+			if err := validateFontBlock(path, child); err != nil {
+				return err
+			}
+			setPath(data, path, child)
+		}
+	}
 	const signature = "folio.manuscript.signature."
 	for _, role := range []string{"name", "tagline"} {
 		path := signature + role + ".font"

@@ -12,6 +12,12 @@ func ScriptSourcePaths() (map[string]struct{}, error) {
 	for _, key := range edgeKeys {
 		paths["folio."+key] = struct{}{}
 	}
+	for key := range fontProperties {
+		paths["folio.manuscript.code-block.font."+key] = struct{}{}
+	}
+	for _, key := range []string{"quote-block-indent", "quoted-block-spacing"} {
+		paths["folio.manuscript."+key] = struct{}{}
+	}
 	for _, font := range FontRolePaths {
 		paths[font+".case"] = struct{}{}
 	}

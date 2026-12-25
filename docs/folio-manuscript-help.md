@@ -44,6 +44,12 @@ Source configuration:
   < explicit CLI options. A local font size preserves the source font family.
   Later input files cannot supply another configuration layer.
 
+Quotation and code layout (PDF, Typst, DOCX and ODT):
+  Set indent, space-before and space-after under folio.manuscript.quoted-block.
+  The old quote-block-indent and quoted-block-spacing keys warn and still work.
+  Set folio.manuscript.code-block.font to override selected folio.mono.font
+  properties for code blocks. Inline code keeps the shared font.
+
 Editable office output:
   The target extension selects DOCX or ODT. Both parse sources natively.
   DOCX requires neither Pandoc nor Typst at any stage, including dry-run.
