@@ -1,0 +1,117 @@
+#+TITLE: W102 - Bundle XCharter with genuine italics
+#+SCHEMA: 15
+#+OPERATOR_SIGNOFF: PENDING
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Use *genuine XCharter italics* without installing fonts.
+- Before :: Installed Slanted can tie with Italic in Typst.
+- After :: Ship Roman, Italic, Bold and BoldItalic alongside Iosevka Publish.
+- Changes :: Extend the embedded inventory and its existing PDF and document consumers.
+- Unchanged :: Defaults, explicit path policy, permissions and Iosevka files.
+- Edge cases :: Absent fonts, ambiguous system faces and explicit overrides.
+- Decisions :: Use the four local 1.221 files unchanged with the Bitstream notice.
+- Next step :: Review the [[#solution-design][packaging and selection rules]] for delivery.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The [[file:../../docs/work.org::#w-102][packaging request]] follows a Typst 0.14.2 PDF containing XCharter-Slanted for ordinary italic. Both fonts advertised italic weight 400. Prioritizing genuine Italic selected it. The [[file:../../docs/vision.md][vision]] calls for configured typography. The [[file:../../docs/ARCHITECTURE.md][architecture]] already embeds licensed assets. No font installation or new default is needed.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC102.1 - Distribute four licensed faces :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-102-1
+:END:
+
+- Criterion :: Ship exactly the four specified XCharter OTFs and intact licence notice in source and executable. Exclude both slanted variants. Preserve all Iosevka assets and defaults. Document provenance, selection and the explicit path exception.
+- Proven by :: [[#rt-102-1][RT102.1 - Inventory and selection]], [[#ot-102-1][OT102.1 - Distribution proof]].
+
+** AC102.2 - Resolve genuine faces offline :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-102-2
+:END:
+
+- Criterion :: When configured, use bundled XCharter ahead of automatic system discovery for script, letter and manuscript PDFs and editable exports, and eligible manuscript EPUB display roles. Honour existing explicit path rules. Retain all other embedding restrictions and no new font references in unrelated documents.
+- Proven by :: [[#rt-102-1][RT102.1 - Inventory and selection]], [[#at-102-1][AT102.1 - Render genuine faces]], [[#ot-102-1][OT102.1 - Distribution proof]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT102.1 - Inventory and selection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-102-1
+:END:
+
+- Covers :: [[#ac-102-1][AC102.1 - Distribute four licensed faces]], [[#ac-102-2][AC102.2 - Resolve genuine faces offline]].
+- Action :: Enumerate executable assets in Go, compare pinned source hashes and notice, then resolve XCharter with empty search directories and with competing same-style candidates. Repeat for Iosevka and an unrelated family.
+- Expected :: Exactly four matching OTFs, no Slanted, complete notice and unchanged Iosevka inventory. The resolver returns the four original faces only for requested XCharter. Missing unrelated families retain existing diagnostics.
+
+** AT102.1 - Render genuine faces :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-102-1
+:END:
+
+- Covers :: [[#ac-102-2][AC102.2 - Resolve genuine faces offline]].
+- Action :: Use existing Go CLI fixtures for =folio manuscript input.md out.pdf= with four styled samples, isolated home, empty explicit paths and Typst system discovery disabled. Repeat with DOCX, ODT and EPUB using an italic title for EPUB. Render an Iosevka-only control.
+- Expected :: PDF font inventory contains the four correct PostScript names ignoring subset prefixes. Compare recovered DOCX and ODT faces with original bytes after reversing package obfuscation where applicable. Verify EPUB title CSS links to genuine Italic, body stays reader-controlled and control omits XCharter. No slanted face or missing XCharter warning.
+
+** OT102.1 - Distribution proof :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-102-1
+:END:
+
+- Covers :: [[#ac-102-1][AC102.1 - Distribute four licensed faces]], [[#ac-102-2][AC102.2 - Resolve genuine faces offline]].
+- Action :: Run the built binary outside the checkout with existing convert and letter fixtures configured for XCharter. Inspect PDF names and Office packages. Compare licence and hashes against source. Check Typst search order with an explicit directory and the bundle, recording whether competing host faces were available.
+- Expected :: Both commands use genuine configured faces without a runtime source tree. Explicit paths precede extracted files in Typst. Report unavailable host collision checks separately. No installation, download or change to host fonts.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+*Explicit font paths* can intentionally supply a conflicting font. Do not silently override them in Typst. Standalone exported Typst still needs fonts at external compilation. Office viewers may substitute embedded fonts. Package identity does not prove viewer fidelity.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Licensed inventory
+
+Copy unchanged =XCharter-{Roman,Italic,Bold,BoldItalic}.otf= from =~/Library/Fonts/= into =fonts/xcharter/= at delivery. Verify version 1.221 and the following SHA-256 values before staging. Stop on mismatch for source review.
+
+- =XCharter-Bold.otf= :: =baf595556bbd65749a83b41034c900a8d7f8f5b2a1aa24314319501fdcacce9b=
+- =XCharter-BoldItalic.otf= :: =255d912eb1d70aac000a27ad3ee6c8082e7dbc004083b1a86526bcff472b50a9=
+- =XCharter-Italic.otf= :: =46100192810480a54dd287e8b3966d5bccf4603ba008d9c8f6bdbe562c6a134b=
+- =XCharter-Roman.otf= :: =e5d22b0f417a0a3e22ee2d7ef10d2e8bba1397066ac3de44e3e3b34e6e56c601=
+
+Include the intact Bitstream notice, trademark and modification credits from the [[https://mirrors.ctan.org/fonts/xcharter/README][upstream README]] with source provenance. Embed the notice with the fonts. Keep licence and attribution distinct from Iosevka's OFL. No TeX support files. No runtime network access.
+
+** Shared consumers
+
+Extend =assets.go= with an explicit four-face inventory and notice. Share immutable embedded paths across consumers. Keep existing Iosevka discovery limited to its TTFs. Never scan arbitrary repository files. In =internal/typst/compile.go= extract both formats with existing private permissions and cleanup. Propagate read and write failures before compilation. Keep caller paths first, bundle second and system discovery last.
+
+In =internal/office/office_fonts.go= feed the same bytes through the existing bundled-first acceptance function before directory scans. Preserve family filtering, face keys, editable rights checks, byte budgets, diagnostics and package obfuscation. Reuse display resolution for EPUB. Do not change body CSS, YAML or font names. No new dependencies, permissions or installer steps.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Update README, architecture, configuration and font embedding guides plus the local font notice. Use existing Go, Typst and PDF inspection tools. Record package evidence and limitations in validation.org. No separate visual UT is required for file identity. Release publication and installation are outside this change.
