@@ -1,0 +1,178 @@
+#+TITLE: W044 - Manuscript quote geometry and code-block fonts
+#+SCHEMA: 15
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Give manuscript authors *independent quote spacing* and an optional block-only code font.
+- Before :: Quoted blocks use two flat keys. Block and inline code share one font.
+- After :: Put quote geometry alongside its font and customize code blocks separately.
+- Changes :: Normalize old quote settings per layer and derive an optional code-block font.
+- Unchanged :: Inline code, code geometry keys, other commands and reflowable EPUB presentation.
+- Edge cases :: Higher-layer aliases, explicit zero, partial fonts, consecutive blocks and wrapped text.
+- Decisions :: Deprecate the two old quote keys only. Keep the existing code spacing shorthand.
+- Next step :: Review the [[#solution-design][configuration and migration contract]] before authorizing delivery.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The [[file:../../docs/work.org::#w-044][original request]] includes a fenced-code font override. The December request adds the quote inset to the same migration. The [[file:../../docs/vision.md][product vision]] calls for editable Office manuscripts with the PDF cascade. The [[file:../../docs/ARCHITECTURE.md][architecture]] identifies the shared monospace role. The block-only override is the limited exception requested in the original ticket.
+
+The British base supplies 6mm and 0em. The internal 0.5em spacing fallback applies only when no preset supplies a value. The former manuscript mono key is already deprecated.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC044.1 - Set quote geometry independently :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-044-1
+:END:
+
+- Criterion :: Under =folio.manuscript.quoted-block= accept =indent=, =space-before= and =space-after= alongside the existing font. Default to 0em, 6mm and 6mm with the shipped British base. Apply the inset once to every line from the body text edge. Add clearance once at each outer boundary to normal paragraph separation, retaining each writer's existing spacing collapse at adjacent boundaries. Keep existing internal quote paragraphs, inline formatting and paragraph indentation outside quotes. Resolve em against the body font. Accept finite non-negative pt, mm, cm, in or em lengths, including zero with a unit.
+- Proven by :: [[#rt-044-1][RT044.1 - Resolve the layer matrix]], [[#rt-044-2][RT044.2 - Check failures and font isolation]], [[#at-044-1][AT044.1 - Measure rendered quotes]], [[#ot-044-1][OT044.1 - Exercise documented migration]], [[#ut-044-1][UT044.1 - Review a typeset and editable page]].
+
+** AC044.2 - Migrate old quote keys without changing precedence :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-044-2
+:END:
+
+- Criterion :: Continue to accept =quote-block-indent= and =quoted-block-spacing= at manuscript level. Expand spacing to both sides. Within one layer nested values win per property, including zero. Across layers later values win per property regardless of spelling. Emit one stderr deprecation warning per distinct explicit old key per manuscript invocation, naming its full path and replacements even when shadowed. No such warnings for bundled presets, new keys alone or other commands. Retain all code spacing and indent keys without new warnings.
+- Proven by :: [[#rt-044-1][RT044.1 - Resolve the layer matrix]], [[#rt-044-2][RT044.2 - Check failures and font isolation]], [[#at-044-1][AT044.1 - Measure rendered quotes]], [[#ot-044-1][OT044.1 - Exercise documented migration]].
+
+** AC044.3 - Isolate the code-block font override :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-044-3
+:END:
+
+- Criterion :: Allow a partial =folio.manuscript.code-block.font= for fenced blocks and existing standalone code spans promoted to blocks. Start with the effective =folio.mono.font= and replace explicitly configured block properties only. Omitted or empty mapping preserves current typography. Support family, size, weight, style, stretch, letter-spacing and case using the shared font contract. Retain the existing code indent basis, spacing, literal source, column alignment and page breaking. Inline code, including inside a quote, stays on shared mono.
+- Proven by :: [[#rt-044-2][RT044.2 - Check failures and font isolation]], [[#at-044-2][AT044.2 - Separate block and inline typography]], [[#ot-044-1][OT044.1 - Exercise documented migration]], [[#ut-044-1][UT044.1 - Review a typeset and editable page]].
+
+** AC044.4 - Validate and publish the configuration :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-044-4
+:END:
+
+- Criterion :: Apply the three controls and font behaviour to Markdown and Org manuscript PDF, exported Typst, DOCX and ODT. Reject malformed effective settings before writing or replacing output. Report the offending path on stderr with nonzero status. Document migration, precedence, default values and output scope. Preserve existing EPUB presentation, script and letter behaviour.
+- Proven by :: [[#rt-044-1][RT044.1 - Resolve the layer matrix]], [[#rt-044-2][RT044.2 - Check failures and font isolation]], [[#at-044-1][AT044.1 - Measure rendered quotes]], [[#at-044-2][AT044.2 - Separate block and inline typography]], [[#ot-044-1][OT044.1 - Exercise documented migration]], [[#ut-044-1][UT044.1 - Review a typeset and editable page]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+Use existing Go CLI helpers, isolated homes and temporary projects. For each matrix case run =folio manuscript input.md output.pdf= and repeat with Org and targets .typ, .docx and .odt. Compile the exported Typst with the same fonts. Compare PDF text bounding boxes and font inventories, and inspect DOCX and ODT XML styles, runs and paragraph references. Use the existing LibreOffice conversion checks for rendered Office geometry with controlled fonts. Record missing tools as unverified. Keep viewer judgements in the operator proof.
+
+** RT044.1 - Resolve the layer matrix :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-044-1
+:END:
+
+- Covers :: [[#ac-044-1][AC044.1 - Set quote geometry independently]], [[#ac-044-2][AC044.2 - Migrate old quote keys without changing precedence]], [[#ac-044-4][AC044.4 - Validate and publish the configuration]].
+- Action :: Use Go configuration fixtures for defaults, both styles, global and local YAML, and source metadata. Set old spacing 6mm and nested after 0pt together, then supply higher old spacing 3mm. Reverse the spellings and exercise old and new indent. Invoke the CLI with repeated aliases and capture stderr.
+- Expected :: First resolve 6mm/0pt, then 3mm/3mm. Higher nested before alone keeps inherited after. Higher indent wins. Count one warning per alias, none with defaults or only current keys. Check unchanged code geometry.
+
+** RT044.2 - Check failures and font isolation :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-044-2
+:END:
+
+- Covers :: [[#ac-044-1][AC044.1 - Set quote geometry independently]], [[#ac-044-2][AC044.2 - Migrate old quote keys without changing precedence]], [[#ac-044-3][AC044.3 - Isolate the code-block font override]], [[#ac-044-4][AC044.4 - Validate and publish the configuration]].
+- Action :: Invoke the CLI against sentinel targets with negative, empty, null, unitless, malformed, non-finite and mapped lengths, invalid legacy values, non-map fonts, unknown font properties and invalid stretch. Load an inherited mono family and override just block weight, then override shared size in frontmatter.
+- Expected :: Each invalid effective field fails with its supplied path and unchanged target bytes. Valid partial overrides inherit the final shared family and size. Only the block is bold. Existing legacy mono diagnostics remain intact.
+
+** AT044.1 - Measure rendered quotes :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-044-1
+:END:
+
+- Covers :: [[#ac-044-1][AC044.1 - Set quote geometry independently]], [[#ac-044-2][AC044.2 - Migrate old quote keys without changing precedence]], [[#ac-044-4][AC044.4 - Validate and publish the configuration]].
+- Action :: Run the CLI matrix above with 12pt body, 9pt quote, zero paragraph spacing, a two-paragraph quote between marked lines and another adjacent quote. Compare zero controls, 1em inset, 3pt before and 9pt after independently. Repeat with equivalent legacy and nested symmetric settings.
+- Expected :: Measure a 12pt inset on each line and respective 3pt and 9pt changes at outer boundaries within 1pt. No added internal clearance. Adjacent boundaries retain the contributions of both blocks. Equivalent old and new layouts match. Inspect native style properties independently of viewer rounding.
+
+** AT044.2 - Separate block and inline typography :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-044-2
+:END:
+
+- Covers :: [[#ac-044-3][AC044.3 - Isolate the code-block font override]], [[#ac-044-4][AC044.4 - Validate and publish the configuration]].
+- Action :: Run the same matrix on inline code in prose and quotes, a multi-line fenced or Org source block, and a promoted standalone span where supported. Compare default, explicit shared equivalent and a block-only known installed family, bold weight, italic style, 12pt size, upper case, 0.1em letter spacing and 150% stretch override. Include a block across pages.
+- Expected :: Default and equivalent layouts match. Only block tokens change face, weight, size, displayed case and width. Measure an isolated code word against an otherwise identical 100% run. Expect 1.5 times the width within 5% in both PDF paths. Inspect the corresponding native style settings and rendered width in Office, reporting viewer substitutions separately. Check letter spacing against a zero-spacing control. Preserve whitespace and all lines. Verify inline character styles separately. Inspect EPUB XHTML and CSS for unchanged reflow, and run script and letter control fixtures without new diagnostics.
+
+** OT044.1 - Exercise documented migration :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-044-1
+:END:
+
+- Covers :: [[#ac-044-1][AC044.1 - Set quote geometry independently]], [[#ac-044-2][AC044.2 - Migrate old quote keys without changing precedence]], [[#ac-044-3][AC044.3 - Isolate the code-block font override]], [[#ac-044-4][AC044.4 - Validate and publish the configuration]].
+- Action :: Copy the documented settings into a temporary project. Compare old and migrated quote configurations, a copied British preset and the US style. Compile exported Typst with the same fonts. Inspect PDF and Office packages and capture warnings.
+- Expected :: The guide reproduces the configured gaps and block font. Migrated inputs have no deprecated quote keys or warnings. Direct and exported PDF agree. Retain command outputs, package evidence and proof paths.
+
+** UT044.1 - Review a typeset and editable page :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-044-1
+:END:
+
+- Covers :: [[#ac-044-1][AC044.1 - Set quote geometry independently]], [[#ac-044-3][AC044.3 - Isolate the code-block font override]], [[#ac-044-4][AC044.4 - Validate and publish the configuration]].
+- Action :: Render a representative manuscript containing a multi-paragraph quotation, inline code and a fenced block. View PDF at print size. Open DOCX and ODT in the usual editors and edit a quoted line and a code line.
+- Expected :: Check asymmetric gaps, continuous left edge, readable block-only typography, retained editable styles and unchanged following prose. Record viewer versions and any discrepancy.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+A zero length must include units. A missing side inherits independently. A higher layer can replace an invalid lower value. Only effective values undergo length validation. Retain the supplied legacy path for diagnostics. Fold neither a malformed parent block nor an explicit null into an empty mapping. Keep existing parser decisions on consecutive quotes, nesting and standalone code. No new syntax or change to the separate W045 indentation investigation.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Author configuration
+
+#+begin_src yaml
+folio:
+  manuscript:
+    quoted-block:
+      indent: 0em
+      space-before: 6mm
+      space-after: 6mm
+    code-block:
+      font:
+        weight: bold
+#+end_src
+
+The quote values show the British defaults. The bold override is opt-in. Keep the existing quoted-block font and all other preset values. Do not copy the shared mono values into a preset override.
+
+** Resolve once before rendering
+
+In =internal/config= normalize each manuscript input layer before the ordinary deep merge. Map =quote-block-indent= to =quoted-block.indent=. Expand =quoted-block-spacing= to missing =quoted-block.space-before= and =quoted-block.space-after= independently. Use key presence, retain the origin of each winning property and remove aliases from the working copy. Accept both spellings in recognized source fields. Collect warnings from explicit inputs before normalization, deduplicate by old key and pass through the existing CLI warning channel. Migrate the embedded base itself. Preserve unknown unrelated settings.
+
+In =internal/manuscript/config.go= extend =QuotedBlockConfig= with three presence-aware lengths. Keep existing length validation, diagnostics and fallback values for genuinely absent fields. Retain the code geometry contract. Resolve the optional code font after all layers and existing legacy mono normalization. Deep-copy the resolved shared font, overlay the merged explicit block properties and validate the result through the existing font validator with the new optional path. Validate explicit fields before copying so nulls cannot vanish. Keep the required role list unchanged. Use the same size basis as the current code role. Apply family-dependent face lookup and embedding policy to the effective block face.
+
+** Layout and compatibility
+
+In =templates/manuscript.typ= use separate above and below values with paragraph spacing in body context and one left pad. In =internal/manuscript/office_layout.go= assign =FolioQuote= left and before independently and add after to the existing paragraph separation. Resolve lengths against body points. Compare with [[file:../../internal/manuscript/quote_layout_test.go][existing rendered quote checks]].
+
+Parameterize the existing Typst mono stretch and case helper with the selected role. Supply the block font to the raw block path only. Keep inline mono on the shared font. In Office build =FolioCode= and its block aliases separately from =FolioMono= and inline aliases. Derive the inline character styles from shared mono before applying block overrides. Ensure inner character runs do not mask block styles. Preserve spacing, literal whitespace, scaling and editable text. Keep EPUB on its existing shared mono projection even when using common Office intermediates.
+
+** Security and documentation
+
+Use existing validated font and length serializers. Reject invalid inputs before writer dispatch. No new shell interpolation, external service, library, file access or privilege. Reuse the Go test harness and existing local tools. Update the British preset, US inheritance checks, configuration guide, embedded help and architecture at delivery. Show old and new examples, warning text, default spacing, units, font inheritance and the fixed-layout boundary. Preserve the legacy fixtures as compatibility tests.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Definition only. No user files or runtime changes. Begin delivery with failing layer and rendered matrix tests. Record execution separately in validation.org. Retain the [[#ut-044-1][operator page review]] for actual editor and print acceptance.

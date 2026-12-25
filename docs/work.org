@@ -942,8 +942,17 @@ classification; it is provenance, not current state.
 :CREATED: 2026-09-18
 :END:
 
-Skeleton ticket. Requirements, design and tests are defined by =define-change=;
-the notes below record the operator's intent and the verified starting state.
+- Definition :: [[file:../tickets/W044-manuscript-block-configuration/spec.org][Manuscript block configuration]].
+- Review :: [[file:../tickets/W044-manuscript-block-configuration/audits.yaml][Definition review]].
+- Update 2026-12-25 :: Move both quote settings under =quoted-block=. The
+  British preset supplies 6mm. The 0.5em below is the Go fallback. The
+  shared font is now =folio.mono.font=. Retain the requested block-only
+  override. The specification proposes migration and precedence rules.
+
+*** Original skeleton, 2026-09-18
+
+The following intent, starting state and questions record the original
+scope before the shared monospace migration.
 
 *** Intent
 
