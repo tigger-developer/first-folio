@@ -214,16 +214,16 @@
 // consumer of the mono role widens identically whatever face the family actually provides.
 // Words scale independently and inter-word spacing scales with them: paragraphs still break
 // between code words, and code blocks keep both their column alignment and their pagination.
-#let folio-mono-stretch(body, ratio: {{.Config.Folio.Manuscript.Mono.Font.Stretch}}, casing: "{{.Config.Folio.Manuscript.Mono.Font.Case}}") = {
+#let folio-mono-stretch(body, x: 100%, casing: "") = {
   let body = folio-display-case(casing, body)
   folio-font-role.update("mono")
   // Scale the normal-width face so condensed variants do not compound stretch.
-  set text(stretch: 100%, spacing: ratio, hyphenate: false)
+  set text(stretch: 100%, spacing: x, hyphenate: false)
   show regex("\\S+"): word => context {
     // Scaling loses the text baseline; retain the actual depth below it.
     let descent = measure(text(top-edge: "baseline", word)).height
     box(baseline: descent, scale(
-      x: ratio, y: 100%, reflow: true,
+      x: x, y: 100%, reflow: true,
     )[#word])
   }
   body
@@ -297,7 +297,7 @@
   )[
     #pad(left: indent)[#text(
       {{normalFontArgs .Config.Folio.Manuscript.CodeBlock.Font}}
-    )[#folio-mono-stretch(body, ratio: {{.Config.Folio.Manuscript.CodeBlock.Font.Stretch}}, casing: "{{.Config.Folio.Manuscript.CodeBlock.Font.Case}}")]]
+    )[#folio-mono-stretch(body, x: {{.Config.Folio.Manuscript.CodeBlock.Font.Stretch}}, casing: "{{.Config.Folio.Manuscript.CodeBlock.Font.Case}}")]]
   ]
   }
 }
@@ -377,7 +377,7 @@
 
 #show raw.where(block: false): it => text(
   {{normalFontArgs .Config.Folio.Manuscript.Mono.Font}}
-)[#folio-mono-stretch(it)]
+)[#folio-mono-stretch(it, x: {{.Config.Folio.Manuscript.Mono.Font.Stretch}}, casing: "{{.Config.Folio.Manuscript.Mono.Font.Case}}")]
 
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}
