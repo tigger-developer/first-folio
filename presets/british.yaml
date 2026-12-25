@@ -453,9 +453,7 @@ folio:
     widow-orphan-control: true
     paragraph-indent: 5mm
     paragraph-spacing: 0pt
-    quoted-block-spacing: 6mm
     code-block-spacing: 6mm
-    quote-block-indent: 0em
     code-block-indent: 0em
 
     # Contributor credit at the end of a foreword or other passage.
@@ -473,6 +471,9 @@ folio:
       #   font: {weight: regular, size: 0.9em}
 
     quoted-block:
+      indent: 0em        # Left inset from the body text edge
+      space-before: 6mm  # Extra clearance above the whole quote
+      space-after: 6mm   # Extra clearance below the whole quote
       font:
         family: Libertinus Sans
         size: 12pt
@@ -627,7 +628,8 @@ folio:
       space-before: 0.5em
       space-after: 0.5em
 
-    code-block:
+    # code-block:  # Optional overrides. Inline code retains folio.mono.font.
+      # font: {weight: bold}
       # space-before: 0.5em # Overrides code-block-spacing above the block.
       # space-after: 0.5em  # Overrides code-block-spacing below the block.
 

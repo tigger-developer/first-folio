@@ -391,8 +391,7 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 			previousChapter = false
 			continue
 		case "BlockQuote":
-			role = "FolioQuote"
-			blocks = append(blocks, office.N("Div", []any{office.Attr("", nil, []string{"custom-style", role}), node.Content}))
+			blocks = append(blocks, officeQuote(&plan, node)...)
 			previousChapter = false
 			continue
 		}
@@ -405,6 +404,37 @@ func officePlan(doc office.Document, meta Metadata, cfg Config) (office.Prose, e
 	}
 	return plan, nil
 }
+
+// Office uses paragraph styles. Only the outside paragraphs of a
+// multi-paragraph quotation receive the extra block clearance.
+func officeQuote(plan *office.Prose, node office.Node) []office.Node {
+	wrap := func(role string, children any) office.Node {
+		return office.N("Div", []any{office.Attr("", nil, []string{"custom-style", role}), children})
+	}
+	children, ok := node.Content.([]any)
+	if !ok || len(children) < 2 {
+		return []office.Node{wrap("FolioQuote", node.Content)}
+	}
+	out := make([]office.Node, 0, len(children))
+	for i, child := range children {
+		style := plan.Styles["FolioQuote"]
+		role := "FolioQuoteMiddle"
+		if i > 0 {
+			style.Before = 0
+		} else {
+			role = "FolioQuoteFirst"
+		}
+		if i < len(children)-1 {
+			style.After = plan.Styles["FolioBody"].After
+		} else {
+			role = "FolioQuoteLast"
+		}
+		plan.Styles[role] = style
+		out = append(out, wrap(role, []any{child}))
+	}
+	return out
+}
+
 func headingUnlisted(h []any) bool { return headingHasClass(h, "unlisted") }
 func headingHasClass(h []any, class string) bool {
 	attr := h[1].([]any)

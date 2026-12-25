@@ -85,6 +85,7 @@ func Load(opts Options) (Config, error) {
 	base = monospaceLayer(runningMatterLayer(base, opts.Mode), opts.Mode)
 	warnings := []string{}
 	warningSeen := map[string]bool{}
+	quoteOrigins := map[string]string{}
 	warnLoadedFile := func(path string, loaded bool) {
 		if opts.Mode != ModeManuscript || !loaded {
 			return
@@ -96,21 +97,18 @@ func Load(opts Options) (Config, error) {
 		warnings = append(warnings, fmt.Sprintf("loaded YAML file %q into manuscript configuration cascade.", resolved))
 	}
 	mergeLayer := func(layer map[string]any) {
-		for _, warning := range legacyMonospaceWarnings(layer) {
+		next := monospaceLayer(runningMatterLayer(layer, opts.Mode), opts.Mode)
+		notices := legacyMonospaceWarnings(layer)
+		if opts.Mode == ModeManuscript {
+			notices = append(notices, legacyRunningMatterWarnings(layer)...)
+			notices = append(notices, projectQuotes(next, quoteOrigins)...)
+		}
+		for _, warning := range notices {
 			if !warningSeen[warning] {
 				warnings = append(warnings, warning)
 				warningSeen[warning] = true
 			}
 		}
-		if opts.Mode == ModeManuscript {
-			for _, warning := range legacyRunningMatterWarnings(layer) {
-				if !warningSeen[warning] {
-					warnings = append(warnings, warning)
-					warningSeen[warning] = true
-				}
-			}
-		}
-		next := monospaceLayer(runningMatterLayer(layer, opts.Mode), opts.Mode)
 		projectMargins(base, next, opts.Mode)
 		deepMerge(base, next)
 	}
@@ -177,6 +175,9 @@ func Load(opts Options) (Config, error) {
 	families := map[string]bool{}
 	_, explicit := unresolved.Get("folio.manuscript.signature.font.family")
 	if opts.Mode == ModeManuscript {
+		if err := validateBlockSettings(unresolved, quoteOrigins); err != nil {
+			return Config{}, err
+		}
 		raw, _ := unresolved.Get("folio.manuscript.signature")
 		block, ok := raw.(map[string]any)
 		if !ok {
@@ -331,7 +332,40 @@ func parseYAML(name string, raw []byte) (map[string]any, error) {
 	if err := yaml.Unmarshal(raw, &data); err != nil {
 		return nil, fmt.Errorf("cannot parse YAML %s: %w", name, err)
 	}
+	// Older British preset copies have a bare code-block key containing
+	// comments only. Distinguish that omission from an explicit null.
+	ms, _ := (Config{data: data}).Get("folio.manuscript")
+	if block, ok := ms.(map[string]any); ok {
+		if v, present := block["code-block"]; present && v == nil && bareCodeBlock(raw) {
+			delete(block, "code-block")
+		}
+	}
 	return data, nil
+}
+
+func bareCodeBlock(raw []byte) bool {
+	var doc yaml.Node
+	if yaml.Unmarshal(raw, &doc) != nil || len(doc.Content) != 1 {
+		return false
+	}
+	node := doc.Content[0]
+	for _, key := range []string{"folio", "manuscript", "code-block"} {
+		if node.Kind != yaml.MappingNode {
+			return false
+		}
+		var child *yaml.Node
+		for i := 0; i < len(node.Content); i += 2 {
+			if node.Content[i].Value == key {
+				child = node.Content[i+1]
+				break
+			}
+		}
+		if child == nil {
+			return false
+		}
+		node = child
+	}
+	return node.Kind == yaml.ScalarNode && node.Tag == "!!null" && node.Value == "" && node.Style == 0
 }
 
 func deepMerge(base map[string]any, overlay map[string]any) {

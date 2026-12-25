@@ -118,6 +118,7 @@ folio:
     paragraph-indent: 12.7mm
 
     quoted-block:
+      # Inherits indent: 0em, space-before: 6mm and space-after: 6mm.
       font:
         family: Menlo
         size: 10pt

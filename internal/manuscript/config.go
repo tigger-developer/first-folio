@@ -147,7 +147,7 @@ type ManuscriptConfig struct {
 	SceneBreak         SceneBreakConfig    `yaml:"scene-break"`
 	List               SpacedBlockConfig   `yaml:"list"`
 	Table              SpacedBlockConfig   `yaml:"table"`
-	CodeBlock          SpacedBlockConfig   `yaml:"code-block"`
+	CodeBlock          CodeBlockConfig     `yaml:"code-block"`
 	Part               HeadingConfig       `yaml:"part"`
 	Chapter            HeadingConfig       `yaml:"chapter"`
 	Copyright          CopyrightConfig     `yaml:"copyright"`
@@ -327,8 +327,16 @@ type SignatureConfig struct {
 	ExplicitFamily bool            `yaml:"-"`
 }
 
+type CodeBlockConfig struct {
+	SpacedBlockConfig `yaml:",inline"`
+	Font              FontConfig `yaml:"font"`
+}
+
 type QuotedBlockConfig struct {
-	Font FontConfig `yaml:"font"`
+	Indent      ConfigString `yaml:"indent"`
+	SpaceBefore ConfigString `yaml:"space-before"`
+	SpaceAfter  ConfigString `yaml:"space-after"`
+	Font        FontConfig   `yaml:"font"`
 }
 
 type FontContainer struct {
@@ -710,6 +718,12 @@ func normalizeConfig(cfg *Config) {
 	defaultConfigString(&ms.QuotedBlockSpacing, "0.5em")
 	defaultConfigString(&ms.CodeBlockSpacing, "0.5em")
 	defaultConfigString(&ms.QuoteBlockIndent, "0em")
+	defaultConfigString(&ms.QuotedBlock.Indent, ms.QuoteBlockIndent.Value)
+	defaultConfigString(&ms.QuotedBlock.SpaceBefore, ms.QuotedBlockSpacing.Value)
+	defaultConfigString(&ms.QuotedBlock.SpaceAfter, ms.QuotedBlockSpacing.Value)
+	if ms.CodeBlock.Font.Family == "" {
+		ms.CodeBlock.Font = ms.Mono.Font
+	}
 	defaultConfigString(&ms.CodeBlockIndent, "0em")
 	fill(&ms.PageHeader.Format, "[title] • [chapter] • [author]")
 	fill(&ms.PageHeader.DistanceFromEdge, ms.Margin)
