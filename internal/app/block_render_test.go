@@ -9,6 +9,7 @@ import (
 	"math"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -120,8 +121,31 @@ func TestAT044_1QuoteGeometry(t *testing.T) {
 
 func blockWidth(t *testing.T, path, word string) float64 {
 	t.Helper()
-	box := w073WordBounds(t, path, word)
-	return box.xMax - box.xMin
+	// Poppler may split a tracked word into several boxes. Measure the
+	// complete marker on one baseline, including the gaps between glyphs.
+	matches := wordREW073.FindAllStringSubmatch(proseTool(t, "pdftotext", "-bbox", path, "-"), -1)
+	for i, first := range matches {
+		text := ""
+		for _, next := range matches[i:] {
+			text += next[5]
+			if next[2] != first[2] || !strings.HasPrefix(word, text) {
+				break
+			}
+			if text == word {
+				left, err := strconv.ParseFloat(first[1], 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				right, err := strconv.ParseFloat(next[3], 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return right - left
+			}
+		}
+	}
+	t.Fatalf("cannot find %q on a single PDF line", word)
+	return 0
 }
 
 func TestAT044_2CodeTypography(t *testing.T) {
