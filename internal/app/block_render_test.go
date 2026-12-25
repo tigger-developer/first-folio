@@ -1,3 +1,5 @@
+//go:build folio_acceptance
+
 // ABOUTME: Measures manuscript quote and block-code layout at the CLI boundary.
 // ABOUTME: Uses the same inputs for direct PDF, compiled Typst and editable exports.
 package app
