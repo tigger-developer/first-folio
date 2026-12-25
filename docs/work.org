@@ -78,6 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** ACTIVE W099 - Manuscript contents typography :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-099
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2026-12-25
+:END:
+- Scope :: Optional dot leader styling, aligned numbered chapter titles and hanging indents for PDF and Typst. Emergency delivery.
+
 ** REVIEW W098 - Manuscript section margins :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-098
