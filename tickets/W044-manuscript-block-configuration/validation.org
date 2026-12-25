@@ -4,57 +4,63 @@
 
 * Execution
 
-** RED RT044.1 - Resolve the layer matrix :testdef:
+** GREEN RT044.1 - Resolve the layer matrix :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-044-1-result
-:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
-:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
-:EVIDENCE: The legacy inset stayed at 7pt rather than 2pt and the new after value of zero was ignored. The expected alias warnings were absent.
+:REVISION: 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5
+:COMMAND: go test -tags folio_acceptance ./internal/app -run '^Test(AT|RT)044' -skip '/(md|org)/(docx|odt)$' -count=1
+:EVIDENCE: British and US defaults, same-layer overrides, later aliases and nested zero values passed. Each old key produced one warning and inherited native DOCX properties matched.
 :END:
 
 - Procedure :: [[file:spec.org::#rt-044-1][RT044.1 - Resolve the layer matrix]].
 - Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+- Initial RED :: 2026-12-25, 3b6035d5e212b6899e22693d60e11a4e548f5357. The legacy inset stayed at 7pt rather than 2pt and the new after value of zero was ignored. The expected alias warnings were absent.
 
-** RED RT044.2 - Check failures and font isolation :testdef:
+** GREEN RT044.2 - Check failures and font isolation :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-044-2-result
-:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
-:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
-:EVIDENCE: The CLI replaced sentinel documents for invalid new fields. The block inherited the family and size but did not become bold.
+:REVISION: 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5
+:COMMAND: go test -tags folio_acceptance ./internal/app -run '^Test(AT|RT)044' -skip '/(md|org)/(docx|odt)$' -count=1
+:EVIDENCE: Invalid effective settings preserved sentinel bytes. Block-only bold retained the final shared family and size. Old copied placeholders and explicit nulls were distinguished.
 :END:
 
 - Procedure :: [[file:spec.org::#rt-044-2][RT044.2 - Check failures and font isolation]].
 - Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+- Initial RED :: 2026-12-25, 3b6035d5e212b6899e22693d60e11a4e548f5357. The CLI replaced sentinel documents for invalid new fields. The block inherited the family and size but did not become bold.
 
-** RED AT044.1 - Measure rendered quotes :testdef:
+** GREEN AT044.1 - Measure rendered quotes :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-044-1-result
-:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
-:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
-:EVIDENCE: Both quote lines stayed at their old position and 3pt and 9pt settings produced zero changes. Legacy zero spacing exposed extra internal Office separation.
+:REVISION: 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5
+:COMMAND: go test -tags folio_acceptance ./internal/app -run '^Test(AT|RT)044' -skip '/(md|org)/(docx|odt)$' -count=1
+:EVIDENCE: Markdown and Org direct PDFs, compiled Typst and both Office renders met the independent 12pt inset, 3pt and 9pt clearance and internal spacing checks. Legacy and migrated controls matched.
 :END:
 
 - Procedure :: [[file:spec.org::#at-044-1][AT044.1 - Measure rendered quotes]].
 - Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+- Initial RED :: 2026-12-25, 3b6035d5e212b6899e22693d60e11a4e548f5357. Both quote lines stayed at their old position and 3pt and 9pt settings produced zero changes. Legacy zero spacing exposed extra internal Office separation.
 
-** RED AT044.2 - Separate block and inline typography :testdef:
+** GREEN AT044.2 - Separate block and inline typography :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-044-2-result
-:REVISION: 3b6035d5e212b6899e22693d60e11a4e548f5357
-:COMMAND: go test ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v
-:EVIDENCE: The mixed-case code token did not become uppercase. The unchanged EPUB and other command controls protect existing behaviour.
+:REVISION: 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5
+:COMMAND: go test -tags folio_acceptance ./internal/app -run '^Test(AT|RT)044' -skip '/(md|org)/(docx|odt)$' -count=1
+:EVIDENCE: Both source formats passed marker, font, width, tracking and inline isolation checks. Promoted code and multi-page text passed, and EPUB, script and letter controls retained their behaviour.
 :END:
 
 - Procedure :: [[file:spec.org::#at-044-2][AT044.2 - Separate block and inline typography]].
 - Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
+- Initial RED :: 2026-12-25, 3b6035d5e212b6899e22693d60e11a4e548f5357. The mixed-case code token did not become uppercase. The unchanged EPUB and other command controls protect existing behaviour.
 
-** AMBER OT044.1 - Exercise documented migration :testdef:
+** GREEN OT044.1 - Exercise documented migration :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-044-1-result
-:REASON: Awaiting implementation and migrated documentation.
+:REVISION: 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5
+:EVIDENCE: Compared documented, legacy, migrated, US and copied British examples. Checked extracted bounding boxes, Office XML and the rendered page. The old British copy loaded after preserving its bare code-block placeholder.
 :END:
 
 - Procedure :: [[file:spec.org::#ot-044-1][OT044.1 - Exercise documented migration]].
+- Run :: 2026-12-25 on macOS, isolated CLI fixtures and local renderers.
 
 ** AMBER UT044.1 - Review a typeset and editable page :testdef:
 :PROPERTIES:
@@ -71,3 +77,18 @@ On 2026-12-25, 428e2b9987cd6ca5a56ecab3f373fd9ad3f8d5d2 in a clean test-only che
 * Copied preset compatibility
 
 On 2026-12-25, =go test ./internal/app -run '^TestRT044_2Copied' -count=1= on 3bf713257eff89c699732beb690aca65271d71f6 accepted explicit null and tilde and replaced the sentinel. The bare commented key in the previous British preset passed there but failed on the initial implementation. Keep the existing bare file placeholder as an omission while rejecting explicit nulls.
+
+* Operator proof and checks
+
+- The guide example used an inline token and a two-paragraph quote followed by a fenced code block. British and US PDFs rendered. The legacy and migrated symmetric examples had identical word coordinates. The documented direct PDF and compiled exported Typst also had identical coordinates.
+- In DOCX the outside clearances measured 60 and 180 twips and the inset 240 twips. ODT reported 3pt, 9pt and 12pt. Both retained regular inline and bold block typography. The copied British preset still contains the separate legacy manuscript mono key, which generates its existing warning. No migrated quote key warned.
+- Local proof directory on the test host (temporary) :: =/var/folders/wn/zk3zl2050rd7qkfgkfzn6rwr0000gp/T/tmp.7Px55ZYepE/proofs44/documented=. Regenerate with the configuration guide example and =folio manuscript book.md book.pdf=, then repeat for .typ, .docx and .odt.
+
+* Final verification
+
+- Initial failing matrix on 3b6035d5e212b6899e22693d60e11a4e548f5357 ran without a build tag. The full tagged command after separating acceptance from regression was =go test -tags folio_acceptance ./internal/app -run '^Test(AT|RT)044' -count=1 -timeout 8m -v=.
+
+- Full W044 tagged run on cef96f462670aaf8b0fdb0381355c59199469ea7 passed in 252.769s. All four LibreOffice code samples measured 45pt by default, 82.908pt with tracking and 118.944pt with tracking plus 150% stretch.
+- The initial full regression identified two missing explicit horizontal scale arguments in Typst. Restored the named x argument without changing prior assertions. Only templates/manuscript.typ changed after that W044 run. The Office and EPUB results remain applicable because those writers do not consume the template.
+- On 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5 repeated the tagged command above, the PDF and Typst proofs, =make test=, =make lint= and =make vulncheck=. All passed. Direct and exported word positions matched and the legacy and migrated examples matched.
+- All author checks were local. No metered OT or architecture departure. Human proof and closure remain outstanding.
