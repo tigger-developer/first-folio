@@ -935,15 +935,16 @@ classification; it is provenance, not current state.
   awaits the operator's scope decision and *no code was changed for it*.
 
 
-** ACTIVE W044 - Consistent block configuration shape and a code-block font override :feature:
+** REVIEW W044 - Consistent block configuration shape and a code-block font override :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-044
 :SOURCE: operator
 :CREATED: 2026-09-18
 :END:
 
+- Candidate :: =feature/w044-manuscript-block-configuration= at =7753e4e=. See [[file:../tickets/W044-manuscript-block-configuration/validation.org][manuscript block verification and operator proof]].
 - Definition :: [[file:../tickets/W044-manuscript-block-configuration/spec.org][Manuscript block configuration]].
-- Review :: [[file:../tickets/W044-manuscript-block-configuration/audits.yaml][Definition review]].
+- Review :: [[file:../tickets/W044-manuscript-block-configuration/audits.yaml][Definition, test and delivery reviews]].
 - Update 2026-12-25 :: Move both quote settings under =quoted-block=. The
   British preset supplies 6mm. The 0.5em below is the Go fallback. The
   shared font is now =folio.mono.font=. Retain the requested block-only

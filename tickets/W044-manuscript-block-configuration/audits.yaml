@@ -143,3 +143,41 @@ reviews:
     provisional_conditions: []
     limitations:
     - Self review. Office and reader appearance require operator proof.
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-25T14:19:48Z'
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 7753e4e8ee7ac6472cc6ad354bf9a963b9c1a0c5
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, W044 signed scope, SELF-AUDIT.md and Go standards
+    evidence:
+    - Rechecked the unchanged 3bf7132 test package first. Isolated Go CLI fixtures,
+      sentinel failures, PDF measurements, native XML and genuine LibreOffice renders
+      cover Markdown and Org. The tagged suite stays outside regular regression. Inspected
+      configuration and font validation, bare legacy preset handling, diagnostics, both
+      output boundaries, inline isolation, public presets, help and guide. No new dependency,
+      permissions, CI, access, concurrency or trust boundary. No hands-off departure.
+    - All RT, AT and OT green. The full tagged matrix ran on cef96f4. Only the Typst
+      helper changed afterwards to restore explicit horizontal arguments for the existing
+      stretch checks. Both affected outputs and the guide examples passed again. Full
+      make test, lint, vulnerability checks and git diff checks passed. Delivery-code
+      readiness evaluated true ready true errors empty at validation revision 7f00397.
+      Operator review pending.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
