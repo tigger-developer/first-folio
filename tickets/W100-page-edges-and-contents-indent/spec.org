@@ -1,0 +1,109 @@
+#+TITLE: W100 - Shared page edges and contents indentation
+#+SCHEMA: 15
+#+SUBTITLE: Emergency change record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Control *individual page edges* and *chapter column position*.
+- Before :: Letters had edge settings. Chapter numbers followed automatic indentation.
+- After :: Reduce the contents bottom margin and move numbers towards the left edge.
+- Changes :: Project explicit margins and position the measured number column.
+- Unchanged :: Existing preset dimensions and EPUB flow.
+- Edge cases :: Retain the gutter, running clearance and unnumbered entries.
+- Decisions :: Limit number indentation to PDF and Typst.
+- Next step :: [[#ut-100-1][Check the print edition]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator authorized both controls under BYPASS-GATE-7 after reviewing the printed contents. The label gap alone cannot move the whole column.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC100.1 - Control edges and chapter indentation :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-100-1
+:END:
+
+- Criterion :: Support four shared edges for scripts, manuscripts and letters in fixed layouts. Respect mode overrides and manuscript section edges. Allow zero or positive chapter indentation independently of the gap in Typst and PDF. Preserve defaults.
+- Proven by :: [[#rt-100-1][RT100.1 - Resolve page edges]], [[#at-100-1][AT100.1 - Measure contents geometry]], [[#ot-100-1][OT100.1 - Inspect fixed outputs]], [[#ut-100-1][UT100.1 - Check the print edition]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT100.1 - Resolve page edges :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-100-1
+:END:
+
+- Covers :: [[#ac-100-1][AC100.1 - Control edges and chapter indentation]].
+- Action :: Load mixed layers, negative lengths and Org keys. Inspect DOCX and ODT for each mode.
+- Expected :: Specific edges win within a block. Later shorthand resets earlier edges. Reject negative edges.
+
+** AT100.1 - Measure contents geometry :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-100-1
+:END:
+
+- Covers :: [[#ac-100-1][AC100.1 - Control edges and chapter indentation]].
+- Action :: Render inset values of 0pt and 14pt with a 7pt gap. Compare bottom margins of 12mm and 30mm on a long list.
+- Expected :: The widest label moves by 14pt. Title starts align and the smaller bottom margin fits more entries.
+
+** OT100.1 - Inspect fixed outputs :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-100-1
+:END:
+
+- Covers :: [[#ac-100-1][AC100.1 - Control edges and chapter indentation]].
+- Action :: Render a 6 by 9 inch sample with a gutter, wrapped titles and a 15mm contents bottom margin. Compile the exported Typst. Render a letter and play.
+- Expected :: PDF shows a flush widest label and hanging titles. Office files restore body edges. Defaults match the prior proof.
+
+** UT100.1 - Check the print edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-100-1
+:END:
+
+- Covers :: [[#ac-100-1][AC100.1 - Control edges and chapter indentation]].
+- Action :: Render the edition with a 15mm contents bottom margin and 0em chapter column indent.
+- Expected :: Check final pagination, trim clearance, chapter numbers and wrapped titles.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+Explicit zero differs from omission. Reserve running clearance. Keep the gutter additive. Flowing part headings stay with the body. Wrapped chapter titles retain their hanging indent.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+At each layer project =folio.margin= and =margin-top=, =margin-bottom=, =margin-left= and =margin-right= into the active mode. Local shorthand resets inherited edges and same-block edges refine it. Resolve manuscript title-page, copyright, toc and standalone part separately for Typst and Office.
+
+Use =folio.manuscript.toc.chapter-number.indent= from the part text edge for numbered chapters with titles. In Typst pad the measured column and title together. Keep =gap= inside the grid. Omission retains automatic indentation.
+
+** Security
+
+Validate edge lengths and indentation before template expansion. No added dependencies, network access or privileges.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Use =folio manuscript book.md book.pdf= with the [[file:../../docs/config.md][configuration examples]]. See [[file:validation.org][rendered checks]]. Operator proof remains open.

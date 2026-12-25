@@ -1,0 +1,46 @@
+#+TITLE: W100 - Page geometry validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT100.1 - Resolve page edges :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-100-1-result
+:REVISION: e1c9e7033df0de92d73d2227baea73206735ee9f
+:COMMAND: go test ./internal/config ./internal/app -run TestRT100
+:EVIDENCE: Initial failures at 79cba91 included ignored margins in all six Office cases. Cascade, reset, invalid length and Org checks now pass.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#rt-100-1][RT100.1 - Resolve page edges]].
+
+** GREEN AT100.1 - Measure contents geometry :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-100-1-result
+:REVISION: e1c9e7033df0de92d73d2227baea73206735ee9f
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run TestAT100
+:EVIDENCE: Measured part at 50pt and body at 35pt. Both offsets and the first-page entry comparison passed.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#at-100-1][AT100.1 - Measure contents geometry]].
+
+** GREEN OT100.1 - Inspect fixed outputs :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-100-1-result
+:REVISION: e1c9e7033df0de92d73d2227baea73206735ee9f
+:EVIDENCE: Reviewed the PDF and compiled exported Typst. DOCX bottom 850 then 964 twips, ODT 42.52 then 48.19pt. Default proof PNG matched prior SHA1 5e7bd43ff416d612c2d55279e86bff21c82345d7. Letter and play PDFs generated.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#ot-100-1][OT100.1 - Inspect fixed outputs]].
+
+** AMBER UT100.1 - Check the print edition :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-100-1-result
+:REASON: Awaiting operator edition review.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-100-1][UT100.1 - Check the print edition]].
+
+* Other checks
+
+- Configuration, Office and letter packages passed. Targeted application and manuscript checks passed after correcting a script template delimiter and preserving letter preset equivalence. Lint and vulnerability checks passed. No full regression run.
