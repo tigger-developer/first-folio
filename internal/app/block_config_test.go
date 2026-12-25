@@ -120,3 +120,23 @@ func TestRT044_2BlockFontCascade(t *testing.T) {
 		}
 	}
 }
+
+// Older British preset copies have a bare code-block key with commented children.
+// They must inherit the existing mono role without accepting an explicit null.
+func TestRT044_2CopiedBlockPlaceholder(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("HOME", dir)
+	src := proseSource(t, dir, "book.md", "Before.\n\n> Quote\n")
+	for _, tc := range []struct {
+		value string
+		valid bool
+	}{{"\n      # space-before: 0.5em", true}, {" null", false}, {" ~", false}} {
+		proseSource(t, dir, "script.yaml", "folio:\n  manuscript:\n    quote-block-indent: 2mm\n    quoted-block-spacing: 6mm\n    code-block:"+tc.value+"\n")
+		target := proseSource(t, dir, "out.typ", "PRIOR")
+		status, _, diag := runApp(t, "manuscript", src, target)
+		raw, err := os.ReadFile(target)
+		if err != nil || tc.valid != (status == 0) || tc.valid == (string(raw) == "PRIOR") || !tc.valid && !strings.Contains(diag, "folio.manuscript.code-block") {
+			t.Errorf("code-block:%q status=%d err=%v %s", tc.value, status, err, diag)
+		}
+	}
+}
