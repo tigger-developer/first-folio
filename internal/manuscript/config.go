@@ -271,25 +271,38 @@ type PageFooterConfig struct {
 	ContentPaddingAfter string `yaml:"content-padding-after"`
 }
 
+type TOCLeader struct {
+	Size    string `yaml:"size"`
+	Spacing string `yaml:"spacing"`
+	Color   string `yaml:"color"`
+}
+
+type TOCChapterNumber struct {
+	Align string `yaml:"align"`
+	Gap   string `yaml:"gap"`
+}
+
 type TOCConfig struct {
-	Margin          string        `yaml:"margin"`
-	Enabled         bool          `yaml:"enabled"`
-	Links           bool          `yaml:"links"`
-	Title           string        `yaml:"title"`
-	Font            FontConfig    `yaml:"font"`
-	Heading         FontContainer `yaml:"heading"`
-	IncludeParts    bool          `yaml:"include-parts"`
-	IncludeChapters bool          `yaml:"include-chapters"`
-	IncludeSections bool          `yaml:"include-sections"`
-	DotLeaders      bool          `yaml:"dot-leaders"`
-	PageNumbers     bool          `yaml:"page-numbers"`
-	PageBreakBefore bool          `yaml:"page-break-before"`
-	BlankPageBefore BlankPageMode `yaml:"blank-page-before"`
-	BlankPageAfter  BlankPageMode `yaml:"blank-page-after"`
-	LineSpacing     string        `yaml:"line-spacing"`
-	PartGapBefore   string        `yaml:"part-gap-before"`
-	ContinuationPad string        `yaml:"continuation-padding-before"`
-	PartBold        bool          `yaml:"part-bold"`
+	Leader          *TOCLeader        `yaml:"leader"`
+	ChapterNumber   *TOCChapterNumber `yaml:"chapter-number"`
+	Margin          string            `yaml:"margin"`
+	Enabled         bool              `yaml:"enabled"`
+	Links           bool              `yaml:"links"`
+	Title           string            `yaml:"title"`
+	Font            FontConfig        `yaml:"font"`
+	Heading         FontContainer     `yaml:"heading"`
+	IncludeParts    bool              `yaml:"include-parts"`
+	IncludeChapters bool              `yaml:"include-chapters"`
+	IncludeSections bool              `yaml:"include-sections"`
+	DotLeaders      bool              `yaml:"dot-leaders"`
+	PageNumbers     bool              `yaml:"page-numbers"`
+	PageBreakBefore bool              `yaml:"page-break-before"`
+	BlankPageBefore BlankPageMode     `yaml:"blank-page-before"`
+	BlankPageAfter  BlankPageMode     `yaml:"blank-page-after"`
+	LineSpacing     string            `yaml:"line-spacing"`
+	PartGapBefore   string            `yaml:"part-gap-before"`
+	ContinuationPad string            `yaml:"continuation-padding-before"`
+	PartBold        bool              `yaml:"part-bold"`
 }
 
 type SceneBreakConfig struct {
@@ -463,6 +476,9 @@ func validateConfig(cfg *Config) error {
 		return err
 	}
 	if err := validateTypstLength("folio.manuscript.paragraph-spacing", ms.ParagraphSpacing, true, false); err != nil {
+		return err
+	}
+	if err := ms.TOC.validateDisplay(); err != nil {
 		return err
 	}
 	if err := ms.validateSectionMargins(); err != nil {

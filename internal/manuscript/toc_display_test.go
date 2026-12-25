@@ -17,3 +17,11 @@ func TestRT099TOCDisplay(t *testing.T) {
 		}
 	}
 }
+
+func TestRT099TitleStartingWithNumber(t *testing.T) {
+	show := true
+	got := tocChapterUpdate(HeadingParts{Number: "10", Name: "99. Ways Home"}, HeadingConfig{ShowNumber: &show, Separator: ". "}, false)
+	if !strings.Contains(got, `title: [99\. Ways Home]`) {
+		t.Fatalf("Typst would parse a list: %s", got)
+	}
+}

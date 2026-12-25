@@ -420,6 +420,9 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 			lines = emitDirective(lines, hc.BlankPageBefore.TypstDirective())
 			composed := composeChapterHeadingParts(block, hc, currentPartNumber)
 			lines = emitChapterState(lines, composed)
+			if cfg.Folio.Manuscript.TOC.ChapterNumber != nil {
+				lines = append(lines, tocChapterUpdate(composed, hc, block.OmitContents))
+			}
 			lines = append(lines, fmt.Sprintf(
 				"#folio-chapter("+notocArg+"first: %t, skip-header: %t, skip-footer: %t, name: %q, number: %q, prefix: %q, full: %q)[%s]",
 				firstPageBlock,

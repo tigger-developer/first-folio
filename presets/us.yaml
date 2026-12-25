@@ -150,6 +150,14 @@ folio:
     date-format: "January 2, 2006"
 
     toc:
+      # PDF and Typst only. Omit these blocks for the original layout.
+      # leader:
+      #   size: 0.8em       # Dot size relative to the contents font
+      #   spacing: 0.5em    # Clear space between dots
+      #   color: "#888888"  # Quoted RGB colour for dots only
+      # chapter-number:
+      #   align: right      # Align labels to the right or left in a shared column
+      #   gap: 0.5em        # Space between the label and the chapter title
       # margin: 25mm  # Every contents page. Defaults to manuscript.margin.
       font:
         family: Menlo

@@ -37,6 +37,9 @@
   (line-box + 0.65em) * multiplier - line-box
 }
 
+{{if .Config.Folio.Manuscript.TOC.ChapterNumber}}
+#let folio-toc-chapter = state("folio-toc-chapter", none)
+{{end}}
 // State readers used by page-header and page-footer format tokens.
 // The initial value is empty so [part]/[chapter] render blank on pages preceding the first heading.
 #let _folio_part_state_init = state("folio-current-part", "")
@@ -510,21 +513,48 @@
   #context [
   #let leading = folio-line-leading({{.Config.Folio.Manuscript.TOC.LineSpacing}})
   #set par(leading: leading)
+  {{with .Config.Folio.Manuscript.TOC.ChapterNumber}}
+  #let label-width = {
+    let width = 0pt
+    for h in query(heading.where(level: 2, outlined: true)) {
+      let row = folio-toc-chapter.at(h.location())
+      if row != none { width = calc.max(width, measure(row.label).width) }
+    }
+    width
+  }
+  {{end}}
   #show outline.entry: it => block(
     above: if it.level == 1 { {{.Config.Folio.Manuscript.TOC.PartGapBefore}} } else { 0pt },
     below: leading,
   )[
     #{
+      {{with .Config.Folio.Manuscript.TOC}}
+      let dots = {{if and .PageNumbers .DotLeaders}}{{with .Leader}}repeat(gap: {{.Spacing}})[#text(size: {{.Size}}{{if .Color}}, fill: rgb("{{.Color}}"){{end}})[.]]{{else}}it.fill{{end}}{{else}}none{{end}}
+      let page-label = {{if .PageNumbers}}context folio-page-at(it.element.location()){{else}}none{{end}}
+      let title = if it.level == 1 and {{.PartBold}} { strong(it.body()) } else { it.body() }
+      let row = {{if .ChapterNumber}}if it.level == 2 { folio-toc-chapter.at(it.element.location()) }{{else}}none{{end}}
       let entry = it.indented(
         it.prefix(),
-        grid(
-          columns: (auto, 1fr, auto),
-          column-gutter: 0.5em,
-          if it.level == 1 and {{.Config.Folio.Manuscript.TOC.PartBold}} { strong(it.body()) } else { it.body() },
-          box(width: 1fr, it.fill),
-          context folio-page-at(it.element.location()),
-        ),
+        {{with .ChapterNumber}}if row != none {
+          grid(
+            columns: (label-width, 1fr{{if $.Config.Folio.Manuscript.TOC.PageNumbers}}, auto{{end}}),
+            column-gutter: ({{.Gap}}, 0.5em),
+            align: ({{.Align}} + top, left, bottom),
+            row.label,
+            [#row.title{{if and $.Config.Folio.Manuscript.TOC.PageNumbers $.Config.Folio.Manuscript.TOC.DotLeaders}} #box(width: 1fr, dots){{end}}],
+            {{if $.Config.Folio.Manuscript.TOC.PageNumbers}}page-label,{{end}}
+          )
+        } else {{end}}{
+          {{if .PageNumbers}}grid(
+            columns: (auto, 1fr, auto),
+            column-gutter: 0.5em,
+            title,
+            box(width: 1fr, dots),
+            page-label,
+          ){{else}}title{{end}}
+        },
       )
+      {{end}}
       if {{if .Config.Folio.Manuscript.TOC.Links}}true{{else}}false{{end}} {
         link(it.element.location(), entry)
       } else {

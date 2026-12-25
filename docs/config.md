@@ -1,7 +1,7 @@
 ---
 title: Configuration
-version: "0.53"
-last-updated: 2026-12-24
+version: "0.54"
+last-updated: 2026-12-25
 ---
 
 # Configuration
@@ -734,6 +734,47 @@ folio:
       # other: "per-part" -- restart at 1 for each part
 ```
 
+### Contents typography for PDF and Typst
+
+Use either block independently under `folio.manuscript.toc`. Omit both
+to keep the original typography. DOCX, ODT and EPUB retain their own layouts.
+
+```yaml
+folio:
+  manuscript:
+    chapter:
+      show-number: true
+      show-name: true
+      separator: ". "
+    toc:
+      dot-leaders: true
+      leader:
+        size: 0.8em
+        spacing: 0.5em
+        color: "#888888"
+      chapter-number:
+        align: right
+        gap: 0.5em
+```
+
+**Lighter dots.** The `leader` settings affect only the dots. Quote the
+six-digit RGB colour so YAML treats it as a value. Within this block,
+size defaults to 1em, spacing between dots to 0.15em and colour to the
+current text colour. Set `dot-leaders: false` to hide the dots.
+Setting `page-numbers: false` hides the page numbers and dots.
+
+**Aligned numbers.** The `chapter-number` block reserves the width of the
+widest visible chapter label, including its prefix and separator punctuation.
+The gap replaces trailing separator spaces. Alignment defaults to `right`
+and also accepts `left`. The gap defaults to 0.5em. Wrapped lines start
+under the title. Unnumbered headings, parts and entries without both
+a chapter number and a name keep their existing layout.
+
+Use em, pt, mm, cm or in. An em uses the contents font. Size must be
+positive. Spacing and gap may be zero with a unit. The `chapter` settings
+above also affect chapter headings. If these already show both the number
+and name, add only the `toc` settings.
+
 ### Table-of-contents links (issue #32)
 
 `folio.manuscript.toc.links` controls clickable internal links from visible TOC entries to their headings. It defaults to `true`. Set it to `false` for print-production systems such as KDP that reject PDF link annotations; the visible TOC and PDF document outline remain present.
@@ -1101,6 +1142,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.54 (2026-12-25) Document dot leaders and chapter label alignment.
 - 0.53 (2026-12-24) Document mirrored gutter placement in LibreOffice.
 
 - 0.52 (2026-12-24) Document independent manuscript section margins.

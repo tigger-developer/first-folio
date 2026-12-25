@@ -1,7 +1,7 @@
 ---
 title: Architecture
-version: "0.38"
-last-updated: 2026-12-24
+version: "0.39"
+last-updated: 2026-12-25
 ---
 
 # Architecture
@@ -136,6 +136,12 @@ Pandoc writers that emit named references. Character properties inherit
 the paragraph face and size. List styles provide editable markers across
 ten nesting levels. The Office layout stage applies the body font to
 number labels. Writer selection and configuration precedence stay unchanged.
+
+For optional contents columns, the manuscript renderer passes separate
+chapter labels and titles to Typst. The outline measures the visible
+labels in the contents font and shares the widest column across pages.
+Leader styling stays inside the fill. Existing heading destinations and
+displayed page numbers still supply links and page labels.
 
 The manuscript renderer resolves optional title, copyright, contents and
 standalone part margins before pagination. Typst scopes part geometry to
@@ -306,6 +312,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.39 (2026-12-25) Explain Typst contents label measurement.
 - 0.38 (2026-12-24) Describe section geometry.
 - 0.37 (2026-12-24) Describe signature line roles.
 - 0.36 (2026-12-24) Record the ODT writer compatibility boundary.

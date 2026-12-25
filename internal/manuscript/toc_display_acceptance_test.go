@@ -85,3 +85,44 @@ func TestAT099TOCDisplay(t *testing.T) {
 		})
 	}
 }
+
+func TestAT099TOCSwitches(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	input, out := filepath.Join(dir, "book.org"), filepath.Join(dir, "book.pdf")
+	writeFile(t, input, "* Opening\n** Chapter 9. Short\n** Chapter 10. Longer\n")
+	render := func(options string) string {
+		t.Helper()
+		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    title-page: {enabled: false}\n    chapter: {show-number: true, explicit-numbering: source, separator: '. '}\n    toc:\n      links: false\n      "+options+"\n")
+		if msg, err := epubConvert(t, bin, dir, input, out); err != nil {
+			t.Fatal(err, msg)
+		}
+		html := commandOutput(t, exec.Command("pdftohtml", "-xml", "-stdout", "-f", "1", "-l", "1", out))
+		if strings.Contains(html, "href=") {
+			t.Fatal("disabled links reappeared")
+		}
+		return commandOutput(t, exec.Command("pdftotext", "-layout", "-f", "1", "-l", "1", out, "-"))
+	}
+	dense := render("leader: {spacing: 0.1em}")
+	sparse := render("leader: {spacing: 0.8em}")
+	if strings.Count(dense, ".") <= strings.Count(sparse, ".") || strings.Count(sparse, ".") <= 2 {
+		t.Fatalf("leader density: %q, %q", dense, sparse)
+	}
+	off := render("dot-leaders: false\n      chapter-number: {align: left}")
+	if strings.Count(off, ".") != 2 {
+		t.Errorf("leaders visible: %s", off)
+	}
+	var starts []int
+	for _, line := range strings.Split(off, "\n") {
+		if strings.Contains(line, "Short") || strings.Contains(line, "Longer") {
+			starts = append(starts, len(line)-len(strings.TrimLeft(line, " ")))
+		}
+	}
+	if len(starts) != 2 || starts[0] != starts[1] {
+		t.Errorf("left-aligned numbers: %s", off)
+	}
+	hidden := render("page-numbers: false\n      chapter-number: {align: right}")
+	if !strings.HasSuffix(strings.TrimSpace(hidden), "Longer") || strings.Count(hidden, ".") != 2 {
+		t.Errorf("hidden page numbers: %s", hidden)
+	}
+}
