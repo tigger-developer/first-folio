@@ -1,0 +1,42 @@
+schema: sdlc-audit-record/v1
+ticket: W044
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: '2026-12-25T12:18:55Z'
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: c388a6c531d06f479806daf7d94713d6868d2e1f
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, ISSUES.md, ARCHITECTURE.md, TESTING.md, SECURITY.md,
+      CODING.md, DOCUMENTATION.md, ORG-SCHEMA.md, Go project profile and W044
+    evidence:
+    - Reviewed W044 and its original ledger direction against docs/vision.md and docs/ARCHITECTURE.md.
+      The scoped code override retains shared defaults and leaves EPUB flow unchanged.
+      Checked internal/config/mono.go, font.go, templates/manuscript.typ and Office
+      style aliases. Geometry is resolved before rendering and character styles remain
+      isolated.
+    - Verified four reciprocal criteria and six test definitions, local evidence paths,
+      YAML mapping and Pandoc Org rendering. The Go CLI matrix uses existing local fonts,
+      Typst, Office XML and viewer controls. No new dependency, permissions, service,
+      test framework or CI change. No unresolved annotations. The validator provides
+      no definition gate. No execution evidence claimed.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review of the proposed definition only. Operator approval pending. Product
+      behaviour and viewer appearance require delivery evidence.
