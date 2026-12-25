@@ -190,7 +190,7 @@ func (w *docxWriter) body() ([]docxNode, error) {
 				return nil, e
 			}
 			out = append(out, heading)
-			table := w.table(w.width-2*w.margin, (w.width-2*w.margin)*3/10)
+			table := w.table(w.textWidth(), (w.textWidth())*3/10)
 			for i+1 < len(w.doc.Events) && w.doc.Events[i+1].Kind == play.EventCharacterTableRow {
 				i++
 				row := w.doc.Events[i]
@@ -203,7 +203,7 @@ func (w *docxWriter) body() ([]docxNode, error) {
 				if e != nil {
 					return nil, e
 				}
-				table.children = append(table.children, w.tableRow((w.width-2*w.margin)*3/10, []docxNode{left}, []docxNode{right}))
+				table.children = append(table.children, w.tableRow((w.textWidth())*3/10, []docxNode{left}, []docxNode{right}))
 			}
 			if len(table.children) > 2 {
 				out = append(out, table)
@@ -249,7 +249,7 @@ func (w *docxWriter) body() ([]docxNode, error) {
 			if e != nil {
 				return nil, e
 			}
-			cell := dx("tc", dx("tcPr", dx("tcW").attr("w:w", dxInt(w.width-2*w.margin)).attr("w:type", "dxa"), dxVal("gridSpan", "2")), p)
+			cell := dx("tc", dx("tcPr", dx("tcW").attr("w:w", dxInt(w.textWidth())).attr("w:type", "dxa"), dxVal("gridSpan", "2")), p)
 			table.children = append(table.children, dx("tr", cell))
 			appendScene(table)
 		} else {
@@ -332,7 +332,7 @@ func (w *docxWriter) speech(event play.Event, text string) ([]docxNode, error) {
 }
 
 func (w *docxWriter) sceneTable() (docxNode, int, error) {
-	width := w.width - 2*w.margin
+	width := w.textWidth()
 	cue, err := w.length("folio.positioning.speech.dialogue.wrap-indent", "7em", w.baseSize, width)
 	if err != nil {
 		return docxNode{}, 0, err
@@ -359,7 +359,7 @@ func (w *docxWriter) tableRow(left int, a, b []docxNode) docxNode {
 	for i, paragraphs := range [][]docxNode{a, b} {
 		width := left
 		if i == 1 {
-			width = w.width - 2*w.margin - left
+			width = w.textWidth() - left
 		}
 		cell := dx("tc", dx("tcPr", dx("tcW").attr("w:w", dxInt(width)).attr("w:type", "dxa"), dxVal("vAlign", "top")))
 		cell.children = append(cell.children, paragraphs...)

@@ -43,3 +43,10 @@ func TestRT100OfficeEdges(t *testing.T) {
 		}
 	}
 }
+
+func TestRT100OrgMarginEdges(t *testing.T) {
+	cfg, warnings, err := orgScriptSourceConfig("#+FOLIO.MARGIN-LEFT: 19mm\n#+FOLIO.MARGIN-BOTTOM: 13mm\n* Scene\n", "play.org")
+	if err != nil || len(warnings) > 0 || cfg == nil {
+		t.Fatalf("config %v warnings %v error %v", cfg, warnings, err)
+	}
+}

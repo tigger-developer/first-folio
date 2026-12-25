@@ -117,10 +117,10 @@ type Folio struct {
 }
 
 type ManuscriptConfig struct {
-	Style              string              `yaml:"style"`
-	WordCountFormat    string              `yaml:"wordcount-format"`
-	Page               string              `yaml:"page"`
-	Margin             string              `yaml:"margin"`
+	Style              string `yaml:"style"`
+	WordCountFormat    string `yaml:"wordcount-format"`
+	Page               string `yaml:"page"`
+	SectionMargins     `yaml:",inline"`
 	Font               FontConfig          `yaml:"font"`
 	Heading            FontContainer       `yaml:"heading"`
 	Mono               FontContainer       `yaml:"mono"`
@@ -169,7 +169,7 @@ type PageNumberingConfig struct {
 // compatibility. When enabled, the page renders on the frontmatter (verso, page
 // ii by default) between the title page and the TOC.
 type CopyrightConfig struct {
-	Margin          string        `yaml:"margin"`
+	SectionMargins  `yaml:",inline"`
 	Enabled         bool          `yaml:"enabled"`
 	Position        string        `yaml:"position"`              // "after-title" (default), "after-toc", "after-frontmatter"
 	SkipHeader      *bool         `yaml:"skip-header,omitempty"` // default true
@@ -202,7 +202,7 @@ type CopyrightConfig struct {
 }
 
 type TitlePageConfig struct {
-	Margin             string              `yaml:"margin"`
+	SectionMargins     `yaml:",inline"`
 	Enabled            bool                `yaml:"enabled"`
 	PageNumber         bool                `yaml:"page-number"`
 	IncludeTitle       bool                `yaml:"include-title"`
@@ -278,31 +278,32 @@ type TOCLeader struct {
 }
 
 type TOCChapterNumber struct {
-	Align string `yaml:"align"`
-	Gap   string `yaml:"gap"`
+	Indent string `yaml:"indent"`
+	Align  string `yaml:"align"`
+	Gap    string `yaml:"gap"`
 }
 
 type TOCConfig struct {
 	Leader          *TOCLeader        `yaml:"leader"`
 	ChapterNumber   *TOCChapterNumber `yaml:"chapter-number"`
-	Margin          string            `yaml:"margin"`
-	Enabled         bool              `yaml:"enabled"`
-	Links           bool              `yaml:"links"`
-	Title           string            `yaml:"title"`
-	Font            FontConfig        `yaml:"font"`
-	Heading         FontContainer     `yaml:"heading"`
-	IncludeParts    bool              `yaml:"include-parts"`
-	IncludeChapters bool              `yaml:"include-chapters"`
-	IncludeSections bool              `yaml:"include-sections"`
-	DotLeaders      bool              `yaml:"dot-leaders"`
-	PageNumbers     bool              `yaml:"page-numbers"`
-	PageBreakBefore bool              `yaml:"page-break-before"`
-	BlankPageBefore BlankPageMode     `yaml:"blank-page-before"`
-	BlankPageAfter  BlankPageMode     `yaml:"blank-page-after"`
-	LineSpacing     string            `yaml:"line-spacing"`
-	PartGapBefore   string            `yaml:"part-gap-before"`
-	ContinuationPad string            `yaml:"continuation-padding-before"`
-	PartBold        bool              `yaml:"part-bold"`
+	SectionMargins  `yaml:",inline"`
+	Enabled         bool          `yaml:"enabled"`
+	Links           bool          `yaml:"links"`
+	Title           string        `yaml:"title"`
+	Font            FontConfig    `yaml:"font"`
+	Heading         FontContainer `yaml:"heading"`
+	IncludeParts    bool          `yaml:"include-parts"`
+	IncludeChapters bool          `yaml:"include-chapters"`
+	IncludeSections bool          `yaml:"include-sections"`
+	DotLeaders      bool          `yaml:"dot-leaders"`
+	PageNumbers     bool          `yaml:"page-numbers"`
+	PageBreakBefore bool          `yaml:"page-break-before"`
+	BlankPageBefore BlankPageMode `yaml:"blank-page-before"`
+	BlankPageAfter  BlankPageMode `yaml:"blank-page-after"`
+	LineSpacing     string        `yaml:"line-spacing"`
+	PartGapBefore   string        `yaml:"part-gap-before"`
+	ContinuationPad string        `yaml:"continuation-padding-before"`
+	PartBold        bool          `yaml:"part-bold"`
 }
 
 type SceneBreakConfig struct {
@@ -358,7 +359,7 @@ type FontConfig = sharedconfig.Font
 var typstLengthRE = regexp.MustCompile(`^([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))(pt|mm|cm|in|em)$`)
 
 type HeadingConfig struct {
-	Margin          string        `yaml:"margin"`
+	SectionMargins  `yaml:",inline"`
 	PageBreakBefore bool          `yaml:"page-break-before"`
 	BlankPageBefore BlankPageMode `yaml:"blank-page-before"`
 	BlankPageAfter  BlankPageMode `yaml:"blank-page-after"`

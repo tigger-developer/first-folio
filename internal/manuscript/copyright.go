@@ -29,8 +29,8 @@ func renderCopyrightPage(meta Metadata, cfg Config) string {
 	b.WriteString("#set page(numbering: none, footer: none)\n")
 
 	ms := cfg.Folio.Manuscript
-	if c.Margin != "" || ms.TitlePage.Margin != "" || ms.TOC.Margin != "" {
-		b.WriteString(ms.marginRule(ms.SectionMargin(c.Margin)) + "\n")
+	if c.Resolved != nil || ms.TitlePage.Resolved != nil || ms.TOC.Resolved != nil {
+		b.WriteString(ms.marginRule(c.SectionMargins) + "\n")
 	}
 	// Blank-page-before directive (enforce-left / enforce-right / true / false).
 	if d := c.BlankPageBefore.TypstDirective(); d != "" {

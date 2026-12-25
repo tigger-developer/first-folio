@@ -374,9 +374,9 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 		switch block.Kind {
 		case "part":
 			hc := cfg.Folio.Manuscript.Part
-			ownMargin := hc.Margin != "" && standalonePart(blocks, index, cfg.Folio.Manuscript)
+			ownMargin := hc.Resolved != nil && standalonePart(blocks, index, cfg.Folio.Manuscript)
 			if ownMargin {
-				lines = append(lines, "#[", cfg.Folio.Manuscript.marginRule(hc.Margin))
+				lines = append(lines, "#[", cfg.Folio.Manuscript.marginRule(hc.SectionMargins))
 			}
 			layout := hc
 			skipHeader, skipFooter := partSkipHeader, partSkipFooter

@@ -8,6 +8,11 @@ folio:
 
   page: us-letter
   margin: 1in
+  # Explicit settings here apply across modes. Override any edge independently.
+  # margin-top: 20mm
+  # margin-bottom: 15mm
+  # margin-left: 20mm
+  # margin-right: 20mm
   font:
     family: Iosevka Publish
   heading:
@@ -157,8 +162,11 @@ folio:
       #   color: "#888888"  # Quoted RGB colour for dots only
       # chapter-number:
       #   align: right      # Align labels to the right or left in a shared column
+      #   indent: 0em     # Start the number column at the part heading edge
       #   gap: 0.5em        # Space between the label and the chapter title
       # margin: 25mm  # Every contents page. Defaults to manuscript.margin.
+      # margin-bottom: 15mm  # Change only this edge. All four edges work here,
+      # on title-page, copyright, standalone part and the manuscript itself.
       font:
         family: Menlo
       heading:

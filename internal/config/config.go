@@ -110,7 +110,9 @@ func Load(opts Options) (Config, error) {
 				}
 			}
 		}
-		deepMerge(base, monospaceLayer(runningMatterLayer(layer, opts.Mode), opts.Mode))
+		next := monospaceLayer(runningMatterLayer(layer, opts.Mode), opts.Mode)
+		projectMargins(base, next, opts.Mode)
+		deepMerge(base, next)
 	}
 	mergeFile := func(path string) error {
 		layer, loaded, err := readOptional(path)
@@ -167,6 +169,9 @@ func Load(opts Options) (Config, error) {
 		if err := validateRunningMatter(base); err != nil {
 			return Config{}, err
 		}
+	}
+	if err := validateMargins(base, opts.Mode); err != nil {
+		return Config{}, err
 	}
 	unresolved := Config{data: base}
 	families := map[string]bool{}

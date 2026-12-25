@@ -1,6 +1,6 @@
 ---
 title: Architecture
-version: "0.39"
+version: "0.40"
 last-updated: 2026-12-25
 ---
 
@@ -140,8 +140,15 @@ number labels. Writer selection and configuration precedence stay unchanged.
 For optional contents columns, the manuscript renderer passes separate
 chapter labels and titles to Typst. The outline measures the visible
 labels in the contents font and shares the widest column across pages.
+An explicit chapter indent positions that column independently of its
+title gap. Without an indent Typst determines the hierarchy offset.
 Leader styling stays inside the fill. Existing heading destinations and
 displayed page numbers still supply links and page labels.
+
+Configuration projects shared page edges into the selected mode before
+merging each explicit layer. A shorthand clears earlier edges in its
+block. Manuscript sections inherit omitted edges from the resolved body.
+Word sections, ODT page layouts and Typst pages apply the gutter separately.
 
 The manuscript renderer resolves optional title, copyright, contents and
 standalone part margins before pagination. Typst scopes part geometry to
@@ -312,6 +319,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.40 (2026-12-25) Describe margin precedence and contents indentation.
 - 0.39 (2026-12-25) Explain Typst contents label measurement.
 - 0.38 (2026-12-24) Describe section geometry.
 - 0.37 (2026-12-24) Describe signature line roles.

@@ -124,7 +124,7 @@ func (w *docxWriter) section(references []docxNode) docxNode {
 	section := dx("sectPr", references...)
 	section.children = append(section.children,
 		dx("pgSz").attr("w:w", dxInt(w.width)).attr("w:h", dxInt(w.height)),
-		dx("pgMar").attr("w:top", dxInt(w.top)).attr("w:right", dxInt(w.margin)).attr("w:bottom", dxInt(w.bottom)).attr("w:left", dxInt(w.margin)).attr("w:header", dxInt(w.headerDistance)).attr("w:footer", dxInt(w.footerDistance)).attr("w:gutter", "0"),
+		dx("pgMar").attr("w:top", dxInt(w.top)).attr("w:right", dxInt(w.right)).attr("w:bottom", dxInt(w.bottom)).attr("w:left", dxInt(w.left)).attr("w:header", dxInt(w.headerDistance)).attr("w:footer", dxInt(w.footerDistance)).attr("w:gutter", "0"),
 		dx("titlePg"))
 	return section
 }

@@ -125,6 +125,7 @@ type scriptTemplateData struct {
 	Cover                                              *scriptCoverData
 	RunningHeader, RunningFooter                       scriptRunningMatter
 	Page, Margin                                       string
+	Edges                                              config.MarginEdges
 	RootFont, HeadingFont, MonoFont                    typstFontData
 	DialogueSameLine                                   bool
 	SpeechSpace, DialogueIndent, DialogueWrap          string
@@ -255,6 +256,7 @@ func newScriptTemplateDataWithCoverActor(doc play.Document, cfg config.Config, f
 	data := scriptTemplateData{
 		RunningHeader: scriptRunningMatter{Enabled: cfg.Bool("folio.page-header.enabled", false), Font: font("folio.page-header.font"), Format: scriptRunningFormats(doc, cfg, "folio.page-header", "[title] • [chapter] • [author]", actor.Primary)},
 		RunningFooter: scriptRunningMatter{Enabled: cfg.Bool("folio.page-footer.enabled", true), Font: font("folio.page-footer.font"), Format: scriptRunningFormats(doc, cfg, "folio.page-footer", "[page]", actor.Primary)},
+		Edges:         cfg.ScriptMargins(),
 		Page:          cfg.String("folio.page", "a4"), Margin: cfg.String("folio.margin", "25mm"),
 		RootFont:                 font("folio.font"),
 		HeadingFont:              font("folio.heading.font"),

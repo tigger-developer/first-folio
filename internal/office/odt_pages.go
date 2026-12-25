@@ -9,7 +9,7 @@ func (p *odtProjection) pageMasters(styles *docxNode) (docxNode, docxNode, error
 	auto := ox("office:automatic-styles")
 	masters := ox("office:master-styles")
 	for _, variant := range []string{"First", "Even", "Odd"} {
-		page := ox("style:page-layout-properties").attr("fo:page-width", odtPoints(w.width)).attr("fo:page-height", odtPoints(w.height)).attr("fo:margin-left", odtPoints(w.margin)).attr("fo:margin-right", odtPoints(w.margin)).attr("fo:margin-top", odtPoints(w.top)).attr("fo:margin-bottom", odtPoints(w.bottom)).attr("style:print-orientation", "portrait")
+		page := ox("style:page-layout-properties").attr("fo:page-width", odtPoints(w.width)).attr("fo:page-height", odtPoints(w.height)).attr("fo:margin-left", odtPoints(w.left)).attr("fo:margin-right", odtPoints(w.right)).attr("fo:margin-top", odtPoints(w.top)).attr("fo:margin-bottom", odtPoints(w.bottom)).attr("style:print-orientation", "portrait")
 		layout := ox("style:page-layout", page).attr("style:name", "FolioLayout"+variant)
 		next := "Even"
 		if variant == "Even" {

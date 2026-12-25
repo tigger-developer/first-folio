@@ -5,33 +5,60 @@ package manuscript
 import (
 	"fmt"
 	"strconv"
-	"strings"
 
+	"github.com/tigger-developer/first-folio/internal/config"
 	"github.com/tigger-developer/first-folio/internal/office"
 )
 
+type SectionMargins struct {
+	Margin             string `yaml:"margin"`
+	config.MarginEdges `yaml:",inline"`
+	Resolved           *office.PageMargins `yaml:"-"`
+}
+
 func (ms *ManuscriptConfig) validateSectionMargins() error {
 	for _, item := range []struct {
-		name  string
-		value *string
+		name string
+		m    *SectionMargins
 	}{
-		{"title-page", &ms.TitlePage.Margin}, {"copyright", &ms.Copyright.Margin}, {"toc", &ms.TOC.Margin}, {"part", &ms.Part.Margin},
+		{"", &ms.SectionMargins}, {".title-page", &ms.TitlePage.SectionMargins}, {".copyright", &ms.Copyright.SectionMargins}, {".toc", &ms.TOC.SectionMargins}, {".part", &ms.Part.SectionMargins},
 	} {
-		raw := *item.value
-		if raw == "" {
+		m := item.m
+		if m.MarginEdges == (config.MarginEdges{}) && (item.name == "" || m.Margin == "") {
 			continue
 		}
-		key := "folio.manuscript." + item.name + ".margin"
-		if err := validateTypstLength(key, raw, true, false); err != nil {
-			return err
-		}
+		key := "folio.manuscript" + item.name + ".margin"
 		font, err := office.ResolveStyle(ms.Font, 12)
 		if err != nil {
 			return err
 		}
-		margin, err := office.Points(raw, font.Size, 0)
-		if err != nil {
-			return fmt.Errorf("%s: %w", key, err)
+		var page office.PageMargins
+		if m.Margin == "" && ms.Resolved != nil {
+			page = *ms.Resolved
+		} else {
+			raw := m.Margin
+			if raw == "" {
+				raw = ms.Margin
+			}
+			if err = validateTypstLength(key, raw, true, false); err != nil {
+				return err
+			}
+			n, e := office.Points(raw, font.Size, 0)
+			if e != nil {
+				return fmt.Errorf("%s: %w", key, e)
+			}
+			page = office.PageMargins{Top: n, Bottom: n, Left: n, Right: n}
+		}
+		for _, edge := range []struct {
+			raw  string
+			dest *float64
+		}{{m.Top, &page.Top}, {m.Bottom, &page.Bottom}, {m.Left, &page.Left}, {m.Right, &page.Right}} {
+			if edge.raw != "" {
+				*edge.dest, err = office.Points(edge.raw, font.Size, 0)
+				if err != nil {
+					return fmt.Errorf("%s: %w", key, err)
+				}
+			}
 		}
 		width, height, err := office.Paper(ms.Page)
 		if err != nil {
@@ -41,36 +68,52 @@ func (ms *ManuscriptConfig) validateSectionMargins() error {
 		if err != nil {
 			return err
 		}
-		if margin*2+gutter >= width || margin*2 >= height {
+		if page.Left+page.Right+gutter >= width || page.Top+page.Bottom >= height {
 			return fmt.Errorf("%s leaves no printable area", key)
 		}
-		*item.value = strconv.FormatFloat(margin, 'f', -1, 64) + "pt"
+		m.Resolved = &page
 	}
 	return nil
 }
 
-// SectionMargin supplies the manuscript fallback to the Typst template.
-func (ms ManuscriptConfig) SectionMargin(value string) string {
-	if value == "" {
-		return ms.Margin
-	}
-	return value
-}
+func pointLength(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) + "pt" }
 
-func sectionPoints(value string) *float64 {
-	if value == "" {
-		return nil
+// PageMarginSpec returns the Typst margin tuple for a generated page or the running body.
+func (ms ManuscriptConfig) PageMarginSpec(m SectionMargins, kind string) string {
+	p := m.Resolved
+	if p == nil {
+		p = ms.Resolved
 	}
-	// validateSectionMargins has converted every supplied length to points.
-	n, _ := strconv.ParseFloat(strings.TrimSuffix(value, "pt"), 64)
-	return &n
-}
-
-func (ms ManuscriptConfig) marginRule(value string) string {
+	top, bottom, left, right := ms.Margin, ms.Margin, ms.Margin, ms.Margin
+	if p != nil {
+		top, bottom, left, right = pointLength(p.Top), pointLength(p.Bottom), pointLength(p.Left), pointLength(p.Right)
+	}
+	if kind == "toc" {
+		top += " + folio-toc-continuation-padding"
+	}
+	if kind == "body" {
+		band := func(edge, explicit, distance, padding string) string {
+			reserve := distance + " + " + padding
+			if explicit != "" {
+				return "calc.max(" + edge + ", " + reserve + ")"
+			}
+			return reserve
+		}
+		if ms.PageHeader.Enabled {
+			top = band(top, ms.Top, ms.PageHeader.DistanceFromEdge, ms.PageHeader.ContentPaddingAfter)
+		}
+		if ms.PageFooter.Enabled != nil && *ms.PageFooter.Enabled {
+			bottom = band(bottom, ms.Bottom, ms.PageFooter.DistanceFromEdge, ms.PageFooter.ContentPaddingAfter)
+		}
+	}
 	if isGutterActive(ms.Gutter) {
-		return fmt.Sprintf("#set page(margin: (inside: %s + %s, outside: %s, rest: %s))", value, ms.Gutter, value, value)
+		return fmt.Sprintf("(top: %s, bottom: %s, inside: %s + %s, outside: %s)", top, bottom, left, ms.Gutter, right)
 	}
-	return "#set page(margin: " + value + ")"
+	return fmt.Sprintf("(top: %s, bottom: %s, left: %s, right: %s)", top, bottom, left, right)
+}
+
+func (ms ManuscriptConfig) marginRule(m SectionMargins) string {
+	return "#set page(margin: " + ms.PageMarginSpec(m, "section") + ")"
 }
 
 func startsPartPage(index int, part HeadingConfig) bool {

@@ -27,7 +27,7 @@ func resolveLogoGeometry(cfg Config) error {
 	if err != nil {
 		return err
 	}
-	page := layout.Page.WithMargin(sectionPoints(cfg.Folio.Manuscript.TitlePage.Margin))
+	page := layout.Page.WithMargin(cfg.Folio.Manuscript.TitlePage.Resolved)
 	if a.WidthPT > page.Width-page.Left-page.Right-page.Gutter || a.HeightPT > page.Height-page.Top-page.Bottom {
 		return fmt.Errorf("folio.publisher-logo.size does not fit the manuscript page")
 	}
@@ -44,7 +44,7 @@ func checkLogoFit(meta Metadata, cfg Config, officeOutput bool) error {
 	if err != nil {
 		return err
 	}
-	page := plan.Page.WithMargin(sectionPoints(cfg.Folio.Manuscript.TitlePage.Margin))
+	page := plan.Page.WithMargin(cfg.Folio.Manuscript.TitlePage.Resolved)
 	width := page.Width - page.Left - page.Right - page.Gutter
 	tp := cfg.Folio.Manuscript.TitlePage
 	usableHeight := page.Height - page.Top - page.Bottom
@@ -77,7 +77,7 @@ func checkLogoFit(meta Metadata, cfg Config, officeOutput bool) error {
 	case "top":
 		y = usableHeight - textHeight
 	}
-	if officeOutput {
+	if officeOutput && tp.Resolved == nil && cfg.Folio.Manuscript.Resolved == nil {
 		y += page.Bottom - page.Right
 	}
 	left := (width - a.WidthPT) / 2
@@ -219,6 +219,7 @@ func officeLayout(cfg Config) (office.Prose, error) {
 	p.Page.Bottom = margin
 	p.Page.Left = margin
 	p.Page.Right = margin
+	p.Page = p.Page.WithMargin(ms.Resolved)
 	p.Page.Gutter = length(ms.Gutter, base, 0)
 	bands := []struct {
 		target               *office.Band
@@ -257,8 +258,14 @@ func officeLayout(cfg Config) (office.Prose, error) {
 		b.target.Clearance = length(b.padding, base, 0)
 		if b.enabled {
 			if i == 0 {
+				if ms.Top != "" {
+					b.target.Clearance = max(b.target.Clearance, p.Page.Top-b.target.Edge)
+				}
 				p.Page.Top = b.target.Edge + b.target.Clearance
 			} else {
+				if ms.Bottom != "" {
+					b.target.Clearance = max(b.target.Clearance, p.Page.Bottom-b.target.Edge)
+				}
 				p.Page.Bottom = b.target.Edge + b.target.Clearance
 			}
 		}

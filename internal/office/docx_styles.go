@@ -13,20 +13,20 @@ import (
 )
 
 type docxWriter struct {
-	sourceFormat                                                       play.Format
-	cfg                                                                config.Config
-	doc                                                                play.Document
-	width, height, margin, top, bottom, headerDistance, footerDistance int
-	baseSize                                                           float64
-	sameLine                                                           bool
-	styles                                                             []docxNode
-	styleIDs                                                           map[string]bool
-	notes                                                              map[string][]string
-	footnotes                                                          []docxNode
-	warnings                                                           []string
-	textBytes, inlineCount                                             int
-	cover                                                              *ScriptCover
-	drawingID                                                          int
+	sourceFormat                                                            play.Format
+	cfg                                                                     config.Config
+	doc                                                                     play.Document
+	width, height, left, right, top, bottom, headerDistance, footerDistance int
+	baseSize                                                                float64
+	sameLine                                                                bool
+	styles                                                                  []docxNode
+	styleIDs                                                                map[string]bool
+	notes                                                                   map[string][]string
+	footnotes                                                               []docxNode
+	warnings                                                                []string
+	textBytes, inlineCount                                                  int
+	cover                                                                   *ScriptCover
+	drawingID                                                               int
 }
 
 func newDOCXWriter(doc play.Document, cfg config.Config, sourceFormat play.Format) (*docxWriter, error) {
@@ -50,14 +50,23 @@ func newDOCXWriter(doc play.Document, cfg config.Config, sourceFormat play.Forma
 	if err != nil {
 		return nil, fmt.Errorf("DOCX folio.font.size: %w", err)
 	}
-	w.margin, err = w.length("folio.margin", "25mm", w.baseSize, w.width)
+	margin, err := w.length("folio.margin", "25mm", w.baseSize, w.width)
 	if err != nil {
 		return nil, err
 	}
-	if w.margin < 0 {
+	if margin < 0 {
 		return nil, fmt.Errorf("DOCX folio.margin must not be negative")
 	}
-	w.top, w.bottom = w.margin, w.margin
+	w.top, w.bottom, w.left, w.right = margin, margin, margin, margin
+	for edge, target := range map[string]*int{"top": &w.top, "bottom": &w.bottom, "left": &w.left, "right": &w.right} {
+		path := "folio.margin-" + edge
+		if _, ok := cfg.Get(path); ok {
+			*target, err = w.length(path, "", w.baseSize, w.width)
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
 	for _, role := range []string{"header", "footer"} {
 		path := "folio.page-" + role
 		if !cfg.Bool(path+".enabled", role == "footer") {
@@ -75,14 +84,18 @@ func newDOCXWriter(doc play.Document, cfg config.Config, sourceFormat play.Forma
 			return nil, fmt.Errorf("DOCX %s distance and clearance must not be negative", path)
 		}
 		if role == "header" {
-			w.top = distance + padding
+			if _, ok := cfg.Get("folio.margin-top"); !ok || w.top < distance+padding {
+				w.top = distance + padding
+			}
 			w.headerDistance = distance
 		} else {
-			w.bottom = distance + padding
+			if _, ok := cfg.Get("folio.margin-bottom"); !ok || w.bottom < distance+padding {
+				w.bottom = distance + padding
+			}
 			w.footerDistance = distance
 		}
 	}
-	if w.width-2*w.margin < 720 || w.height-w.top-w.bottom < 720 {
+	if w.textWidth() < 720 || w.height-w.top-w.bottom < 720 {
 		return nil, fmt.Errorf("DOCX folio.margin and running matter leave less than 36pt of usable page")
 	}
 	w.sameLine = cfg.String("folio.positioning.speech.dialogue.placement", "same-line") == "same-line"
@@ -129,7 +142,8 @@ func (w *docxWriter) length(path, fallback string, em float64, extent int) (int,
 	}
 	return int(math.Round(n * 20)), nil
 }
-func dxInt(n int) string { return strconv.Itoa(n) }
+func (w *docxWriter) textWidth() int { return w.width - w.left - w.right }
+func dxInt(n int) string             { return strconv.Itoa(n) }
 
 func (w *docxWriter) font(path string) (docxNode, float64, error) {
 	f, err := w.cfg.Font(path)
@@ -233,7 +247,7 @@ func (w *docxWriter) paragraphProperties(role, path string, size float64) (docxN
 	before, after, left, right := 0, 0, 0, 0
 
 	var err error
-	extent := w.width - 2*w.margin
+	extent := w.textWidth()
 	before, err = w.length(path+".space-before", "0", size, w.height-w.top-w.bottom)
 	if err != nil {
 		return docxNode{}, err

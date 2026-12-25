@@ -381,7 +381,7 @@
 
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}
-  {{if .GutterActive}}margin: (inside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}}, rest: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}}),{{else}}margin: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TitlePage.Margin}},{{end}}
+  {{if or .Config.Folio.Manuscript.Resolved .Config.Folio.Manuscript.TitlePage.Resolved}}margin: {{.Config.Folio.Manuscript.PageMarginSpec .Config.Folio.Manuscript.TitlePage.SectionMargins "title"}},{{else}}{{if .GutterActive}}margin: (inside: {{.Config.Folio.Manuscript.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.Margin}}, rest: {{.Config.Folio.Manuscript.Margin}}),{{else}}margin: {{.Config.Folio.Manuscript.Margin}},{{end}}{{end}}
   numbering: {{if .Config.Folio.Manuscript.TitlePage.PageNumber}}"1"{{else}}none{{end}},
 )
 
@@ -499,7 +499,7 @@
 #let folio-toc-continuation-padding = {{.Config.Folio.Manuscript.TOC.ContinuationPad}}
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}
-  {{if .GutterActive}}margin: (top: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}} + folio-toc-continuation-padding, bottom: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}}, inside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}}),{{else}}margin: (top: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}} + folio-toc-continuation-padding, rest: {{.Config.Folio.Manuscript.SectionMargin .Config.Folio.Manuscript.TOC.Margin}}),{{end}}
+  {{if or .Config.Folio.Manuscript.Resolved .Config.Folio.Manuscript.TOC.Resolved}}margin: {{.Config.Folio.Manuscript.PageMarginSpec .Config.Folio.Manuscript.TOC.SectionMargins "toc"}},{{else}}{{if .GutterActive}}margin: (top: {{.Config.Folio.Manuscript.Margin}} + folio-toc-continuation-padding, bottom: {{.Config.Folio.Manuscript.Margin}}, inside: {{.Config.Folio.Manuscript.Margin}} + {{.Gutter}}, outside: {{.Config.Folio.Manuscript.Margin}}),{{else}}margin: (top: {{.Config.Folio.Manuscript.Margin}} + folio-toc-continuation-padding, rest: {{.Config.Folio.Manuscript.Margin}}),{{end}}{{end}}
 )
 {{.Config.Folio.Manuscript.TOC.BlankPageBefore.TypstDirective}}
 #place(top + left, dy: -folio-toc-continuation-padding)[
@@ -533,14 +533,20 @@
       let page-label = {{if .PageNumbers}}context folio-page-at(it.element.location()){{else}}none{{end}}
       let title = if it.level == 1 and {{.PartBold}} { strong(it.body()) } else { it.body() }
       let row = {{if .ChapterNumber}}if it.level == 2 { folio-toc-chapter.at(it.element.location()) }{{else}}none{{end}}
-      let entry = it.indented(
+      {{if and .ChapterNumber .ChapterNumber.Indent}}
+      let indent(prefix, body) = if row != none {
+        pad(left: {{.ChapterNumber.Indent}}, body)
+      } else {
+        it.indented(prefix, body)
+      }
+      let entry = indent({{else}}let entry = it.indented({{end}}
         it.prefix(),
         {{with .ChapterNumber}}if row != none {
           grid(
             columns: (label-width, 1fr{{if $.Config.Folio.Manuscript.TOC.PageNumbers}}, auto{{end}}),
             column-gutter: ({{.Gap}}, 0.5em),
             align: ({{.Align}} + top, left, bottom),
-            row.label,
+            {{if .Indent}}text(overhang: false, row.label){{else}}row.label{{end}},
             [#row.title{{if and $.Config.Folio.Manuscript.TOC.PageNumbers $.Config.Folio.Manuscript.TOC.DotLeaders}} #box(width: 1fr, dots){{end}}],
             {{if $.Config.Folio.Manuscript.TOC.PageNumbers}}page-label,{{end}}
           )
@@ -601,7 +607,9 @@
 }
 #set page(
   {{if .PageSpec.Custom}}width: {{.PageSpec.Width}}, height: {{.PageSpec.Height}},{{else}}paper: "{{.PageSpec.Named}}",{{end}}
-  {{if .Config.Folio.Manuscript.PageHeader.Enabled}}margin: (
+  {{if .Config.Folio.Manuscript.Resolved}}margin: {{.Config.Folio.Manuscript.PageMarginSpec .Config.Folio.Manuscript.SectionMargins "body"}},
+  {{if .Config.Folio.Manuscript.PageHeader.Enabled}}header-ascent: {{.Config.Folio.Manuscript.PageHeader.ContentPaddingAfter}},{{end}}
+  {{if .PageFooterEnabled}}footer-descent: {{.Config.Folio.Manuscript.PageFooter.ContentPaddingAfter}},{{end}}{{else if .Config.Folio.Manuscript.PageHeader.Enabled}}margin: (
     top: {{.Config.Folio.Manuscript.PageHeader.DistanceFromEdge}} + {{.Config.Folio.Manuscript.PageHeader.ContentPaddingAfter}},
     {{if .PageFooterEnabled}}bottom: {{.Config.Folio.Manuscript.PageFooter.DistanceFromEdge}} + {{.Config.Folio.Manuscript.PageFooter.ContentPaddingAfter}},{{end}}
     {{if .GutterActive}}inside: {{.Config.Folio.Manuscript.Margin}} + {{.Gutter}},

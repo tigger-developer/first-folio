@@ -25,7 +25,7 @@ type proseDOCX struct {
 }
 
 func (p *Prose) nativeDOCX(blocks []Node) ([]byte, error) {
-	w := &docxWriter{width: int(p.Page.Width * 20), height: int(p.Page.Height * 20), margin: int(p.Page.Left * 20), baseSize: p.Styles["FolioBody"].Size}
+	w := &docxWriter{width: int(p.Page.Width * 20), height: int(p.Page.Height * 20), left: int(p.Page.Left * 20), right: int(p.Page.Right * 20), baseSize: p.Styles["FolioBody"].Size}
 	b := &proseDOCX{writer: w, plan: p, assets: map[string][]byte{}}
 	body, err := b.blocks(blocks, "FolioBody", 0)
 	if err != nil {

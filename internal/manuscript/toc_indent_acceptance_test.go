@@ -37,3 +37,24 @@ func TestAT100ContentsInset(t *testing.T) {
 		}
 	}
 }
+
+func TestAT100TOCBottom(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	input, out := filepath.Join(dir, "book.md"), filepath.Join(dir, "book.pdf")
+	src := "# Part\n"
+	for i := 1; i < 45; i++ {
+		src += "## Entry" + strconv.Itoa(i) + "\n"
+	}
+	writeFile(t, input, src)
+	count := func(bottom string) int {
+		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  manuscript:\n    page: 5x8in\n    title-page: {enabled: false}\n    toc:\n      margin: 20mm\n      margin-bottom: "+bottom+"\n")
+		if msg, err := epubConvert(t, bin, dir, input, out); err != nil {
+			t.Fatal(err, msg)
+		}
+		return len(regexp.MustCompile("Entry[0-9]+").FindAllString(commandOutput(t, exec.Command("pdftotext", "-f", "1", "-l", "1", out, "-")), -1))
+	}
+	if count("12mm") <= count("30mm") {
+		t.Error("reducing bottom margin did not free space")
+	}
+}

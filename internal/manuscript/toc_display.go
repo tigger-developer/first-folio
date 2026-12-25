@@ -35,6 +35,11 @@ func (t *TOCConfig) validateDisplay() error {
 		if c.Align != "right" && c.Align != "left" {
 			return fmt.Errorf("folio.manuscript.toc.chapter-number.align must be right or left")
 		}
+		if c.Indent != "" {
+			if err := validateTypstLength("folio.manuscript.toc.chapter-number.indent", c.Indent, true, false); err != nil {
+				return err
+			}
+		}
 		if c.Gap == "" {
 			c.Gap = "0.5em"
 		}

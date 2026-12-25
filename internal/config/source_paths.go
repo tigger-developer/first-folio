@@ -9,6 +9,9 @@ import "strings"
 // a second configuration schema.
 func ScriptSourcePaths() (map[string]struct{}, error) {
 	paths := map[string]struct{}{}
+	for _, key := range edgeKeys {
+		paths["folio."+key] = struct{}{}
+	}
 	for _, font := range FontRolePaths {
 		paths[font+".case"] = struct{}{}
 	}

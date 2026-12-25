@@ -77,6 +77,11 @@ folio:
 
   page: a4
   margin: 25mm
+  # Explicit settings here apply across modes. Override any edge independently.
+  # margin-top: 20mm
+  # margin-bottom: 15mm
+  # margin-left: 20mm
+  # margin-right: 20mm
   default-format: pdf
 
   title-page:
@@ -569,6 +574,8 @@ folio:
 
     toc:
       # margin: 25mm  # Every contents page. Defaults to manuscript.margin.
+      # margin-bottom: 15mm  # Change only this edge. All four edges work here,
+      # on title-page, copyright, standalone part and the manuscript itself.
       enabled: true
       links: true
       title: "Contents"
@@ -601,6 +608,7 @@ folio:
       #   color: "#888888"  # Quoted RGB colour for dots only
       # chapter-number:
       #   align: right      # Align labels to the right or left in a shared column
+      #   indent: 0em     # Start the number column at the part heading edge
       #   gap: 0.5em        # Space between the label and the chapter title
       page-numbers: true
       line-spacing: 1.15

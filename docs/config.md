@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.54"
+version: "0.55"
 last-updated: 2026-12-25
 ---
 
@@ -628,10 +628,36 @@ folio:
 
 Default: `align: left-right` for the header (outer-edge, both sides), `align: center` for the footer.
 
+### Shared page margins
+
+Set `folio.margin` for all four edges of scripts, letters and manuscripts.
+Use `margin-top`, `margin-bottom`, `margin-left` and `margin-right` to
+change individual edges. Existing presets keep their mode defaults.
+
+```yaml
+folio:
+  margin: 20mm
+  margin-bottom: 15mm
+  letter:
+    margin-left: 30mm
+  manuscript:
+    toc:
+      margin-bottom: 12mm
+```
+
+Within one configuration layer, letter or manuscript settings take
+precedence over shared settings. A new `margin` resets earlier edges at
+that level. Individual edges in the same block override its shorthand.
+Running headers and footers retain their required clearance. With a
+mirrored gutter, left sets the inside margin before the gutter and right
+sets the outside margin.
+
 ### Manuscript section margins
 
 For PDF, Typst, DOCX and ODT, set an optional `margin` on any of four
-sections. Each inherits `folio.manuscript.margin` independently.
+sections. Each inherits the manuscript edges independently. Set only
+`margin-bottom` under `toc` to fit more entries without moving the top
+or sides. All four edge keys work on each of these sections.
 
 ```yaml
 folio:
@@ -643,7 +669,7 @@ folio:
     part: {margin: 35mm}
 ```
 
-The override applies to all four edges. The **gutter remains additive**.
+The `margin` shorthand applies to all four edges. The **gutter remains additive**.
 Use a non-negative length in mm, cm, in, pt or em. An em uses the manuscript
 body font size. Leave room for the text and gutter. The title page uses its
 own margin when fitting a publisher logo. The contents margin applies on
@@ -754,6 +780,7 @@ folio:
         color: "#888888"
       chapter-number:
         align: right
+        indent: 0em
         gap: 0.5em
 ```
 
@@ -765,7 +792,9 @@ Setting `page-numbers: false` hides the page numbers and dots.
 
 **Aligned numbers.** The `chapter-number` block reserves the width of the
 widest visible chapter label, including its prefix and separator punctuation.
-The gap replaces trailing separator spaces. Alignment defaults to `right`
+Set `indent: 0em` to start that column at the part heading's left edge.
+A positive indent moves the column and the titles together. Omit it for
+Typst's automatic hierarchy indentation. The gap replaces trailing separator spaces. Alignment defaults to `right`
 and also accepts `left`. The gap defaults to 0.5em. Wrapped lines start
 under the title. Unnumbered headings, parts and entries without both
 a chapter number and a name keep their existing layout.
@@ -1142,6 +1171,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.55 (2026-12-25) Describe shared margin edges and contents indentation.
 - 0.54 (2026-12-25) Document dot leaders and chapter label alignment.
 - 0.53 (2026-12-24) Document mirrored gutter placement in LibreOffice.
 

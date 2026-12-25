@@ -31,6 +31,18 @@ func TestRT100Margins(t *testing.T) {
 			assertValue(t, cfg, "folio.manuscript.margin-left", "4mm")
 			assertValue(t, cfg, "folio.manuscript.margin-bottom", "0pt")
 		}
+		reset, err := load(map[string]any{"margin": "11mm"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		path := marginPaths(mode)[0]
+		for _, edge := range edgeKeys {
+			if mode == ModeLetter {
+				assertValue(t, reset, path+"."+edge, "11mm")
+			} else if _, present := reset.Get(path + "." + edge); present {
+				t.Errorf("%s retained %s after shorthand reset", mode, edge)
+			}
+		}
 		if _, err := load(map[string]any{"margin-left": "-2pt"}); err == nil {
 			t.Errorf("%s accepted negative margin", mode)
 		}

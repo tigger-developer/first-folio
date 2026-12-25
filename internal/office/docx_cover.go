@@ -105,8 +105,8 @@ func (w *docxWriter) coverTitle() ([]docxNode, error) {
 }
 
 func (w *docxWriter) coverOverlayText(imageX, imageY, imageW, imageH, pageW, pageH float64, colour string) ([]docxNode, error) {
-	contentX := float64(w.margin) * 25.4 / 1440
-	contentW := pageW - 2*contentX
+	contentX := float64(w.left) * 25.4 / 1440
+	contentW := pageW - contentX - float64(w.right)*25.4/1440
 	top := float64(w.top) * 25.4 / 1440
 	bottom := float64(w.bottom) * 25.4 / 1440
 	available := pageH - top - bottom
@@ -189,8 +189,8 @@ func (w *docxWriter) coverOverlayTreatment(prefix string, x, y, width, height, i
 }
 
 func (w *docxWriter) coverDodgeText(imageY, imageH, pageW, pageH float64, colour string) ([]docxNode, error) {
-	contentX := float64(w.margin) * 25.4 / 1440
-	contentW := pageW - 2*contentX
+	contentX := float64(w.left) * 25.4 / 1440
+	contentW := pageW - contentX - float64(w.right)*25.4/1440
 	padding, err := docxPoints(w.cover.Config.DodgePadding, w.baseSize, 0)
 	if err != nil {
 		return nil, fmt.Errorf("DOCX folio.cover-image.dodge.padding: %w", err)
@@ -247,8 +247,8 @@ func (w *docxWriter) coverBottomY(pageH float64) float64 {
 }
 
 func (w *docxWriter) coverBottomMetadata(pageW, pageH float64, colour string) ([]docxNode, error) {
-	contentX := float64(w.margin) * 25.4 / 1440
-	contentW := pageW - 2*contentX
+	contentX := float64(w.left) * 25.4 / 1440
+	contentW := pageW - contentX - float64(w.right)*25.4/1440
 	columnW := contentW / 3
 	y := w.coverBottomY(pageH)
 	slots := map[int][]string{0: {}, 2: {}}

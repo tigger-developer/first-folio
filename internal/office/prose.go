@@ -28,15 +28,18 @@ type Page struct {
 	Header, Footer                                  Band
 }
 
+// PageMargins holds resolved physical distances in points, before the binding gutter.
+type PageMargins struct{ Top, Bottom, Left, Right float64 }
+
 // WithMargin returns an independent section page, retaining the binding gutter.
-func (p Page) WithMargin(margin *float64) Page {
+func (p Page) WithMargin(margin *PageMargins) Page {
 	if margin != nil {
-		p.Top, p.Bottom, p.Left, p.Right = *margin, *margin, *margin, *margin
+		p.Top, p.Bottom, p.Left, p.Right = margin.Top, margin.Bottom, margin.Left, margin.Right
 		if p.Header.Enabled {
-			p.Header.Edge = max(0, *margin-p.Header.Clearance)
+			p.Header.Edge = max(0, margin.Top-p.Header.Clearance)
 		}
 		if p.Footer.Enabled {
-			p.Footer.Edge = max(0, *margin-p.Footer.Clearance)
+			p.Footer.Edge = max(0, margin.Bottom-p.Footer.Clearance)
 		}
 	}
 	return p
@@ -52,7 +55,7 @@ type Band struct {
 
 // Boundary applies at a named paragraph style, separating physical and displayed numbering.
 type Boundary struct {
-	Margin                                     *float64
+	Margin                                     *PageMargins
 	Before, After                              string
 	Break, Body, Reset, SkipHeader, SkipFooter bool
 	NumberFormat, Vertical                     string
