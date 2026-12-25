@@ -63,3 +63,7 @@
 :END:
 
 - Procedure :: [[file:spec.org::#ut-044-1][UT044.1 - Review a typeset and editable page]].
+
+* Acceptance helper verification
+
+On 2026-12-25, 428e2b9987cd6ca5a56ecab3f373fd9ad3f8d5d2 in a clean test-only checkout retained the four RED groups. Repeated =go test -tags folio_acceptance ./internal/app -run '^Test(AT|RT)044' -skip '/(md|org)/(docx|odt)$' -count=1=. This isolates the revised PDF measurement. The initial matrix already demonstrated missing case transformation on all Office inputs. Poppler splits tracked text, so measure the complete marker across consecutive same-line boxes. Keep the rendered suite behind the acceptance tag.
