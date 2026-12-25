@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W101 - Copyright credit lines and separator :defect:
+** REVIEW W101 - Copyright credit lines and separator :defect:
 :PROPERTIES:
 :CUSTOM_ID: w-101
 :PRIORITY: UNASSIGNED
@@ -86,6 +86,8 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-25
 :END:
 - Scope :: Preserve lines within one credit and honour an empty copyright separator.
+- Specification :: [[file:../tickets/W101-copyright-credits/spec.org][Copyright credits]].
+- Evidence :: [[file:../tickets/W101-copyright-credits/validation.org][Rendered proofs]] and [[file:../tickets/W101-copyright-credits/audits.yaml][internal reviews]].
 
 ** REVIEW W100 - Shared page edges and contents indentation :feature:
 :PROPERTIES:

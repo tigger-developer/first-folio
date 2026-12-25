@@ -1,0 +1,66 @@
+schema: sdlc-audit-record/v1
+ticket: W101
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-25T12:02:30Z'
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 4d7a30ed1ecf465d9b3c122adf1fa77a5ed4c9d3
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Reviewed changes since 85f4b70. Base preset carries omitted default and conditional
+      suppresses the empty block. Constant line break inserted only for credits. Checked
+      red then green tests, rendered output, Office and EPUB structure, docs, lint and
+      vulnerability results. No changed permissions or dependencies. Targeted coverage
+      only. Delivery readiness evaluated true ready true with no errors.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
+  - id: definition-c1-r1
+    timestamp: '2026-12-25T12:02:30Z'
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 4d7a30ed1ecf465d9b3c122adf1fa77a5ed4c9d3
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - REVIEW.md, TESTING.md, SECURITY.md, CODING.md, DOCUMENTATION.md, project architecture,
+      ticket and validation records, EMERGENCY.md retrospective
+    evidence:
+    - Checked retrospective contract against both reported defects, AC links, separator
+      inheritance, YAML forms, paragraph spacing, scope and guide. Automated and operational
+      evidence available. Operator print proof pending. Delivery readiness evaluated
+      true ready true with no errors.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Self review. Office and reader appearance require operator proof.
