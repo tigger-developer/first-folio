@@ -1,0 +1,46 @@
+#+TITLE: W101 - Copyright validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT101.1 - Resolve separator overrides :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-101-1-result
+:REVISION: 2225c53e618dc403543f6bc1baea7a0c294ce015
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT101|AT101)' -count=1
+:EVIDENCE: Observed restored dashes and spacing before the change. All three cases passed afterwards.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#rt-101-1][RT101.1 - Resolve separator overrides]].
+
+** GREEN AT101.1 - Measure printed line breaks :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-101-1-result
+:REVISION: 2225c53e618dc403543f6bc1baea7a0c294ce015
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(RT101|AT101)' -count=1
+:EVIDENCE: Both forms collapsed before the change. The PDF now preserves consecutive lines and the gap before Delta.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#at-101-1][AT101.1 - Measure printed line breaks]].
+
+** GREEN OT101.1 - Review exported credits :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-101-1-result
+:REVISION: 2225c53e618dc403543f6bc1baea7a0c294ce015
+:EVIDENCE: Inspected a PDF proof and text extracted from both PDF routes. DOCX and ODT have two native breaks. EPUB uses XHTML breaks. No default glyph found.
+:END:
+
+- 2026-12-25 on macOS :: [[file:spec.org::#ot-101-1][OT101.1 - Review exported credits]].
+
+** AMBER UT101.1 - Proof the copyright page :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-101-1-result
+:REASON: Awaiting operator edition review.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-101-1][UT101.1 - Proof the copyright page]].
+
+* Other checks
+
+- Reproduction tests at 0a58ed6. Targeted manuscript and app checks, configuration package, lint and vulnerability checks passed. No full regression run.

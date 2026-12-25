@@ -1,0 +1,107 @@
+#+TITLE: W101 - Copyright credit lines and separator
+#+SCHEMA: 15
+#+SUBTITLE: Emergency defect record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Keep *credit lines together* and allow *no separator*.
+- Before :: Typst collapsed newlines and normalization restored the separator.
+- After :: Internal lines share a paragraph. An empty separator contributes no block.
+- Changes :: Use the base preset default and emit explicit Typst breaks.
+- Unchanged :: Other paragraph spacing and custom separator text.
+- Edge cases :: Distinguish omission from an explicit empty string.
+- Decisions :: Support both double-quoted and literal YAML.
+- Next step :: [[#ut-101-1][Proof the copyright page]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator authorized both corrections under BYPASS-GATE-7 following reproduction with three credits in one string.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC101.1 - Respect credit lines and separator choice :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-101-1
+:END:
+
+- Criterion :: Preserve embedded line breaks within one credit without block spacing. Keep separate items as paragraphs. Suppress the separator and its spacing for an explicit empty string. Preserve inherited and custom separators.
+- Proven by :: [[#rt-101-1][RT101.1 - Resolve separator overrides]], [[#at-101-1][AT101.1 - Measure printed line breaks]], [[#ot-101-1][OT101.1 - Review exported credits]], [[#ut-101-1][UT101.1 - Proof the copyright page]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT101.1 - Resolve separator overrides :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-101-1
+:END:
+
+- Covers :: [[#ac-101-1][AC101.1 - Respect credit lines and separator choice]].
+- Action :: Load omitted, empty and custom separators. Inspect composed blocks.
+- Expected :: Default and custom glyphs survive. Empty produces only the credit.
+
+** AT101.1 - Measure printed line breaks :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-101-1
+:END:
+
+- Covers :: [[#ac-101-1][AC101.1 - Respect credit lines and separator choice]].
+- Action :: Render quoted and literal three-line credits followed by another credit with 3em block spacing. Inspect PDF text with layout preserved.
+- Expected :: Three adjacent lines precede a separate paragraph. No separator appears.
+
+** OT101.1 - Review exported credits :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-101-1
+:END:
+
+- Covers :: [[#ac-101-1][AC101.1 - Respect credit lines and separator choice]].
+- Action :: Use a left-aligned multiline credit with an empty separator. Inspect PDF, compiled Typst and the Office and EPUB packages.
+- Expected :: Preserve three lines and omit the rule.
+
+** UT101.1 - Proof the copyright page :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-101-1
+:END:
+
+- Covers :: [[#ac-101-1][AC101.1 - Respect credit lines and separator choice]].
+- Action :: Render the print edition with the guide example adapted to the edition credits.
+- Expected :: Confirm line spacing, wrapping and absence of the separator at print size.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+Treat CRLF as one break. Trim outer whitespace as before. A quoted escape and an equivalent literal block produce the same internal newlines. Natural wrapping still depends on page width.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Use the British base preset for the inherited =folio.manuscript.copyright.separator=. Remove the duplicate fallback after decoding. The existing conditional skips the whole separator block for empty text. Translate internal credit newlines after inline formatting into Typst line breaks within one block. Office and EPUB retain their native inline break path.
+
+** Security
+
+The renderer inserts a constant break sequence. No new dependencies, permissions, input sources or external calls.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+Use =folio manuscript book.md book.pdf= with the [[file:../../docs/config.md][credits example]]. See [[file:validation.org][verification]]. Operator proof remains open.
