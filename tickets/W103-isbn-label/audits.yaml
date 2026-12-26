@@ -31,3 +31,31 @@ reviews:
     provisional_conditions: []
     limitations:
     - Emergency delivery self-review. Targeted tests and lint only.
+  - id: definition-c1-r1
+    timestamp: '2026-12-26T20:02:46Z'
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 060accab751644ef34cfc09271df13455caaf719
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Delivery validator accepted the inventory at 060acca. One criterion and two tests.
+    - Reconciled the emergency request with the shipped implementation, configuration guide and preset. The criterion traces to both tests and covers omitted and empty keys separately.
+    - Verified the design retains the shared YAML cascade, Typst escaping and Office and EPUB plan. Existing CLI and local document inspection cover the text requirement without a new harness or permissions.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Retrospective author review only. No advance approval or operator closure inferred.

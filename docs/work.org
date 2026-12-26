@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W103 - Literal manuscript ISBN labels :defect:
+** REVIEW W103 - Literal manuscript ISBN labels :defect:
 :PROPERTIES:
 :CUSTOM_ID: w-103
 :PRIORITY: UNASSIGNED
@@ -86,7 +86,8 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-26
 :END:
 - Scope :: Remove forced ISBN punctuation and honour empty copyright labels.
-- Specification :: Emergency reconciliation pending at =tickets/W103-isbn-label/spec.org=.
+- Specification :: [[file:../tickets/W103-isbn-label/spec.org][Manuscript ISBN label punctuation]].
+- Evidence :: [[file:../tickets/W103-isbn-label/validation.org][Export checks]] and [[file:../tickets/W103-isbn-label/audits.yaml][internal reviews]].
 
 ** REVIEW W102 - Bundle XCharter with genuine italics :feature:
 :PROPERTIES:
