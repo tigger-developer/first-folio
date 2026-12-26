@@ -1,6 +1,6 @@
 #+TITLE: W102 - Bundle XCharter with genuine italics
 #+SCHEMA: 15
-#+OPERATOR_SIGNOFF: PENDING
+#+OPERATOR_SIGNOFF: APPROVED 2026-12-26
 #+STARTUP: overview
 #+OPTIONS: toc:2 num:nil
 
@@ -16,7 +16,7 @@
 - Unchanged :: Defaults, explicit path policy, permissions and Iosevka files.
 - Edge cases :: Absent fonts, ambiguous system faces and explicit overrides.
 - Decisions :: Use the four local 1.221 files unchanged with the Bitstream notice.
-- Next step :: Review the [[#solution-design][packaging and selection rules]] for delivery.
+- Next step :: Verify the [[#solution-design][packaging and selection rules]] in the built executable.
 
 -----
 
