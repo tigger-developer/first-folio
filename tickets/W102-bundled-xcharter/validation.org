@@ -1,0 +1,34 @@
+#+TITLE: W102 - XCharter packaging verification
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** RED RT102.1 - Inventory and selection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-102-1-result
+:REVISION: c7b90cee66ae5f63e2cb609fb664974e1c4796d5
+:COMMAND: go test ./internal/app -run '^Test(AT102|RT102|OfficeEmbeddedFonts)' -count=1 -v
+:EVIDENCE: No fonts/xcharter in embedded assets.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-102-1][RT102.1 - Inventory and selection]].
+
+** RED AT102.1 - Render genuine faces :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-102-1-result
+:REVISION: c7b90cee66ae5f63e2cb609fb664974e1c4796d5
+:COMMAND: go test ./internal/app -run '^Test(AT102|RT102|OfficeEmbeddedFonts)' -count=1 -v
+:EVIDENCE: PDF substituted Libertinus Serif and Office and EPUB lacked XCharter. Iosevka control passed.
+:END:
+
+- Procedure :: [[file:spec.org::#at-102-1][AT102.1 - Render genuine faces]].
+
+** AMBER OT102.1 - Distribution proof :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-102-1-result
+:REASON: Awaiting candidate binary.
+:END:
+
+- Procedure :: [[file:spec.org::#ot-102-1][OT102.1 - Distribution proof]].
+
