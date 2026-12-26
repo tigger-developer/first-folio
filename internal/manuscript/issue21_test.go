@@ -137,8 +137,7 @@ func TestRT_21_9_ISBNLabelBoldValueRegular(t *testing.T) {
 		"",
 	}, "\n"))
 	assertContains(t, typst, `#text(font: "Libertinus Sans", size: 12pt, weight: "bold"`)
-	assertContains(t, typst, `)[ISBN]`)
-	assertContains(t, typst, ": 978-0-000000-00-2")
+	assertContains(t, typst, `)[ISBN]] 978-0-000000-00-2`)
 }
 
 // RT-21.10: isbn-barcode: render embeds an SVG in the emit.
