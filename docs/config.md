@@ -1,7 +1,7 @@
 ---
 title: Configuration
-version: "0.57"
-last-updated: 2026-12-25
+version: "0.58"
+last-updated: 2026-12-26
 ---
 
 # Configuration
@@ -358,6 +358,12 @@ folio:
 ```
 
 #### Uniform font blocks
+
+Set `family: XCharter` and `style: italic` in a font block to use the bundled
+Italic face. Add `weight: bold` for Bold Italic. Ordinary weight and style
+select Roman. For PDFs, explicit `TYPST_FONT_PATHS` directories take priority
+over bundled fonts. A directory containing XCharter Slanted may therefore
+override the genuine italic. See [font selection](font-embedding.md).
 
 Every configurable typography role uses the same mapping:
 
@@ -1223,6 +1229,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.58 (2026-12-26) Document bundled XCharter and face selection.
 - 0.57 (2026-12-25) Document quote migration and block-only code typography.
 - 0.56 (2026-12-25) Explain credit line breaks and separator suppression.
 - 0.55 (2026-12-25) Describe shared margin edges and contents indentation.

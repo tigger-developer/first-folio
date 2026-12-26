@@ -1,7 +1,7 @@
 ---
 title: DOCX Script Export
-version: "1.17"
-last-updated: 2026-12-24
+version: "1.18"
+last-updated: 2026-12-26
 ---
 
 # DOCX script export
@@ -19,7 +19,7 @@ through mode adapters to the same native writer, as described below.
 The writer uses Go's XML and ZIP libraries and needs neither Pandoc nor Typst.
 
 Available fonts are [embedded as complete faces](font-embedding.md), including
-bundled Iosevka Publish. Unsupported, missing or restricted fonts produce warnings.
+bundled Iosevka Publish and XCharter. Unsupported, missing or restricted fonts produce warnings.
 
 ## Formatting and editing
 
@@ -185,6 +185,7 @@ where pages break. See [signature settings](config.md#manuscript-signatures).
 
 ## History
 
+- 1.18 (2026-12-26) Document bundled XCharter and face selection.
 - 1.17 (2026-12-24) Document mirrored gutter placement in LibreOffice.
 
 - 1.16 (2026-12-24) Describe editable manuscript signatures.
