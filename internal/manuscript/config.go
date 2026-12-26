@@ -763,11 +763,10 @@ func normalizeConfig(cfg *Config) {
 	if ms.Copyright.BlankPageBefore == BlankPageMode("") {
 		ms.Copyright.BlankPageBefore = BlankPageMode("enforce-left")
 	}
-	// The base preset supplies the separator. An empty override suppresses it.
+	// The preset supplies the separator and ISBN label. Empty overrides suppress them.
 	fill(&ms.Copyright.SeparatorSpaceBefore, "1.5em")
 	fill(&ms.Copyright.SeparatorSpaceAfter, "1.5em")
 	fill(&ms.Copyright.PublisherPreposition, "by")
-	fill(&ms.Copyright.ISBNLabel, "ISBN")
 	fill(&ms.Copyright.ISBNBarcode, "none")
 	// #21: copyright page uses a more generous default line-spacing than body
 	// prose. British / US body may be 1.0 (single) or 2.0 (double) — neither is

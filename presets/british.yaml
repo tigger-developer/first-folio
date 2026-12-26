@@ -697,7 +697,7 @@ folio:
       publisher: ""
       publisher-preposition: "by"
       isbn: ""
-      isbn-label: "ISBN"
+      isbn-label: "ISBN"  # Use "ISBN:" for a colon or "" for the number alone.
       isbn-barcode: none
       font:
         family: Libertinus Sans

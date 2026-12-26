@@ -154,11 +154,13 @@ func composeCopyrightBlocks(meta Metadata, cfg Config, c CopyrightConfig) (top, 
 		))
 	}
 	if c.ISBN != "" {
-		bottom = append(bottom, fmt.Sprintf("#text(%s)[#folio-font-stretch(%s, role: \"copyright-label\")[%s]]: %s",
-			manuscriptNormalFontArgs(c.Label.Font), c.Label.Font.Stretch+typstutil.CaseArgument(c.Label.Font.Case),
-			escapeTypst(c.ISBNLabel),
-			escapeTypst(c.ISBN),
-		))
+		line := escapeTypst(c.ISBN)
+		if c.ISBNLabel != "" {
+			line = fmt.Sprintf("#text(%s)[#folio-font-stretch(%s, role: \"copyright-label\")[%s]] %s",
+				manuscriptNormalFontArgs(c.Label.Font), c.Label.Font.Stretch+typstutil.CaseArgument(c.Label.Font.Case),
+				escapeTypst(c.ISBNLabel), line)
+		}
+		bottom = append(bottom, line)
 	}
 	if c.ISBNBarcode == "render" || c.ISBNBarcode == "render-and-file" {
 		if svg, err := renderEAN13SVG(c.ISBN); err == nil {

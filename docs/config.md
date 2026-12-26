@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.58"
+version: "0.59"
 last-updated: 2026-12-26
 ---
 
@@ -875,6 +875,7 @@ folio:
         - "First published in Ireland in 2026"
       publisher: "Example Publisher"
       isbn: "978-0-000000-00-2"
+      isbn-label: "ISBN"                # "ISBN:" includes the colon, "" hides the label
       isbn-barcode: none                # none | render | file | render-and-file
       line-spacing: 1.4                 # multiplier (default 1.4; override to inherit body)
 ```
@@ -887,7 +888,7 @@ folio:
 4. `#v(1fr)` --- pushes the sections below to the bottom of the page
 5. Publication lines
 6. `<preposition> <publisher>` (publisher bold)
-7. `<isbn-label>: <isbn>` (label bold)
+7. `<isbn-label> <isbn>` (label bold by default)
 8. Barcode (when `isbn-barcode: render` or `render-and-file`)
 
 **Line breaks within a credit.** Use `\n` inside a double-quoted YAML string,
@@ -921,6 +922,12 @@ Missing blocks silently collapse. The bottom section (publication onwards) is al
 - `blank-page-before: enforce-left` (default) -> lands on verso (page ii)
 - `position: after-title` (default) -> between title page and TOC
 - `line-spacing: 1.4` (default) -> generous publisher-typical spacing; override to `1.0` (single) or inherit body via explicit value
+
+**ISBN label**. Folio inserts one space after a non-empty label. The default
+is `ISBN`. To retain the colon that earlier versions added automatically,
+set `isbn-label: "ISBN:"`. Use `isbn-label: ""` to print the number alone.
+This applies to PDF, Typst, DOCX, ODT and EPUB copyright pages. The label
+does not affect the barcode or the EPUB identifier.
 
 **ISBN barcode**:
 
@@ -1229,6 +1236,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.59 (2026-12-26) Explain how to include or omit ISBN label punctuation.
 - 0.58 (2026-12-26) Document bundled XCharter and face selection.
 - 0.57 (2026-12-25) Document quote migration and block-only code typography.
 - 0.56 (2026-12-25) Explain credit line breaks and separator suppression.

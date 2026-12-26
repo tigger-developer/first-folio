@@ -226,7 +226,11 @@ func officeCopyright(p *office.Prose, meta Metadata, cfg Config) ([]office.Node,
 		officeCopyrightLabel(p, &nodes, c.PublisherPreposition+" ", c.Publisher, "", c.Align)
 	}
 	if c.ISBN != "" {
-		officeCopyrightLabel(p, &nodes, "", c.ISBNLabel, ": "+c.ISBN, c.Align)
+		if c.ISBNLabel == "" {
+			add(c.ISBN, true)
+		} else {
+			officeCopyrightLabel(p, &nodes, "", c.ISBNLabel, " "+c.ISBN, c.Align)
+		}
 	}
 	if c.ISBNBarcode == "render" || c.ISBNBarcode == "render-and-file" {
 		svg, err := renderEAN13SVG(c.ISBN)
