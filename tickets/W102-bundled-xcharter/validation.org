@@ -4,31 +4,43 @@
 
 * Execution
 
-** RED RT102.1 - Inventory and selection :testdef:
+** GREEN RT102.1 - Inventory and selection :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-102-1-result
-:REVISION: c7b90cee66ae5f63e2cb609fb664974e1c4796d5
+:REVISION: 1b464a6109414d3146df776b8cfa3f8d02e4c50b
 :COMMAND: go test ./internal/app -run '^Test(AT102|RT102|OfficeEmbeddedFonts)' -count=1 -v
-:EVIDENCE: No fonts/xcharter in embedded assets.
+:EVIDENCE: All four approved font digests and the notice matched. Bundle won over competing files. Both Iosevka families and missing-family warnings passed.
 :END:
 
 - Procedure :: [[file:spec.org::#rt-102-1][RT102.1 - Inventory and selection]].
+- Initial RED :: c7b90cee66ae5f63e2cb609fb664974e1c4796d5. No fonts/xcharter in embedded assets.
 
-** RED AT102.1 - Render genuine faces :testdef:
+** GREEN AT102.1 - Render genuine faces :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-102-1-result
-:REVISION: c7b90cee66ae5f63e2cb609fb664974e1c4796d5
+:REVISION: 1b464a6109414d3146df776b8cfa3f8d02e4c50b
 :COMMAND: go test ./internal/app -run '^Test(AT102|RT102|OfficeEmbeddedFonts)' -count=1 -v
-:EVIDENCE: PDF substituted Libertinus Serif and Office and EPUB lacked XCharter. Iosevka control passed.
+:EVIDENCE: Verified four PDF faces, full DOCX and ODT bytes, EPUB italic title mapping and Iosevka control.
 :END:
 
 - Procedure :: [[file:spec.org::#at-102-1][AT102.1 - Render genuine faces]].
+- Initial RED :: c7b90cee66ae5f63e2cb609fb664974e1c4796d5. PDF substituted Libertinus Serif and Office and EPUB lacked XCharter. Iosevka control passed.
 
-** AMBER OT102.1 - Distribution proof :testdef:
+** GREEN OT102.1 - Distribution proof :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-102-1-result
-:REASON: Awaiting candidate binary.
+:REVISION: 1b464a6109414d3146df776b8cfa3f8d02e4c50b
+:COMMAND: See local proof below.
+:EVIDENCE: Script and both letters used genuine italics. Explicit paths preceded the bundle. Package checks below.
 :END:
 
 - Procedure :: [[file:spec.org::#ot-102-1][OT102.1 - Distribution proof]].
 
+*** Local proof
+
+- Environment :: 2026-12-26, macOS, Typst 0.14.2. Built with =go build -o folio ./cmd/folio= to a private directory outside the checkout. Copied =examples/play-example.org= and =testdata/prose-office/letters.org= there. Used a temporary home, empty =TYPST_FONT_PATHS= and =TYPST_IGNORE_SYSTEM_FONTS=true=.
+- Layout :: Set XCharter on =folio.font=, =folio.positioning.speech.dialogue.font= (italic) and =folio.letter.font=.
+- Commands :: Ran =./folio convert play-example.org play.pdf= and =./folio letter letters.org --format pdf= and repeated with docx and odt.
+- Result :: *Genuine Italic* in all three PDFs per pdffonts. Play also contained BoldItalic. Each DOCX had the XCharter font table and regular embedding reference. All four extracted ODT font digests in each file matched the approved originals. The isolated script reported unavailable Libertinus Sans for unrelated roles. No XCharter warnings.
+- Ordering :: Repeated the play PDF with the system user's font directory explicitly set. Observed the Typst child receive that directory before the private extraction path. Slanted variants were no longer installed so this proves argument order only.
+- Provenance :: Compared all four checksums and the intact Bitstream notice with the specified source and CTAN README. No host installation or viewer appearance claim.

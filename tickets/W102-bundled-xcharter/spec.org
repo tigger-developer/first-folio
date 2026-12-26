@@ -115,3 +115,8 @@ In =internal/office/office_fonts.go= feed the same bytes through the existing bu
 :END:
 
 Update README, architecture, configuration and font embedding guides plus the local font notice. Use existing Go, Typst and PDF inspection tools. Record package evidence and limitations in validation.org. No separate visual UT is required for file identity. Release publication and installation are outside this change.
+
+* Hands-off mode decision log
+** 2026-12-26T00:50:56Z :hands-off:review:
+*** Local proof
+Use local tools and isolated fixtures. No metered testing, no external test services and no live expenditure. Keep the existing explicit path policy and the original Iosevka assets. No departure from the signed scope.
