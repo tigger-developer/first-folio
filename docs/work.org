@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W102 - Bundle XCharter with genuine italics :feature:
+** REVIEW W102 - Bundle XCharter with genuine italics :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-102
 :PRIORITY: UNASSIGNED
@@ -87,7 +87,7 @@ classification; it is provenance, not current state.
 :END:
 - Scope :: Ship four XCharter faces alongside Iosevka Publish, excluding slanted variants.
 - Specification :: [[file:../tickets/W102-bundled-xcharter/spec.org][XCharter packaging and selection]].
-- Evidence :: [[file:../tickets/W102-bundled-xcharter/audits.yaml][Definition review]].
+- Evidence :: [[file:../tickets/W102-bundled-xcharter/audits.yaml][Definition and delivery reviews]] and [[file:../tickets/W102-bundled-xcharter/validation.org][font and export proofs]].
 
 ** REVIEW W101 - Copyright credit lines and separator :defect:
 :PROPERTIES:

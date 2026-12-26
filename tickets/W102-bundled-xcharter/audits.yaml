@@ -59,3 +59,32 @@ reviews:
     provisional_conditions: []
     limitations:
     - Review covers the test candidate only. Distribution proof awaits implementation.
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-26T01:02:50Z'
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 1b464a6109414d3146df776b8cfa3f8d02e4c50b
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator delivery-code evaluated true, ready true, no errors at ba40dd3. Two criteria and three tests.
+    - Reviewed the unchanged c7b90ce tests, helper extraction, actual CLI runs and package evidence before the production delta. Targeted command passed again on the published candidate. Full make test passed, including internal/app in 449.344 seconds. make lint and make vulncheck passed.
+    - Four explicit asset names, pinned notice and face bytes, private extraction, caller precedence and existing resolver rights and size filters match the design. No new service, toolchain, runtime permissions or CI changes. Unchanged presets and Iosevka files verified by Git.
+    - Reviewed README, configuration, architecture, font embedding and DOCX guidance. Delivery decision log keeps original scope. Viewed PDF font inventory and Office package evidence for script and letters.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Author self-review only. Host slanted faces no longer present for an actual collision. Explicit paths can still override the PDF bundle. Viewer appearance is outside package proof.
