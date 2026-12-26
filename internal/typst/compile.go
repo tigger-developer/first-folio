@@ -24,20 +24,16 @@ func Compile(source, output string) (err error) {
 			err = errors.Join(err, fmt.Errorf("removing temporary fonts: %w", cleanupErr))
 		}
 	}()
-	const bundled = "fonts/iosevka-publish"
-	entries, err := folio.Assets.ReadDir(bundled)
+	fonts, err := folio.BundledFontPaths()
 	if err != nil {
-		return fmt.Errorf("reading bundled font directory: %w", err)
+		return fmt.Errorf("listing bundled fonts: %w", err)
 	}
-	for _, entry := range entries {
-		if entry.IsDir() || filepath.Ext(entry.Name()) != ".ttf" {
-			continue
-		}
-		data, err := folio.Assets.ReadFile(bundled + "/" + entry.Name())
+	for _, name := range fonts {
+		data, err := folio.Assets.ReadFile(name)
 		if err != nil {
 			return fmt.Errorf("reading bundled font: %w", err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, entry.Name()), data, 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(name)), data, 0o600); err != nil {
 			return fmt.Errorf("extracting bundled font: %w", err)
 		}
 	}

@@ -1,7 +1,7 @@
 ---
 title: Fonts in Editable Office Exports
-version: "1.2"
-last-updated: 2026-10-19
+version: "1.3"
+last-updated: 2026-12-26
 ---
 
 # Fonts in editable office exports
@@ -19,7 +19,15 @@ checks the PDF's actual font names separately from embedded-file assertions.
 Native office source parsing does not change this policy. DOCX reaches the
 shared font packager without Pandoc; ODT embeds fonts after its configured writer.
 
-The bundled Iosevka Publish and Iosevka Publish Extended families are available
+Folio includes XCharter 1.221 Roman, Italic, Bold and Bold Italic, copied
+unchanged from the maintainer's installed OpenType files on 26 December 2026.
+The [upstream distribution](https://mirrors.ctan.org/fonts/xcharter/README)
+provides the [Bitstream licence and credits](../fonts/xcharter/LICENSE.txt).
+Slanted and Bold Slanted can advertise the same style as true italics, so
+Folio excludes both. This also applies to EPUB display roles. The reader
+retains control of EPUB body text.
+
+The bundled XCharter, Iosevka Publish and Iosevka Publish Extended families are available
 without a host installation. Other families are discovered in `TYPST_FONT_PATHS`
 and standard user/system font directories. On Linux, user directories include
 `XDG_DATA_HOME/fonts` (defaulting to `~/.local/share/fonts`) and `~/.fonts`.
@@ -75,6 +83,7 @@ PDF generation continues through the existing Typst font path.
 
 ## History
 
+- 1.3 (2026-12-26) Document bundled XCharter and face selection.
 - 1.2 (2026-10-19): Clarify the unchanged font policy after native source parsing.
 
 - 1.1 (2026-10-16): Document manuscript and letter office output.

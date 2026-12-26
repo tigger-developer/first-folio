@@ -1,7 +1,7 @@
 ---
 title: First Folio
-version: "1.21"
-last-updated: 2026-12-24
+version: "1.22"
+last-updated: 2026-12-26
 ---
 
 # First Folio
@@ -147,7 +147,10 @@ PDF output. Font choices and speaker alignment remain YAML settings; explicit
 role overrides take precedence.
 
 DOCX and ODT exports [embed complete available font faces](docs/font-embedding.md),
-including bundled Iosevka Publish, where editable embedding is permitted.
+including bundled Iosevka Publish and XCharter, where editable embedding is permitted.
+Select `family: XCharter` for Roman, Italic, Bold and Bold Italic without
+installing fonts. Folio ships these faces under the
+[Bitstream terms](fonts/xcharter/LICENSE.txt) and excludes both slanted variants.
 Missing or restricted fonts produce warnings and retain their font-name references.
 Standalone `.typ` files still require fonts on the compiling host.
 
@@ -304,6 +307,7 @@ make vulncheck # Go dependency and reachable-code vulnerability gate
 
 ## Documentation History
 
+- 1.22 (2026-12-26) Document bundled XCharter and face selection.
 - 1.21 (2026-12-24) Link manuscript signature syntax and layout.
 
 - 1.20 (2026-11-08): Document native editable DOCX title images and prepared inset backdrops.

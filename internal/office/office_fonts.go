@@ -208,13 +208,14 @@ func resolveFonts(families, dirs []string, roles map[string]Style, workDir strin
 		selected[f.family][f.face] = f
 		total += len(raw)
 	}
-	entries, _ := fs.ReadDir(folio.Assets, "fonts/iosevka-publish")
-	for _, e := range entries {
-		if strings.HasSuffix(e.Name(), ".ttf") {
-			raw, err := folio.Assets.ReadFile("fonts/iosevka-publish/" + e.Name())
-			if err == nil {
-				accept(raw)
-			}
+	paths, err := folio.BundledFontPaths()
+	if err != nil {
+		return nil, []string{fmt.Sprintf("listing bundled fonts: %v", err)}
+	}
+	for _, name := range paths {
+		raw, err := folio.Assets.ReadFile(name)
+		if err == nil {
+			accept(raw)
 		}
 	}
 	// Avoid scanning host fonts when the bundled faces satisfy every family.

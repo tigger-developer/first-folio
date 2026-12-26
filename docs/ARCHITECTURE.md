@@ -1,7 +1,7 @@
 ---
 title: Architecture
-version: "0.42"
-last-updated: 2026-12-25
+version: "0.43"
+last-updated: 2026-12-26
 ---
 
 # Architecture
@@ -38,7 +38,11 @@ Typst and Pandoc remain explicit external tools where their documented features 
 
 The root `assets.go` embeds help documents, presets, Typst templates, and licensed font assets. The installed binary therefore does not discover a project root, depend on its working directory, or require a root environment variable.
 
-`internal/typst.Compile` supplies the bundled Iosevka Publish fonts to script,
+`BundledFontPaths` enumerates embedded Iosevka Publish TTFs and four explicitly
+included XCharter OTFs. Office and EPUB share this inventory and apply their
+existing permission and role filters. Explicit Typst paths precede the bundle,
+which precedes automatic system discovery.
+`internal/typst.Compile` supplies these fonts to script,
 manuscript and letter PDF compilation. Each invocation extracts the embedded
 faces into a private temporary directory, passes it through Typst's
 `--font-path` alongside existing `TYPST_FONT_PATHS`, and removes it on success
@@ -328,6 +332,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.43 (2026-12-26) Document bundled XCharter and face selection.
 - 0.42 (2026-12-25) Explain resolved manuscript block styles.
 - 0.41 (2026-12-25) Record the proposed manuscript block override boundary.
 - 0.40 (2026-12-25) Describe margin precedence and contents indentation.
