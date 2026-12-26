@@ -1,0 +1,33 @@
+schema: sdlc-audit-record/v1
+ticket: W103
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-26T20:02:26Z'
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: fba6548891e177ec65b73e8efcae334609904c8f
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator delivery-code evaluated true, ready true, no errors at fba6548. One criterion and two tests.
+    - Reviewed the CLI matrix and default Typst test against RED 23f3dff and GREEN 3e5b177. PDF text and XML leaf paragraphs distinguish double colons, restored labels and missing separators. Existing local Go tools only.
+    - Checked fallback removal against the base preset, escaped Typst values, bare-number bottom placement and separation from barcode generation. Configuration guide and preset explain the punctuation migration. No new dependencies or permissions.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Emergency delivery self-review. Targeted tests and lint only.
