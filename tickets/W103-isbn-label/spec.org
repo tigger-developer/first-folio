@@ -1,0 +1,85 @@
+#+TITLE: W103 - Literal manuscript ISBN labels
+#+SCHEMA: 15
+#+SUBTITLE: Emergency defect record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Authors control *ISBN punctuation* on the copyright page.
+- Before :: Writers added a colon and normalization replaced a blank label.
+- After :: A non-empty label receives one separating space. An empty label prints only the number.
+- Changes :: Rely on the base preset for the omitted label and preserve supplied punctuation.
+- Unchanged :: ISBN validation, barcode options, identifiers and publisher text.
+- Edge cases :: Explicit colon, no label, omitted key and custom text.
+- Decisions :: Keep the default =ISBN= and document the former appearance.
+- Next step :: Operator closure decision after retrospective review.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The [[file:../../docs/work.org::#w-103][operator request]] authorized the emergency correction on 26 December 2026. A label ending in a colon produced two colons. Punctuation could not be suppressed. This retrospective record follows implementation on master.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC103.1 - Let the configured label supply punctuation :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-103-1
+:END:
+
+- Criterion :: With a valid ISBN on an enabled manuscript copyright page, preserve label punctuation in PDF, Typst, DOCX, ODT and EPUB. Default to =ISBN= without a colon. Insert one space between the styled label and regular number. An explicit empty string omits both label and gap. Keep barcode and validation behaviour.
+- Proven by :: [[#rt-103-1][RT103.1 - Check Typst and barcode regressions]] and [[#at-103-1][AT103.1 - Compare copyright text across formats]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT103.1 - Check Typst and barcode regressions :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-103-1
+:END:
+
+- Covers :: [[#ac-103-1][AC103.1 - Let the configured label supply punctuation]].
+- Action :: Render the default copyright fixture to Typst. Run existing checks for disabled copyright, barcode modes and invalid ISBNs.
+- Expected :: Styled ISBN ends before the separating space and number. No forced colon. Invalid input still fails and sidecars follow the requested mode.
+
+** AT103.1 - Compare copyright text across formats :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-103-1
+:END:
+
+- Covers :: [[#ac-103-1][AC103.1 - Let the configured label supply punctuation]].
+- Action :: Invoke the manuscript CLI on a Markdown fixture with omitted label, ISBN, ISBN with a colon, ISBN-13 and an empty string. Read PDF text, DOCX and ODT XML and EPUB XHTML.
+- Expected :: One matching line in each output. The first two cases have no punctuation, the third has one colon, the fourth retains the hyphen and the fifth contains only the number.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+Use =isbn-label: "ISBN:"= to retain the previous appearance. An absent ISBN still suppresses the line. An explicit empty label does not hide the ISBN.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+The base preset supplies the default. Typst escapes both values and emits the label wrapper only for non-empty text. The shared Office and EPUB plan uses the existing bottom paragraph for a bare number and the styled label helper otherwise. ISBN data and barcode generation remain separate.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+The configuration guide and British preset describe migration. Existing local Go tests and export inspection cover the text contract. No separate one-off or user test is needed for an exact string comparison.

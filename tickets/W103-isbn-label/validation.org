@@ -1,0 +1,28 @@
+#+TITLE: W103 - Manuscript ISBN label evidence
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT103.1 - Check Typst and barcode regressions :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-103-1-result
+:COMMAND: go test ./internal/manuscript ./internal/app -run 'Test.*(ISBN|Barcode|Copyright|RT_21_|RT_28_)' -count=1
+:REVISION: 3e5b177ac99718531d41975af008bf2cd28dd07c
+:EVIDENCE: Default label ends before one space and the regular number. Copyright, validation and barcode tests passed.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-103-1][RT103.1 - Check Typst and barcode regressions]].
+- Initial RED :: 23f3dff emitted a colon after the label wrapper.
+
+** GREEN AT103.1 - Compare copyright text across formats :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-103-1-result
+:COMMAND: go test ./internal/manuscript ./internal/app -run 'Test.*(ISBN|Barcode|Copyright|RT_21_|RT_28_)' -count=1
+:REVISION: 3e5b177ac99718531d41975af008bf2cd28dd07c
+:EVIDENCE: Five cases across PDF, DOCX, ODT and EPUB matched exactly. All 20 passed on macOS on 26 December 2026.
+:END:
+
+- Procedure :: [[file:spec.org::#at-103-1][AT103.1 - Compare copyright text across formats]].
+- Initial RED :: 23f3dff failed all 20 checks with forced punctuation, double colons or a restored empty label.
+- Additional check :: make lint passed. Targeted regression only.
