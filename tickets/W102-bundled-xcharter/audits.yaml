@@ -31,3 +31,31 @@ reviews:
     provisional_conditions: []
     limitations:
     - Definition only. No candidate executable or viewer evidence. Operator sign-off pending.
+  - id: test-code-c1-r1
+    timestamp: '2026-12-26T00:53:30Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: c7b90cee66ae5f63e2cb609fb664974e1c4796d5
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator test-code evaluated true, ready true, no errors at 66e49da. Two criteria and three tests.
+    - Compared the inventory and CLI tests with both criteria and the published RED run. Missing embedded directory, substituted PDF and missing Office and EPUB faces reproduced. Both Iosevka controls passed after correcting the control name before publication.
+    - Reviewed isolated HOME and disabled Typst system discovery, four independent SHA-256 expectations, competing font bytes, existing Go CLI helpers, DOCX reversal, ODT manifest and EPUB CSS association. No new harness, runtime dependency, permission or production scaffolding.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Review covers the test candidate only. Distribution proof awaits implementation.
