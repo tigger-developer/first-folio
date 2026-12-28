@@ -459,7 +459,8 @@ folio:
     # Contributor credit at the end of a foreword or other passage.
     signature:
       align: right          # left, `center` or right, without paragraph indentation
-      indent: 0em           # Inset from the aligned edge, both edges for center
+      indent: 0em           # Length or % of text width from the aligned edge
+                            # Use less than 100%, or less than 50% per side for `center`
       space-before: 1.5em   # Gap above, relative to the signature font
       space-after: 0em      # Gap below, also accepts pt, mm, cm or in
       font:

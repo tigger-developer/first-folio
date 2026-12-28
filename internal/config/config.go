@@ -194,6 +194,17 @@ func Load(opts Options) (Config, error) {
 				_, families[k] = unresolved.Get("folio.manuscript.signature." + k + ".font.family")
 			case "space-before", "space-after", "indent":
 				s, _ := v.(string)
+				if k == "indent" && strings.HasSuffix(s, "%") {
+					limit := 100
+					if align, _ := block["align"].(string); strings.TrimSpace(align) == "center" {
+						limit = 50
+					}
+					n, err := strconv.ParseFloat(strings.TrimSuffix(s, "%"), 64)
+					if err != nil || !stretchRE.MatchString(s) || n >= float64(limit) {
+						return Config{}, fmt.Errorf("folio.manuscript.signature.indent must be a percentage from 0%% to less than %d%% for this alignment", limit)
+					}
+					continue
+				}
 				if !fontSizeRE.MatchString(s) || math.IsInf(numericPart(s), 0) {
 					return Config{}, fmt.Errorf("folio.manuscript.signature.%s must be a non-negative length", k)
 				}

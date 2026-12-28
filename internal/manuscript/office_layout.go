@@ -138,7 +138,6 @@ func officeLayout(cfg Config) (office.Prose, error) {
 		credit.After = length(ms.Signature.After, credit.Size, 0)
 		credit.Line = (office.CapHeight(credit) + 0.65*credit.Size) * parseMultiplier(ms.LineSpacing)
 		credit.Align = ms.Signature.Align
-		credit.Left, credit.Right = ms.Signature.inset(length(ms.Signature.Indent, credit.Size, 0))
 		credit.KeepTogether = true
 		for _, role := range ms.Signature.lineRoles() {
 			if role.spec == nil {
@@ -221,6 +220,11 @@ func officeLayout(cfg Config) (office.Prose, error) {
 	p.Page.Right = margin
 	p.Page = p.Page.WithMargin(ms.Resolved)
 	p.Page.Gutter = length(ms.Gutter, base, 0)
+	if credit, ok := p.Styles["FolioSignature"]; ok {
+		width := p.Page.Width - p.Page.Left - p.Page.Right - p.Page.Gutter
+		credit.Left, credit.Right = ms.Signature.inset(length(ms.Signature.Indent, credit.Size, width))
+		p.Styles["FolioSignature"] = credit
+	}
 	bands := []struct {
 		target               *office.Band
 		font                 FontConfig

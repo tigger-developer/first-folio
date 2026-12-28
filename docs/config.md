@@ -1,7 +1,7 @@
 ---
 title: Configuration
-version: "0.59"
-last-updated: 2026-12-26
+version: "0.60"
+last-updated: 2026-12-28
 ---
 
 # Configuration
@@ -1077,8 +1077,15 @@ folio:
 These defaults apply to both presets. Choose `left`, `center` or `right`.
 Set `indent: 2em` to inset the entire credit from the aligned edge.
 With `center`, the inset applies to both edges, reducing the available
-width without moving the centre. The default is zero. Use the same
+width without moving the centre. The default is zero. You can use the same
 non-negative lengths as for spacing. An em uses the signature font size.
+
+For a **proportional inset**, set `indent: 50%` with `align: left` to start
+the signature halfway across the paragraph. Folio measures the available
+width after both side margins and the gutter. EPUB uses the reader's column
+width. Left and right alignment accept 0% up to but excluding 100%.
+With `center`, use less than 50% per side. For example, `indent: 20%` leaves
+60% for text. Percentages apply only to the indent.
 
 Font properties inherit the manuscript body settings. Font size in em
 uses body size. Spacing in em uses the resulting signature size. With
@@ -1236,6 +1243,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.60 (2026-12-28) Document signature indents relative to paragraph width.
 - 0.59 (2026-12-26) Explain how to include or omit ISBN label punctuation.
 - 0.58 (2026-12-26) Document bundled XCharter and face selection.
 - 0.57 (2026-12-25) Document quote migration and block-only code typography.
