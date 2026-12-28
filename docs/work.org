@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W104 - Proportional manuscript signature indents :feature:
+** REVIEW W104 - Proportional manuscript signature indents :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-104
 :PRIORITY: UNASSIGNED
@@ -86,7 +86,8 @@ classification; it is provenance, not current state.
 :CREATED: 2026-12-28
 :END:
 - Scope :: Allow signature indents relative to usable paragraph width.
-- Specification :: Emergency reconciliation pending at =tickets/W104-signature-percent/spec.org=.
+- Specification :: [[file:../tickets/W104-signature-percent/spec.org][Signature percentage indents]].
+- Evidence :: [[file:../tickets/W104-signature-percent/validation.org][Export geometry]] and [[file:../tickets/W104-signature-percent/audits.yaml][internal reviews]].
 
 ** REVIEW W103 - Literal manuscript ISBN labels :defect:
 :PROPERTIES:
