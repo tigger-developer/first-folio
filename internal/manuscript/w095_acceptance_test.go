@@ -300,3 +300,45 @@ func TestAT095SignatureSpacing(t *testing.T) {
 		t.Errorf("signature gaps: zero %v custom %v", zero, custom)
 	}
 }
+
+func TestSignaturePercentExports(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	input := filepath.Join(dir, "book.md")
+	writeFile(t, input, "---\ntitle: Proof\nauthor: Writer\n---\n\n## Chapter\n\nClosing\n\n::: signature\nGuestmark\n:::\n")
+	writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  margin: 0.5in\n  manuscript:\n    page: 6x9in\n    gutter: 0.5in\n    signature: {align: left, indent: 50%}\n")
+	for _, ext := range []string{"pdf", "typ", "docx", "odt", "epub"} {
+		t.Run(ext, func(t *testing.T) {
+			out := filepath.Join(dir, "result."+ext)
+			if msg, err := epubConvert(t, bin, dir, input, out); err != nil {
+				t.Fatal(err, msg)
+			}
+			if ext == "typ" {
+				commandOutput(t, exec.Command("typst", "compile", out, out+".pdf"))
+				out += ".pdf"
+			}
+			if strings.HasSuffix(out, ".pdf") {
+				words := inlinePDFWords(t, out)
+				if words["Closing"].Text == "" || math.Abs(words["Guestmark"].XMin-words["Closing"].XMin-162) > 1 {
+					t.Errorf("signature %+v closing %+v", words["Guestmark"], words["Closing"])
+				}
+				return
+			}
+			files := logoMembers(t, out)
+			switch ext {
+			case "docx":
+				requireCreditTokens(t, creditStyle(t, files["word/styles.xml"], "FolioSignature"), `left="3240"`)
+			case "odt":
+				requireCreditTokens(t, creditStyle(t, files["styles.xml"], "FolioSignature"), `margin-left="162pt"`)
+			case "epub":
+				var css string
+				for name, b := range files {
+					if strings.HasSuffix(name, ".css") {
+						css += string(b)
+					}
+				}
+				requireCreditTokens(t, css, "margin: 1.5em 0% 0em 50%")
+			}
+		})
+	}
+}

@@ -59,3 +59,45 @@ func TestRT097SignatureIndent(t *testing.T) {
 		}
 	}
 }
+
+func TestSignaturePercentLayout(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	dir := t.TempDir()
+	load := func(settings string) (Config, error) {
+		writeFile(t, filepath.Join(dir, "script.yaml"), "folio:\n  margin: 0.5in\n  manuscript:\n    page: 6x9in\n    gutter: 0.5in\n    signature: {"+settings+"}\n")
+		return LoadConfig(dir, Options{})
+	}
+	for _, tc := range []struct {
+		settings    string
+		left, right float64
+		css         string
+	}{
+		{"align: left, indent: 50%", 162, 0, "margin: 1.5em 0% 0em 50%"},
+		{"align: right, indent: 12.5%", 0, 40.5, "margin: 1.5em 12.5% 0em 0%"},
+		{"align: center, indent: 25%", 81, 81, "margin: 1.5em 25% 0em 25%"},
+		{"align: center, indent: 0%", 0, 0, "margin: 1.5em 0% 0em 0%"},
+	} {
+		cfg, err := load(tc.settings)
+		if err != nil {
+			t.Error(err)
+			continue
+		}
+		plan, err := officeLayout(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := plan.Styles["FolioSignature"]
+		if s.Left != tc.left || s.Right != tc.right || s.First != 0 {
+			t.Errorf("%s offsets %v %v %v", tc.settings, s.Left, s.Right, s.First)
+		}
+		css, err := signatureCSS(cfg.Folio.Manuscript)
+		if err != nil || !strings.Contains(css, tc.css) {
+			t.Errorf("%s CSS %s %v", tc.settings, css, err)
+		}
+	}
+	for _, bad := range []string{"indent: -1%", "indent: 1e1%", "indent: 50%%", "indent: 100%", "align: center, indent: 50%", "align: center, indent: 51%", "space-after: 20%", "space-before: 20%"} {
+		if _, err := load(bad); err == nil || !strings.Contains(err.Error(), "folio.manuscript.signature.") {
+			t.Errorf("%s: %v", bad, err)
+		}
+	}
+}
