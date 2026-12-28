@@ -1,0 +1,33 @@
+schema: sdlc-audit-record/v1
+ticket: W104
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: '2026-12-28T22:08:49Z'
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 1d6b85ce05c36e9cc246f3096465c0d4245add2a
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator delivery-code evaluated true, ready true, no errors at 1d6b85c. One criterion and three tests.
+    - Reviewed d25be6d RED and e311a28 GREEN tests. Isolated CLI exports check measured PDF coordinates and Office and EPUB styles. Layout tests cover alignment, bounds, fractions and existing em lengths. Local Go helpers only.
+    - Reviewed merged validation, Typst padding, resolved Office margins and single gutter deduction, EPUB relative units and documentation. No new dependency, permissions or test harness. Signature regression, configuration and lint checks passed.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Emergency self-review. Targeted coverage and package inspection, no viewer fidelity claim.
