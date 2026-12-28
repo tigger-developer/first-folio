@@ -1,0 +1,94 @@
+#+TITLE: W104 - Proportional manuscript signature indents
+#+SCHEMA: 15
+#+SUBTITLE: Emergency change record
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Position the signature relative to *usable paragraph width*.
+- Before :: The indent accepted only fixed or font-relative lengths.
+- After :: Authors can specify a percentage from the aligned edge.
+- Changes :: Validate the percentage, resolve print geometry and preserve reflow.
+- Unchanged :: Existing lengths, vertical spacing, font inheritance and default zero.
+- Edge cases :: Symmetric centred insets, gutters, fractional values and zero.
+- Decisions :: Exclude percentages that leave no text width.
+- Next step :: Operator acceptance after retrospective review.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The [[file:../../docs/work.org::#w-104][operator request]] on 28 December 2026 authorized emergency delivery on master. A fixed 55mm signature inset is specific to one layout. Percentages let the credit follow a change in paragraph width.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC104.1 - Scale the inset from the aligned edge :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-104-1
+:END:
+
+- Criterion :: Accept a non-negative decimal percentage below 100% in =folio.manuscript.signature.indent= for left or right alignment. For =center= apply the same inset on both sides and require less than 50%. Measure the paragraph after horizontal margins and gutter in PDF, Typst, DOCX and ODT. Keep percentages in EPUB. Preserve existing lengths and reject percentages for vertical spacing. Name invalid keys in diagnostics.
+- Proven by :: [[#rt-104-1][RT104.1 - Resolve edge cases]], [[#at-104-1][AT104.1 - Measure five outputs]] and [[#ot-104-1][OT104.1 - Compare print positions]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT104.1 - Resolve edge cases :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-104-1
+:END:
+
+- Covers :: [[#ac-104-1][AC104.1 - Scale the inset from the aligned edge]].
+- Action :: Load left 50%, right 12.5%, centred 25% and 0% on a 324pt column. Exercise 2em, malformed and negative percentages, both upper bounds and vertical percentages.
+- Expected :: Office insets of 162pt, 40.5pt, 81pt per side and zero respectively. EPUB preserves the percentages. Existing lengths retain their geometry. Invalid settings identify the signature key.
+
+** AT104.1 - Measure five outputs :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-104-1
+:END:
+
+- Covers :: [[#ac-104-1][AC104.1 - Scale the inset from the aligned edge]].
+- Action :: Run the manuscript executable with left alignment and 50% indent on a six by nine inch page with half-inch margins and gutter. Compile exported Typst and inspect both PDFs and all three packages.
+- Expected :: The signature starts 162pt from the paragraph edge within 1pt. DOCX uses 3240 twips, ODT uses 162pt and EPUB CSS retains 50%.
+
+** OT104.1 - Compare print positions :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-104-1
+:END:
+
+- Covers :: [[#ac-104-1][AC104.1 - Scale the inset from the aligned edge]].
+- Action :: Compare PDF coordinates at 0% and 45% on a six by nine inch synthetic page with 12mm margins and a 7mm gutter for all three alignments.
+- Expected :: A 54.63mm inward shift from each aligned edge and no centre movement or change in vertical position for the single-line sample.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+The percentage limits ensure positive nominal width. A narrow remaining column can still cause wrapping or overflow of an unbreakable name. The default remains 0em.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+Validate the merged signature block in the Go configuration loader. Restrict percentage support to indent. Retain the existing Typst padding expression so the layout engine resolves percentages locally. Resolve Office offsets once the page, both side margins and gutter are known. Map the distance to edges using the existing alignment helper. EPUB uses the same mapping with percentage units and preserves em for lengths. No new dependencies or configuration keys.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+The configuration guide and British preset describe the ranges. Automated output measurements and a local print geometry proof cover the numeric contract. No separate viewer acceptance test is specified.

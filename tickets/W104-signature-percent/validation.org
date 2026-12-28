@@ -1,0 +1,39 @@
+#+TITLE: W104 - Signature width checks
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT104.1 - Resolve edge cases :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-104-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(SignaturePercent|RT097SignatureIndent)' -count=1
+:REVISION: e311a28af68dcd5a95369efa02c7e38de19a89cf
+:EVIDENCE: Left, right, centred, fractional, zero and 2em cases passed. Malformed input, exhausted width and percentage gaps rejected.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-104-1][RT104.1 - Resolve edge cases]].
+- Initial RED :: d25be6d rejected each valid percentage as a non-length.
+
+** GREEN AT104.1 - Measure five outputs :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-104-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(SignaturePercent|RT097SignatureIndent)' -count=1
+:REVISION: e311a28af68dcd5a95369efa02c7e38de19a89cf
+:EVIDENCE: Direct and compiled PDF displacement within 1pt of 162pt. DOCX 3240 twips, ODT 162pt and EPUB 50% confirmed.
+:END:
+
+- Procedure :: [[file:spec.org::#at-104-1][AT104.1 - Measure five outputs]].
+- Initial RED :: d25be6d rejected the indent on every export.
+
+** GREEN OT104.1 - Compare print positions :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-104-1-result
+:COMMAND: ./folio manuscript book.md left45.pdf
+:REVISION: e311a28af68dcd5a95369efa02c7e38de19a89cf
+:EVIDENCE: pdftotext -bbox measured 154.8567pt inward at either edge and unchanged centre. All six runs gave yMin 279.35223pt.
+:END:
+
+- Procedure :: [[file:spec.org::#ot-104-1][OT104.1 - Compare print positions]].
+- Run :: On 28 December 2026 used a temporary binary and a synthetic single-line XCharter credit at 10.5pt. Repeated for left, right and centre at 0% and 45%. No user manuscript changes.
+- Additional checks :: Tagged signature and credit tests in internal/manuscript, all internal/config tests and make lint passed. Targeted regression only.
