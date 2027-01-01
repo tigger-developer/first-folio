@@ -1,0 +1,251 @@
+#+TITLE: W105 - Credit signed parts and chapters in manuscript contents
+#+SCHEMA: 15
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+- A novel or anthology can *credit contributors automatically* in its contents.
+
+** Before
+- A signature supplies the closing credit only. Contents entries show the heading.
+
+** After
+- *Signed entries* can show a lighter, italic byline. *Unsigned entries stay unchanged*.
+
+** Changes
+- One [[#settings][TOC setting]] controls attribution in manuscript PDF, exported Typst and EPUB.
+
+** Unchanged
+- Keep the existing Markdown and Org markup, book author, headings, running matter and Office outputs.
+
+** Edge cases
+- *Multiple signatures* produce one warning and no attribution. A child cannot credit a parent.
+
+** Decisions
+- Opt in once per publication. Use the first non-empty signature line, never the tagline.
+
+** Next step
+- Review the [[#settings][defaults]] and [[#ownership][ownership rules]] before delivery.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+A foreword can use chapter layout while retaining a part-level contents entry. Repeating the contributor in its heading would also change the printed title and risk a stale credit.
+
+** Outcome
+The body still says *Foreword*. The contents can read *FOREWORD* /by Heloisa Prieto/ with the existing leaders and page number. Title casing here illustrates an existing heading treatment.
+
+** Scope
+- In scope :: Markdown and Org manuscripts, including numbered and unnumbered parts and chapters. Style the visible contents and supply plain EPUB navigation labels.
+- Out of scope :: DOCX and ODT field regeneration, scripts, letters, manual TOC notes and attribution from metadata or prose.
+- Unchanged :: With attribution off, retain the [[file:../W095-manuscript-signatures/spec.org][existing signature behaviour]]. Keep the source credit, word count, bookmarks and bibliography independent of the byline.
+
+** Authority and starting point
+The [[file:../../docs/work.org::#w-105][work item]] extends the [[file:../../docs/vision.md][manuscript formatting goal]] through the [[file:../../docs/ARCHITECTURE.md][existing signature and heading pipelines]]. Use the signature line roles and heading inclusion rules already on master.
+
+** Constraints and dependencies
+Use existing Go, Typst and Pandoc facilities. Editable contents fields may be rebuilt by readers, so their preservation requires separate investigation. No additional ticket blocks this definition.
+
+** Decisions
+Derive bylines from semantic signatures. There is *no new heading directive* or contributor registry.
+
+** Unresolved blockers
+None identified for the stated outputs.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC105.1 - Select eligible contents entries :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-105-1
+:END:
+
+- Criterion :: Attribution is *off by default*. Enabling it includes both levels unless individually disabled. Apply the [[#settings][configuration contract]] through the normal cascade. Never reinstate hidden entries. Reject invalid settings with the offending path, nonzero exit and no target replacement.
+- Proven by :: [[#rt-105-1][RT105.1 - Check configuration and regression boundaries]], [[#at-105-1][AT105.1 - Measure print entries]], [[#at-105-2][AT105.2 - Verify EPUB links]].
+
+** AC105.2 - Credit only the immediate contributor :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-105-2
+:END:
+
+- Criterion :: Append the first non-empty name line of *one directly owned signature* to the eligible title using the configured prefix. Omit the tagline. Zero signatures leave no prefix, placeholder, extra gap or warning. Multiple signatures leave the entry unchanged and warn once per affected heading per invocation. Follow [[#ownership][semantic ownership]] regardless of title text or display layout.
+- Proven by :: [[#rt-105-2][RT105.2 - Exercise ownership]], [[#at-105-1][AT105.1 - Measure print entries]], [[#at-105-2][AT105.2 - Verify EPUB links]], [[#ut-105-1][UT105.1 - Read a signed collection]].
+
+** AC105.3 - Style print credits independently :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-105-3
+:END:
+
+- Criterion :: In PDF and compiled Typst the byline follows the title before leaders and the page label. Use its own font and case. Retain title styling, numbering, aligned number columns and link policy. Long entries wrap within the row without obscuring the correct page label. Preserve body headings, running fields, bookmarks, signature and automatic word count.
+- Proven by :: [[#at-105-1][AT105.1 - Measure print entries]], [[#ot-105-1][OT105.1 - Check publication proofs]], [[#ut-105-1][UT105.1 - Read a signed collection]].
+
+** AC105.4 - Keep EPUB contents and navigation consistent :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-105-4
+:END:
+
+- Criterion :: Visible EPUB contents use the same byline in a separately styled span. The navigation TOC and NCX where present carry the same words as plain text with original targets and hierarchy. Do not edit headings, landmarks, package authorship or body font selection. Leave DOCX and ODT contents unchanged.
+- Proven by :: [[#at-105-2][AT105.2 - Verify EPUB links]], [[#rt-105-1][RT105.1 - Check configuration and regression boundaries]], [[#ot-105-1][OT105.1 - Check publication proofs]], [[#ut-105-1][UT105.1 - Read a signed collection]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+Use isolated homes and temporary files. Run the existing Go CLI helpers on equivalent Markdown and Org fixtures. Include a signed unnumbered H1 with chapter layout, an unsigned part with signed chapters, an unsigned chapter and a signed afterword. Compare with attribution disabled.
+
+** RT105.1 - Check configuration and regression boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-105-1
+:END:
+
+- Covers :: [[#ac-105-1][AC105.1 - Select eligible contents entries]], [[#ac-105-4][AC105.4 - Keep EPUB contents and navigation consistent]].
+- Action :: Exercise both presets, global and local YAML, and supported source overrides. Toggle each level and master switch, use an empty prefix and partial font overrides. Try a scalar block, unknown keys, quoted boolean, non-string prefix, line break and invalid size against sentinel outputs. Export valid enabled and disabled DOCX and ODT.
+- Expected :: Resolve each leaf by precedence including false and empty text. Invalid cases identify the path and preserve sentinel bytes. Office heading and TOC fields and signature text match the control. No attribution diagnostics for inactive outputs.
+
+** RT105.2 - Exercise ownership :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-105-2
+:END:
+
+- Covers :: [[#ac-105-2][AC105.2 - Credit only the immediate contributor]].
+- Action :: Test both parser paths with repeated titles, a pre-heading signature, an intervening subsection, an unsigned sibling, a child-only credit, excluded content and a section with two signatures. Repeat the ambiguous case with the level disabled. Include a linked, emphasized name, a tagline, literal delimiters in code and an adjacent file boundary.
+- Expected :: Match by occurrence. Only a directly owned name appears. Link text survives without URL or markup. One warning identifies the ambiguous eligible heading, none for unsigned or disabled entries. Excluded material cannot leak. Valid signatures still print and malformed blocks retain their existing errors.
+
+** AT105.1 - Measure print entries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-105-1
+:END:
+
+- Covers :: [[#ac-105-1][AC105.1 - Select eligible contents entries]], [[#ac-105-2][AC105.2 - Credit only the immediate contributor]], [[#ac-105-3][AC105.3 - Style print credits independently]].
+- Action :: Run =folio manuscript book.md book.pdf= and repeat with Org and exported .typ compiled with the same fonts. Exercise bold uppercase parts, a mixed-case name, custom prefix, 10pt TOC with 0.9em attribution, aligned chapter numbers, long names and switches for links, leaders and page numbers. Inspect PDF text, coordinates, font runs and destinations with existing proof tools.
+- Expected :: On the contents page alone, *FOREWORD* precedes regular italic 9pt /by Heloisa Prieto/. Verify custom font overrides separately. Each visible label targets the right heading when linked. Page labels match the destination's displayed numbering even after wrapping causes repagination. Unsigned rows have no extra gap. Compare body and count with the control.
+
+** AT105.2 - Verify EPUB links :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-105-2
+:END:
+
+- Covers :: [[#ac-105-1][AC105.1 - Select eligible contents entries]], [[#ac-105-2][AC105.2 - Credit only the immediate contributor]], [[#ac-105-4][AC105.4 - Keep EPUB contents and navigation consistent]].
+- Action :: Run =folio manuscript book.org book.epub= and its Markdown equivalent. Unzip and parse the reading order, visible TOC, CSS, navigation XHTML, NCX and package metadata. Include duplicate titles, an ampersand, an accented contributor, empty prefix, a hidden chapter and a disabled visible TOC. Exercise unmatched navigation targets in a local package fixture.
+- Expected :: Match each byline once by target, with no tagline, nested link or landmark edits. Verify scoped italic styling, eligible font reference, unchanged creator and no forced body family. Reader navigation remains credited without the visible page. An inconsistent target fails safely before publication.
+
+** OT105.1 - Check publication proofs :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-105-1
+:END:
+
+- Covers :: [[#ac-105-3][AC105.3 - Style print credits independently]], [[#ac-105-4][AC105.4 - Keep EPUB contents and navigation consistent]].
+- Action :: Use a temporary built binary outside the source tree to publish the documented example as a narrow paperback and EPUB. Run local EPUBCheck and inspect a rendered contents page with a wrapped name.
+- Expected :: No EPUBCheck errors. Capture warnings, tool versions and proof paths. No clipped byline, stranded page number or overlapping leader. A missing tool leaves this evidence pending.
+
+** UT105.1 - Read a signed collection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-105-1
+:END:
+
+- Covers :: [[#ac-105-2][AC105.2 - Credit only the immediate contributor]], [[#ac-105-3][AC105.3 - Style print credits independently]], [[#ac-105-4][AC105.4 - Keep EPUB contents and navigation consistent]].
+- Action :: Give the operator a PDF and EPUB with a signed foreword, unsigned novel chapters and two signed anthology contributions. Read the print contents and use the reader menu to open each contribution at two text sizes.
+- Expected :: The operator can distinguish the contributors without mistaking them for book authors, find unsigned entries without distracting gaps and reach the correct sections. Record visual judgement and reader substitutions separately from package validation.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+- Unsigned foreword :: Keep its ordinary part entry even when it uses chapter layout.
+- Several signatories :: A single name line such as /Ana and Lee/ is one credit. Separate signature blocks are ambiguous even if the names match.
+- No contents page :: PDF and Typst make no attribution. EPUB retains its reader navigation independently of the visible contents switch.
+- No usable name :: Never substitute a tagline, author field, filename or earlier signature. Retain the current signature parser's rejection of malformed input.
+- Long names :: Keep words intact where possible. Use normal wrapping and existing hyphenation rather than truncation or a reduced font.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Architecture context
+Both manuscript paths already protect signatures during parsing. The print path restores semantic credits before Typst output. The native path restores Signature nodes before EPUB projection. Reuse those boundaries and the established heading and font resolvers. *Do not parse the source twice* or extract text from generated output.
+
+** High-level design
+
+*** Interfaces and configuration
+:PROPERTIES:
+:CUSTOM_ID: settings
+:END:
+
+Ship these defaults through the British base inherited by both presets. Only =enabled: true= is needed to opt in.
+
+#+begin_src yaml
+folio:
+  manuscript:
+    toc:
+      attribution:
+        enabled: false
+        parts: true
+        chapters: true
+        prefix: "by"
+        font:
+          weight: regular
+          style: italic
+          size: 0.9em
+          case: as-written
+#+end_src
+
+- Configuration :: Add a typed child to TOCConfig. Merge by leaf using the standard manuscript precedence. Require a mapping, actual YAML booleans and single-line string prefix. Reject unknown child keys, invalid font properties, nulls and control characters with the full path at configuration load. Preserve explicit false and empty values. Keep the existing top-level author prefix independent.
+- Typography :: Resolve the complete shared font block against the effective TOC entry font, never the contents heading or bold part styling. Inherit family, stretch and letter spacing unless overridden. Resolve relative size once. Explicit case applies only to the byline. In EPUB retain scalable sizing and existing display-font embedding and fallback rules.
+- Composition :: Trim outer whitespace from prefix and name. Join non-empty components with one space. Add one space before the byline only when a name exists. Use the same plain text for navigation. An empty prefix yields the name alone.
+
+*** Components and responsibilities
+:PROPERTIES:
+:CUSTOM_ID: ownership
+:END:
+
+- Input :: Reuse existing Markdown signature divs and Org signature blocks. Retain plain name text alongside the print signature during restoration in =internal/manuscript/signature.go=. In the native path read the original Signature inlines before applying line styles. Reuse semantic line breaks and visible inline text, including link captions and code text. Strip formatting and destinations. Use the first non-empty source line before wrapping, case conversion or tagline styling.
+- Ownership :: Walk the surviving combined manuscript in reading order. Every real heading, even an unlisted or deeper heading, replaces the current owner. Only a directly current H1 or H2 can receive a signature. H3 and deeper headings stop capture until another H1 or H2. File boundaries alone do not reset ownership. Ignore material removed by noexport. Respect existing notoc subtrees. Never fall back to a visible ancestor or infer ownership from numbering, title or physical page.
+- Eligibility :: Intersect enabled levels with the existing contents selection for each target. Preserve H1 ownership for chapter layout. Do not collect diagnostics for excluded, disabled or unsupported entries. Maintain a per-conversion table keyed by semantic heading occurrence, with a count and at most one candidate name. Reset on each invocation. Finalize once before projecting rows. For two or more signatures warn on stderr once with heading ordinal, title and reason, then suppress the byline. Leave the signatures themselves untouched.
+
+*** Flow and essential mechanisms
+
+- Print :: Carry the optional byline on the heading block, separate from its text and counters. In =templates/manuscript.typ= associate the value with the heading location using the existing chapter row state pattern. Set an explicit empty value at every heading to avoid stale state. Never change the heading body. Compose the byline outside the title's strong and case treatment, inside the existing entry link. Use the result for both ordinary rows and the aligned chapter grid. Give the title and byline a wrapping column with leaders filling the remainder, and reserve the page column at the last baseline. Keep the current location-based page lookup. Omit the new span and spacing entirely for bare rows.
+- EPUB visible contents :: In =internal/manuscript/epub.go= use the native heading occurrence and existing folio-heading identifier. Copy the inline list before extending the contents link with a classed text span. Keep document headings unmodified. Scope CSS to the byline, register only used display roles and retain its plain fallback.
+- EPUB navigation :: Pass an identifier-to-byline map to the existing bounded =epub_package.go= finalization pass. Resolve actual navigation href and NCX content src relative to the member. Match the destination document and heading fragment, never a title or ordinal guess. Buffer each NCX navPoint's own label until its own target is known. Append escaped text only to TOC anchors and corresponding NCX labels, never child entries, landmarks or the document title. Preserve nesting and destinations. A local pre-definition probe showed both forms targeting =text/ch003.xhtml#folio-heading-0= for a sample foreword. The filename is illustrative only.
+- Failure and recovery :: A missing or ambiguous expected destination in an emitted TOC is a packaging error. Return a diagnostic and preserve the previous target using normal atomic publication. Skip an absent optional NCX. Preserve existing neutral navigation when nothing is listed. No persistent state or recovery migration.
+
+** Design decisions and verification
+- Single source :: A shared ownership calculation prevents divergent output semantics. Verify both input paths against [[#rt-105-2][the ownership matrix]].
+- Presentation :: Keeping the label outside the title avoids changing page furniture or book authorship. Compare [[#at-105-1][print destinations]] and [[#at-105-2][EPUB navigation]] with disabled controls.
+- Compatibility :: This is an opt-in extension to the signature contract. Do not modify the editable field generators or add a new parser, service or runtime dependency.
+
+** Routine details left to implementation
+Choose local helper names and fixture organization. Reuse the Go CLI tests, PDF inspection helpers and EPUB package checks. No alternative markup or reader automation is needed.
+
+** Architecture impact
+*** Security impact
+Treat names and prefixes as *untrusted text*. Escape for Typst and XML at the output boundary. Never inject markup, CSS, executable expressions or URL targets from a credit. Use validated font properties and existing embedding permissions. Preserve bounded ZIP and XML reads, local path handling and atomic writes. No downloads, network checks or added privileges.
+
+*** Other relevant qualities
+Keep working state linear in headings and credit text. Reuse existing package traversal. Styling in a third-party reader remains subject to reader preferences.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Start :: Require explicit design approval and active status. Read the [[file:../../docs/ARCHITECTURE.md][architecture]], existing signature tests, heading exclusions, print TOC layout and EPUB finalizer. Use local Go tests and the existing publication tools.
+- Documentation :: Update the British preset with commented examples and verify US inheritance. Update the configuration guide, Markdown and Org manuscript guides, manuscript help, architecture and README. Qualify the current claim that signatures never affect contents. Show the opt-in, empty prefix, unsigned section and ambiguity diagnostic. Explain the Office boundary and the independent title-page prefix.
+- Evidence :: Record automated and one-off execution during delivery. Provide the operator with the two proofs and a brief reader checklist. Leave visual acceptance to the operator.
