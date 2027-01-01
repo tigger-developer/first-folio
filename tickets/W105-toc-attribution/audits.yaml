@@ -97,3 +97,31 @@ reviews:
     provisional_conditions: []
     limitations:
     - Current author session. Visual acceptance remains with the operator.
+  - id: test-code-c1-r3
+    timestamp: '2027-01-01T19:22:34Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 3
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator test-code evaluated true, ready true, no errors at 9be4b7a. Four criteria and six tests.
+    - Reviewed the entire prior package plus the new isolated ordinary-layout CLI case. No existing checks changed. F1 remains resolved. Real PDF extraction checks four literal prefixes and the exact first credit without optional layout configuration. No new scaffolding.
+    - Replayed published source from git archive. Both preservation controls passed and all intended failures reproduced including the absent ordinary bylines. Interim rendering separately demonstrated an undefined variable.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Current author session. Visual acceptance remains with the operator.
