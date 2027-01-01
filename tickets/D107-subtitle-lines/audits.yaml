@@ -61,3 +61,60 @@ reviews:
     provisional_conditions: []
     limitations:
       - "The retrospective record does not imply advance definition review or operator closure."
+  - id: delivery-code-c1-r2
+    timestamp: "2027-01-01T23:27:14Z"
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "fce7a0b463f811d07555a863f9c429060c988579"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Emergency code audit of the title extension and retained subtitle behaviour"
+      - "Project profile, REVIEW, SELF-AUDIT, AUDITS, EMERGENCY, TESTING, SECURITY, ARCHITECTURE, CODING and DOCUMENTATION"
+    evidence:
+      - "Readiness accepted both GREEN regressions and the outstanding AMBER layout assessment. Reviewed the shared CLI test first. Both roles use literal, quoted and folded inputs with both PDF paths and a separately placed case. Short controls reproduced the pre-change folding."
+      - "Traced escapeTitleLines from escapedMetadata to both title placements. The renderer adds only fixed syntax after escaping. Subtitle handling is equivalent to the previous implementation. Header and footer functions consume original document metadata. No other writers, shared state, trust boundaries or dependencies changed."
+      - "Checked help and configuration examples against the rendered sample, CLI evidence and existing title tests. No new test harness or mock. No unresolved findings."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Focused runs. The sample omits the original artwork and uses illustrative typography."
+  - id: definition-c1-r2
+    timestamp: "2027-01-01T23:27:14Z"
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "fce7a0b463f811d07555a863f9c429060c988579"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Retrospective emergency definition review under ISSUES, ORGMODE and ORG-SCHEMA"
+      - "Project profile, REVIEW, SELF-AUDIT, AUDITS, EMERGENCY, TESTING, SECURITY, ARCHITECTURE, CODING and DOCUMENTATION"
+    evidence:
+      - "The operator explicitly extended the same ticket to title breaks. Compared the original and extended reports, both examples and observed failures with the current specification. The metadata and placement authorities remain linked. No additional acceptance criteria or configuration introduced."
+      - "The synopsis, design, help and evidence agree on both roles, shared escaping, placement and folded YAML. The CLI tests cover publication and the original title pages remain subject to visual validation. Existing rendering responsibilities and project purpose are preserved. No outstanding annotations."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Internal review covers the requested extension. Original book validation remains outstanding."
