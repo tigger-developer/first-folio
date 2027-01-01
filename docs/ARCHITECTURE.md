@@ -1,7 +1,7 @@
 ---
 title: Architecture
-version: "0.43"
-last-updated: 2026-12-26
+version: "0.44"
+last-updated: 2027-01-01
 ---
 
 # Architecture
@@ -66,6 +66,14 @@ each credit with a unique paragraph token. It retains bounded inline nodes
 with explicit breaks and accepts only absolute HTTP or HTTPS links.
 The word counter omits these tokens. A missing or duplicate credit stops
 publication. Metadata and heading indices stay independent.
+
+For optional contents bylines, both manuscript paths assign signatures
+to surviving heading occurrences before styling. Any new heading ends
+the association. Typst looks up a separate credit at the outline target.
+EPUB copies the visible link label and resolves each heading ID to its
+document and fragment during the bounded ZIP scan. The writer inserts
+escaped text into matching navigation and NCX labels. Missing or duplicate
+targets stop publication before replacement. Office fields stay independent.
 
 Stage plays and manuscripts intentionally retain separate semantic models.
 
@@ -332,6 +340,7 @@ Before issue #10, conversion and letters used a Perl dispatcher, Perl parsers/em
 
 ## Document History
 
+- 0.44 (2027-01-01) Document optional contents bylines from signatures.
 - 0.43 (2026-12-26) Document bundled XCharter and face selection.
 - 0.42 (2026-12-25) Explain resolved manuscript block styles.
 - 0.41 (2026-12-25) Record the proposed manuscript block override boundary.

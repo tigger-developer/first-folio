@@ -37,7 +37,8 @@
   (line-box + 0.65em) * multiplier - line-box
 }
 
-{{if .Config.Folio.Manuscript.TOC.ChapterNumber}}
+{{if .Config.Folio.Manuscript.TOC.Attribution.Enabled}}#let folio-toc-byline = state("folio-toc-byline", "")
+{{end}}{{if .Config.Folio.Manuscript.TOC.ChapterNumber}}
 #let folio-toc-chapter = state("folio-toc-chapter", none)
 {{end}}
 // State readers used by page-header and page-footer format tokens.
@@ -532,6 +533,12 @@
       let dots = {{if and .PageNumbers .DotLeaders}}{{with .Leader}}repeat(gap: {{.Spacing}})[#text(size: {{.Size}}{{if .Color}}, fill: rgb("{{.Color}}"){{end}})[.]]{{else}}it.fill{{end}}{{else}}none{{end}}
       let page-label = {{if .PageNumbers}}context folio-page-at(it.element.location()){{else}}none{{end}}
       let title = if it.level == 1 and {{.PartBold}} { strong(it.body()) } else { it.body() }
+      {{if .Attribution.Enabled}}
+      let credit = folio-toc-byline.at(it.element.location())
+      let byline = if credit != "" {
+        {{with .Attribution.Font}}[ #text({{normalFontArgs .}})[#folio-font-stretch({{.Stretch}}, role: "byline"{{caseArg .Case}})[#credit]]]{{end}}
+      }
+      {{end}}
       let row = {{if .ChapterNumber}}if it.level == 2 { folio-toc-chapter.at(it.element.location()) }{{else}}none{{end}}
       {{if and .ChapterNumber .ChapterNumber.Indent}}
       let indent(prefix, body) = if row != none {
@@ -547,9 +554,14 @@
             column-gutter: ({{.Gap}}, 0.5em),
             align: ({{.Align}} + top, left, bottom),
             {{if .Indent}}text(overhang: false, row.label){{else}}row.label{{end}},
-            [#row.title{{if and $.Config.Folio.Manuscript.TOC.PageNumbers $.Config.Folio.Manuscript.TOC.DotLeaders}} #box(width: 1fr, dots){{end}}],
+            [#row.title{{if $.Config.Folio.Manuscript.TOC.Attribution.Enabled}}#byline{{end}}{{if and $.Config.Folio.Manuscript.TOC.PageNumbers $.Config.Folio.Manuscript.TOC.DotLeaders}} #box(width: 1fr, dots){{end}}],
             {{if $.Config.Folio.Manuscript.TOC.PageNumbers}}page-label,{{end}}
           )
+        } else {{end}}{{if .Attribution.Enabled}}if credit != "" {
+          {{if .PageNumbers}}grid(
+            columns: (1fr, auto), column-gutter: 0.5em, align: (left, bottom),
+            [#title#byline{{if .DotLeaders}} #box(width: 1fr, dots){{end}}], page-label,
+          ){{else}}[#title#byline]{{end}}
         } else {{end}}{
           {{if .PageNumbers}}grid(
             columns: (auto, 1fr, auto),

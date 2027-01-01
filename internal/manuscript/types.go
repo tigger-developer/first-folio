@@ -23,6 +23,8 @@ type Block struct {
 	Level           int
 	Text            string
 	Lang            string
+	SignatureName   string
+	TOCByline       string
 	AttachSignature bool
 	ChapterOpening  bool
 	ChapterLayout   bool

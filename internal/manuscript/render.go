@@ -367,6 +367,9 @@ func renderBlocks(blocks []Block, cfg Config) (string, error) {
 	firstPageBlock := true
 	currentPartNumber := 0
 	for index, block := range blocks {
+		if toc := cfg.Folio.Manuscript.TOC; toc.Enabled && toc.Attribution.Enabled && (block.Kind == "part" || block.Kind == "chapter" || block.Kind == "section") {
+			lines = append(lines, fmt.Sprintf("#folio-toc-byline.update(%q)", block.TOCByline))
+		}
 		notocArg := ""
 		if block.OmitContents {
 			notocArg = "notoc: true, "

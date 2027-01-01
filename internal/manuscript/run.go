@@ -82,6 +82,11 @@ func RunWithStreams(args []string, stdout, stderr io.Writer) error {
 			return err
 		}
 	}
+	if toc := cfg.Folio.Manuscript.TOC; toc.Enabled && toc.Attribution.Enabled {
+		for i, credit := range contentsCredits(doc.Blocks, toc, stderr) {
+			doc.Blocks[i].TOCByline = credit
+		}
+	}
 	applyMetadataOverrides(&doc.Metadata, opts, cfg)
 	if err = applyAutomaticWordCount(inputSet.Format, credits.prose(text), &doc.Metadata, cfg); err != nil {
 		return err

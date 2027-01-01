@@ -575,6 +575,18 @@ folio:
           letter-spacing: 0em
 
     toc:
+      # Set enabled to true to credit one direct signature per listed heading.
+      # Use prefix: "" for names alone. Unsigned entries keep their title.
+      attribution:
+        enabled: false
+        parts: true
+        chapters: true
+        prefix: "by"
+        font:
+          weight: regular
+          style: italic
+          size: 0.9em  # Relative to the contents entry
+          case: as-written
       # margin: 25mm  # Every contents page. Defaults to manuscript.margin.
       # margin-bottom: 15mm  # Change only this edge. All four edges work here,
       # on title-page, copyright, standalone part and the manuscript itself.

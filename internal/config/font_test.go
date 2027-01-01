@@ -212,6 +212,14 @@ func TestRT039_2BritishBaseIsNormativeSharedRuntimeBase(t *testing.T) {
 		deepMerge(signature, body.(map[string]any))
 		signature["size"] = "1em"
 		setPath(expected, "folio.manuscript.signature.font", signature)
+		if mode == ModeManuscript {
+			entry, _ := (Config{data: expected}).Get("folio.manuscript.toc.font")
+			byline := map[string]any{}
+			deepMerge(byline, entry.(map[string]any))
+			byline["size"], byline["weight"] = "0.9em", "regular"
+			byline["style"], byline["case"] = "italic", "as-written"
+			setPath(expected, "folio.manuscript.toc.attribution.font", byline)
+		}
 		if !reflect.DeepEqual(plain.data, expected) || !reflect.DeepEqual(copied.data, expected) {
 			t.Errorf("Load(%s) does not resolve to the shared British base", mode)
 		}

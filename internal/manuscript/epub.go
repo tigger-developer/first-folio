@@ -108,7 +108,8 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		return err
 	}
 	displayRoles := map[string]office.Style{}
-	projection, neutralNavigation, err := epubProjection(doc, meta, cfg, dir, displayRoles)
+	credits := epubCredits(doc, cfg.Folio.Manuscript.TOC, stderr)
+	projection, neutralNavigation, err := epubProjection(doc, meta, cfg, dir, displayRoles, credits)
 	if err != nil {
 		return err
 	}
@@ -143,6 +144,13 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 			styles += fmt.Sprintf("\n%s { text-transform: none }", rule.selector)
 		}
 	}
+	if ms.TOC.Enabled && len(credits) > 0 {
+		creditCSS, err := bylineCSS(ms, displayRoles)
+		if err != nil {
+			return err
+		}
+		styles += creditCSS
+	}
 	fontCSS, fontArgs, err := epubDisplayFonts(dir, displayRoles, stderr)
 	if err != nil {
 		return err
@@ -166,7 +174,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 		alt = "Cover of " + meta.Title
 	}
 	_, hasDate := md["date"]
-	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string), artwork, neutralNavigation)
+	raw, err = finalizeEPUB(raw, alt, hasDate, md["identifier"].(office.Node).Content.(string), artwork, neutralNavigation, credits)
 	if err != nil {
 		return err
 	}
@@ -176,7 +184,7 @@ func publishEPUB(inputs InputSet, opts Options, doc office.Document, meta Metada
 func epubSection(id, title string) office.Node {
 	return office.N("Header", []any{1, office.Attr(id, []string{"unnumbered", "unlisted"}), office.Text(title)})
 }
-func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, displayRoles map[string]office.Style) (office.Document, bool, error) {
+func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, displayRoles map[string]office.Style, credits map[int]string) (office.Document, bool, error) {
 	// officePlan formats heading inlines on its own AST; retain the native prose
 	// blocks for code, tables, quotations and notes without print presentation.
 	plan, err := officePlan(doc, meta, cfg)
@@ -259,7 +267,22 @@ func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, 
 		if !include {
 			continue
 		}
-		label := h.Content.([]any)[2]
+		label := hc[2]
+		if credit := credits[i]; ms.TOC.Enabled && credit != "" {
+			var copyLabel []any
+			switch nodes := label.(type) {
+			case []any:
+				copyLabel = slices.Clone(nodes)
+			case []office.Node:
+				for _, n := range nodes {
+					copyLabel = append(copyLabel, n)
+				}
+			default:
+				return doc, false, fmt.Errorf("invalid EPUB contents label at %d", i)
+			}
+			span := office.N("Span", []any{office.Attr("", []string{"folio-toc-attribution"}), office.Text(credit)})
+			label = append(copyLabel, office.N("Space", nil), span)
+		}
 		entries = append(entries, office.N("Para", []office.Node{office.N("Link", []any{office.Attr("", nil), label, []string{fmt.Sprintf("#folio-heading-%d", i), ""}})}))
 	}
 	neutralNavigation := len(entries) == 0 && hasMarkedHeading
