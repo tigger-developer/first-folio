@@ -177,7 +177,11 @@ Use the built =folio manuscript= command in isolated temporary directories
 with synthetic Markdown and equivalent Org. Supply a title, an author with
 =by= attribution, a long italic credit as subtitle, distinct author case,
 a body marker and a stable language. Use the existing Go regression suite
-under =make test=. All automated cases guard *repeatable output contracts*.
+under =make test=. The byline cases run in a *separate mandatory pass*
+to retain the package deadline. Supply the prefix through Markdown metadata
+or the existing =--attribution by= option for Org. This isolates rendering
+from the existing Org parser's omission of the attribution field.
+All automated cases guard *repeatable output contracts*.
 No separate acceptance harness or one-off integration is needed.
 
 ** RT106.1 - Observe both orders in published documents :testdef:
@@ -194,7 +198,7 @@ No separate acceptance harness or one-off integration is needed.
 | Output | Observation |
 |--------+-------------|
 | PDF and separately compiled Typst | Use Poppler word boxes to check non-overlapping vertical order. With matched font metrics, compare both gaps to the default by slot within 1 pt. |
-| DOCX and ODT | Parse package XML for editable text, resolved role styles and unchanged spacing by slot. Export through isolated LibreOffice and check vertical order and wrapping with Poppler. |
+| DOCX and ODT | Parse package XML for editable text, resolved role styles and unchanged spacing by slot. Export distinct grouped layouts through isolated LibreOffice and check vertical order and wrapping with Poppler. For unchanged layouts compare native content and style trees directly, excluding unordered font declarations. |
 | EPUB | Follow container, package and spine to the interior title. Parse XHTML text in document order and check role classes and linked styles. Compare book title, creator, language and generated identifier across runs, excluding volatile modification time. |
 
 ** RT106.2 - Exercise visibility and independent placement :testdef:
@@ -217,10 +221,14 @@ No separate acceptance harness or one-off integration is needed.
 :CUSTOM_ID: rt-106-3
 :END:
 - Covers :: [[#ac-106-1][AC106.1 defaults]] and [[#ac-106-5][AC106.5 rejection]].
-- Action :: Set local YAML true, override with false in the first Markdown
-  input and put true in a later input. Expect *subtitle first* in PDF.
-  Reverse all three values and expect *byline first*. Override a lower
-  string with true and expect the same successful result.
+- Action :: Set local YAML true and override with false in the first
+  Markdown input. Expect *subtitle first* in PDF. Reverse both values
+  and expect *byline first*. Override a lower string with true and expect
+  the same successful result.
+- Fixture correction (2027-01-01) :: The original test expected a later
+  input's conflicting setting to be ignored. The [[file:../../docs/config.md][source configuration
+  contract]] rejects that input. Repeat each case separately with a later
+  configuration block and expect *rejection naming the later file*.
 - Failure cases :: Supply a final quoted ="true"=, number, null, list and
   mapping. Exercise dry run and publication with enabled and disabled
   title pages. Rotate PDF, DOCX, ODT and EPUB targets, testing absent and

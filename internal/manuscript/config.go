@@ -225,6 +225,8 @@ type TitlePageConfig struct {
 	WordCount          TitlePageItemConfig `yaml:"wordcount"`
 	Version            TitlePageItemConfig `yaml:"version"`
 	Contact            TitlePageItemConfig `yaml:"contact"`
+
+	AuthorBeforeSubtitle bool `yaml:"author-before-subtitle"`
 }
 
 type TitlePageItemConfig struct {

@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.61"
+version: "0.62"
 last-updated: 2027-01-01
 ---
 
@@ -517,7 +517,7 @@ The built-in [British base](../presets/british.yaml) is the canonical default an
 | Nested block | Accepted child keys |
 |---|---|
 | `toc` | `enabled`, `links`, `title`, `font`, `heading.font`, `include-parts`, `include-chapters`, `include-sections`, `dot-leaders`, `page-numbers`, `page-break-before`, `blank-page-before`, `blank-page-after`, `line-spacing`, `part-gap-before`, `continuation-padding-before`, `part-bold` |
-| `title-page` | `enabled`, `page-number`, `include-title`, `include-subtitle`, `include-author`, `include-date`, `include-wordcount`, `include-contact-name`, `include-address`, `include-phone`, `include-email`, `include-website`, `include-version`, `title-block-align`, `footer-align` |
+| `title-page` | `enabled`, `page-number`, `include-title`, `include-subtitle`, `include-author`, `author-before-subtitle`, `include-date`, `include-wordcount`, `include-contact-name`, `include-address`, `include-phone`, `include-email`, `include-website`, `include-version`, `title-block-align`, `footer-align` |
 | `title-page.<item>` | `align`, `font`, where `<item>` is `title`, `subtitle`, `author`, `date`, `wordcount`, `version`, or `contact` |
 | `scene-break` | `marker` |
 | `quoted-block.space-before`, `quoted-block.space-after` | Additional clearance above and below the whole quotation, each 6mm by default |
@@ -1023,13 +1023,36 @@ Rendered outcomes for the source above with the config above:
 
 `folio.manuscript.part.skip-header`, `part.skip-footer`, `chapter.skip-header`, and `chapter.skip-footer` (all default `false`) suppress the corresponding running header or footer on any page that renders the corresponding heading. Combined with a heading that has `page-break-before: true`, this cleanly hides the header/footer on the dedicated part or chapter page; combined with a heading that shares a page with a chapter, this hides the header/footer for that shared page.
 
+### Manuscript byline order
+
+When the subtitle credits other contributors, this setting puts the author
+immediately after the title.
+
+```yaml
+folio:
+  manuscript:
+    title-page:
+      author-before-subtitle: true
+```
+
+The default is `false` in both manuscript styles. The subtitle then precedes
+the byline. Use a YAML Boolean without quotes.
+
+- PDF, Typst, DOCX and ODT reverse the two credits only when both are
+  visible and both use `align: group`. The smaller gap stays first. Each
+  credit keeps its own typography and the prefix stays with the author.
+- EPUB uses the selected reading order even when print anchors place the
+  credits independently. Changing the order leaves book metadata intact.
+- A missing or hidden credit leaves the other in its usual position.
+  The setting cannot enable a hidden title page.
+
 ### Title-page item alignment
 
 `folio.manuscript.title-page.<item>.align` accepts `left`, `center`, `right`, or a compound `V-H` value. V is `top`, `center` or `bottom`; H is `left`, `center` or `right`. Bare compass values use vertical centre. These values position an item independently. Supported items are `title`, `subtitle`, `author`, `date`, `wordcount`, `version` and `contact`.
 
 The six items other than `contact` also accept **`group`**, their British base default:
 
-- Title, subtitle and author remain in the title group, retaining their order and spacing. `title-block-align` controls that group's placement.
+- Title, subtitle and author remain in the title group with the default spacing. [Manuscript byline order](#manuscript-byline-order) controls the credit sequence. `title-block-align` controls the group's placement.
 - Version, word count and date form the bottom row, in that order. Version is left-aligned and date is right-aligned; `footer-align` controls word-count alignment in the middle column. British uses the page footer; US uses the bottom of the title-page content area.
 - US explicitly sets `include-date: false` and `include-version: false`. Enabling either includes it in the row, or at its configured independent placement.
 - Contact defaults to `top-left` and does not accept `group`.
@@ -1282,6 +1305,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.62 (2027-01-01) Document manuscript byline order in print and EPUB.
 - 0.61 (2027-01-01) Document optional contents bylines from signatures.
 - 0.60 (2026-12-28) Document signature indents relative to paragraph width.
 - 0.59 (2026-12-26) Explain how to include or omit ISBN label punctuation.

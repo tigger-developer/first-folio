@@ -490,6 +490,8 @@ folio:
       include-title: true
       include-subtitle: true
       include-author: true
+      # Put the byline first for grouped print credits and EPUB reading order.
+      author-before-subtitle: false
       include-date: true
       include-wordcount: true
       include-contact-name: true

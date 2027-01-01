@@ -23,33 +23,29 @@ func officeGeneratedMatter(p *office.Prose, meta Metadata, cfg Config) error {
 				contact = append(contact, item.text)
 			}
 		}
-		author := meta.Author
-		if author != "" && meta.AuthorAttribution != "" {
-			author = meta.AuthorAttribution + " " + author
-		}
-		for _, item := range []struct {
-			role, text, align string
-			include           bool
-		}{{"Contact", strings.Join(contact, "\n"), tp.Contact.Align, len(contact) > 0}, {"Title", meta.Title, tp.Title.Align, tp.IncludeTitle}, {"Subtitle", meta.Subtitle, tp.Subtitle.Align, tp.IncludeSubtitle}, {"Author", author, tp.Author.Align, tp.IncludeAuthor}, {"Date", renderDate(meta.Date, ms.DateFormat), tp.Date.Align, tp.IncludeDate}, {"Wordcount", meta.WordCount, tp.WordCount.Align, tp.IncludeWordCount}, {"Version", meta.Version, tp.Version.Align, tp.IncludeVersion}} {
-			if !item.include || item.text == "" {
+		credits := tp.credits(meta)
+		for _, item := range []titleItem{
+			{"Contact", strings.Join(contact, "\n"), tp.Contact, len(contact) > 0, 0},
+			{"Title", meta.Title, tp.Title, tp.IncludeTitle, 0},
+			credits[0], credits[1],
+			{"Date", renderDate(meta.Date, ms.DateFormat), tp.Date, tp.IncludeDate, 0},
+			{"Wordcount", meta.WordCount, tp.WordCount, tp.IncludeWordCount, 0},
+			{"Version", meta.Version, tp.Version, tp.IncludeVersion, 0},
+		} {
+			if !item.Include || item.Text == "" {
 				continue
 			}
-			role := "Folio" + item.role
-			placement := officeTitlePlacement(item.role, item.align, tp)
+			role := "Folio" + item.Role
+			placement := officeTitlePlacement(item.Role, item.Align, tp)
 			p.Placements[role] = placement
 			style := p.Styles[role]
 			style.Align = placement.Horizontal
-			if item.align == "group" {
-				if item.role == "Subtitle" {
-					style.Before = p.Styles["FolioBody"].Size
-				}
-				if item.role == "Author" {
-					style.Before = 2 * p.Styles["FolioBody"].Size
-				}
+			if item.Align == "group" && item.Before > 0 {
+				style.Before = float64(item.Before) * p.Styles["FolioBody"].Size
 			}
 			style.Line = office.CapHeight(style) + 0.65*style.Size
 			p.Styles[role] = style
-			title = append(title, office.Paragraph(role, officeTextLines(item.text)))
+			title = append(title, office.Paragraph(role, officeTextLines(item.Text)))
 		}
 		if logo := cfg.Logo; logo != nil {
 			role := "FolioPublisherLogo"

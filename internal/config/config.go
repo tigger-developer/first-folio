@@ -172,6 +172,14 @@ func Load(opts Options) (Config, error) {
 		return Config{}, err
 	}
 	unresolved := Config{data: base}
+	if opts.Mode == ModeManuscript {
+		const key = "folio.manuscript.title-page.author-before-subtitle"
+		if value, present := unresolved.Get(key); present {
+			if _, ok := value.(bool); !ok {
+				return Config{}, fmt.Errorf("%s must be a boolean", key)
+			}
+		}
+	}
 	families := map[string]bool{}
 	_, explicit := unresolved.Get("folio.manuscript.signature.font.family")
 	if opts.Mode == ModeManuscript {

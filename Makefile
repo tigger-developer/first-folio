@@ -28,8 +28,12 @@ vulncheck:
 	@command -v govulncheck >/dev/null || { echo "make vulncheck requires govulncheck on PATH" >&2; exit 1; }
 	@govulncheck ./...
 
+# Run the title-page render matrix separately so it does not consume the
+# existing Office tests' package deadline. Both partitions are mandatory.
+BYLINE_TESTS := ^TestRT106_
 test: check-test-deps
-	@go test -timeout=20m ./...
+	@go test -timeout=20m -skip '$(BYLINE_TESTS)' ./...
+	@go test -timeout=20m -run '$(BYLINE_TESTS)' ./...
 
 # Rendered office regressions refresh fields in a private LibreOffice profile
 # and measure its PDF output. These tools are not conversion dependencies.

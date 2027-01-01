@@ -93,6 +93,13 @@ External ISBN barcode SVG:
   Use render-and-file instead of file to embed the barcode in the
   manuscript and write the external SVG.
 
+## Byline order
+
+Set `folio.manuscript.title-page.author-before-subtitle: true` to place the
+author before the subtitle. The default is `false`. Both credits must be
+visible and grouped in print. EPUB follows the selected reading order
+regardless of print alignment.
+
 ## Publisher logo
 
 PDF, DOCX and ODT place the publisher logo horizontally centred with its lower edge at the bottom margin plus the configured upward offset. The word count retains its independent footer position. An overlap with visible word-count text stops conversion and preserves existing output. The first input determines the directory for relative paths. Omitting the path, disabling the logo or disabling the manuscript title page skips artwork loading.

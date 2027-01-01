@@ -1,6 +1,6 @@
 ---
 title: First Folio
-version: "1.23"
+version: "1.24"
 last-updated: 2027-01-01
 ---
 
@@ -264,8 +264,10 @@ The regression suite requires Go, Typst, Pandoc, LibreOffice (`soffice`) and
 Poppler's `pdftotext`, `pdftohtml` and `pdftoppm` on `PATH`. `make test` checks
 these dependencies and fails with the missing executable's name. Normal
 `make release` runs this suite too. LibreOffice and Poppler are test tools;
-ordinary DOCX/ODT conversion does not invoke them. The suite allows 20 minutes
-per Go package; each office subprocess retains its 120-second deadline.
+ordinary DOCX/ODT conversion does not invoke them. The suite runs the
+[manuscript byline order](docs/config.md#manuscript-byline-order) tests in
+a separate mandatory pass. Each pass allows 20 minutes per Go package.
+Each Office subprocess retains its 120-second deadline.
 
 Office regressions refresh native fields in isolated LibreOffice profiles,
 export PDFs and measure font, spacing, numbering and contents evidence. They
@@ -308,6 +310,7 @@ make vulncheck # Go dependency and reachable-code vulnerability gate
 
 ## Documentation History
 
+- 1.24 (2027-01-01) Document the separate byline rendering test pass.
 - 1.23 (2027-01-01) Document optional contents bylines from signatures.
 - 1.22 (2026-12-26) Document bundled XCharter and face selection.
 - 1.21 (2026-12-24) Link manuscript signature syntax and layout.

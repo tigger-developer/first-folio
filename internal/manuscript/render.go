@@ -94,6 +94,7 @@ type templateData struct {
 
 	// Legacy title-block-align, used for the title/subtitle/author group when no per-item align is set.
 	TitleBlockAlignExpr  string
+	TitleCredits         [2]titleItem
 	FooterGroupAlignExpr string
 
 	// #21: copyright page emit (composed by renderCopyrightPage) and its position knob.
@@ -103,6 +104,30 @@ type templateData struct {
 	HasCopyright      bool
 	CopyrightEmit     string
 	CopyrightPosition string
+}
+
+type titleItem struct {
+	Role, Text string
+	TitlePageItemConfig
+	Include bool
+	Before  int
+}
+
+// Keep spacing with the slot and typography with the credit. A lone credit
+// retains its original slot even when the other role is placed separately.
+func (tp TitlePageConfig) credits(meta Metadata) [2]titleItem {
+	subtitle := titleItem{Role: "Subtitle", Text: meta.Subtitle, TitlePageItemConfig: tp.Subtitle, Include: tp.IncludeSubtitle}
+	author := titleItem{Role: "Author", Text: meta.Author, TitlePageItemConfig: tp.Author, Include: tp.IncludeAuthor}
+	if author.Text != "" && meta.AuthorAttribution != "" {
+		author.Text = meta.AuthorAttribution + " " + author.Text
+	}
+	pair := [2]titleItem{subtitle, author}
+	if tp.AuthorBeforeSubtitle && tp.IncludeAuthor && tp.IncludeSubtitle &&
+		meta.Author != "" && meta.Subtitle != "" && tp.Author.Align == "group" && tp.Subtitle.Align == "group" {
+		pair = [2]titleItem{author, subtitle}
+	}
+	pair[0].Before, pair[1].Before = 1, 2
+	return pair
 }
 
 func RenderTypst(doc Document, cfg Config) (string, error) {
@@ -175,6 +200,7 @@ func RenderTypst(doc Document, cfg Config) (string, error) {
 		HasSignature:            strings.Contains(body, "#folio-signature("),
 		Config:                  cfg,
 		Meta:                    safeMeta,
+		TitleCredits:            cfg.Folio.Manuscript.TitlePage.credits(safeMeta),
 		Header:                  renderHeader(doc.Metadata, cfg),
 		HeaderAlt:               renderHeaderAlt(doc.Metadata, cfg),
 		HasHeaderAlt:            cfg.Folio.Manuscript.PageHeader.AltFormat != "",

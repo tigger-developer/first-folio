@@ -187,6 +187,12 @@ func epubSection(id, title string) office.Node {
 func epubProjection(doc office.Document, meta Metadata, cfg Config, dir string, displayRoles map[string]office.Style, credits map[int]string) (office.Document, bool, error) {
 	// officePlan formats heading inlines on its own AST; retain the native prose
 	// blocks for code, tables, quotations and notes without print presentation.
+	// Reflowable credits share a reading order regardless of print anchors.
+	titlePage := &cfg.Folio.Manuscript.TitlePage
+	if titlePage.AuthorBeforeSubtitle {
+		titlePage.Author.Align = "group"
+		titlePage.Subtitle.Align = "group"
+	}
 	plan, err := officePlan(doc, meta, cfg)
 	if err != nil {
 		return doc, false, err

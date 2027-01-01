@@ -461,16 +461,10 @@
     {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Title.Font}}
   )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Title.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Title.Font.Case}})[{{.Meta.Title}}]]
   {{end}}
-  {{if and .Config.Folio.Manuscript.TitlePage.IncludeSubtitle (not .SubtitleAlignExpr)}}#if "{{.Meta.Subtitle}}" != "" [
-    #v(1em)
-    #text(
-      {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Subtitle.Font}}
-    )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Subtitle.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Subtitle.Font.Case}})[{{.Meta.Subtitle}}]]
-  ]{{end}}
-  {{if and .Config.Folio.Manuscript.TitlePage.IncludeAuthor (not .AuthorAlignExpr)}}#if "{{.Meta.Author}}" != "" [
-    #v(2em)
-    #text({{normalFontArgs .Config.Folio.Manuscript.TitlePage.Author.Font}})[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Author.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Author.Font.Case}})[{{if .Meta.AuthorAttribution}}{{.Meta.AuthorAttribution}} {{end}}{{.Meta.Author}}]]
-  ]{{end}}
+  {{range .TitleCredits}}{{if and .Include .Text (eq .Align "group")}}
+    #v({{.Before}}em)
+    #text({{normalFontArgs .Font}})[#folio-font-stretch({{.Font.Stretch}}{{caseArg .Font.Case}})[{{.Text}}]]
+  {{end}}{{end}}
 
 ]
 
