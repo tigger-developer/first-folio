@@ -78,14 +78,15 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE D107 - Preserve manuscript subtitle line breaks :defect:
+** REVIEW D107 - Preserve manuscript subtitle line breaks :defect:
 :PROPERTIES:
 :CUSTOM_ID: d-107
 :PRIORITY: UNASSIGNED
 :SOURCE: operator
 :CREATED: 2027-01-01
 :END:
-- Reservation :: Emergency correction. Retrospective definition pending at =tickets/D107-subtitle-lines/spec.org=.
+- Scope :: [[file:../tickets/D107-subtitle-lines/defect.org][Reported subtitle folding]] and [[file:../tickets/D107-subtitle-lines/spec.org][retrospective emergency correction]] for manuscript PDF and Typst.
+- Evidence :: [[file:../tickets/D107-subtitle-lines/validation.org][Verification]] and [[file:../tickets/D107-subtitle-lines/audits.yaml][internal reviews]]. Operator comparison of the original title page pending.
 
 ** REVIEW W106 - Place the manuscript byline before the subtitle :feature:
 :PROPERTIES:

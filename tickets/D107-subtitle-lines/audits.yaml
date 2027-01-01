@@ -1,0 +1,63 @@
+schema: sdlc-audit-record/v1
+ticket: D107
+history: []
+resets: []
+reviews:
+  - id: delivery-code-c1-r1
+    timestamp: "2027-01-01T21:24:04Z"
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "cfae10fac0999ff2d16730729feee8c1d39e14ae"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Emergency code audit of tests, implementation, affected documentation and verification"
+      - "Project profile, REVIEW, SELF-AUDIT, AUDITS, EMERGENCY, TESTING, SECURITY, ARCHITECTURE, CODING and DOCUMENTATION"
+    evidence:
+      - "Delivery readiness accepted RT107.1 published lines GREEN and UT107.1 original layout AMBER. Reviewed the CLI test first. Short phrases fit together before correction, so two lines distinguish the explicit break from wrapping. The folded control and literal hash case exercise input semantics in both outputs."
+      - "Reviewed escapedMetadata and the placed subtitle guard. Only escaped subtitle content receives fixed break syntax. The template checks visibility before emission and no longer evaluates subtitle text as a quoted expression. No shared state, parser, dependency or other writer changes."
+      - "Checked configuration documentation and help against the literal and folded fixtures. The existing Go, Typst and Poppler tools exercise public output without doubles. Focused regression and lint results are recorded in validation.org."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Focused tests and sample proof only. Operator validation of original layout remains pending."
+  - id: definition-c1-r1
+    timestamp: "2027-01-01T21:24:15Z"
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "cfae10fac0999ff2d16730729feee8c1d39e14ae"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Retrospective emergency defect definition review under ISSUES, ORGMODE and ORG-SCHEMA"
+      - "Project profile, REVIEW, SELF-AUDIT, AUDITS, EMERGENCY, TESTING, SECURITY, ARCHITECTURE, CODING and DOCUMENTATION"
+    evidence:
+      - "Compared the operator report, screenshot, reproduction and authorization with the actual change. The report distinguishes the existing metadata contract from the operator clarification about literal lines. No new acceptance criteria or layout options."
+      - "The specification traces both tests to shared metadata and title rendering. The real CLI test checks breaks and folded text. The original book and logo remain subject to user validation. No further harness is justified."
+      - "The synopsis, design, help and evidence agree on renderer ownership, escaping and output scope. The existing manuscript rendering architecture and project purpose are preserved. No unresolved annotations or earlier findings."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "The retrospective record does not imply advance definition review or operator closure."
