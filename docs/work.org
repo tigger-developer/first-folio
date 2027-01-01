@@ -89,7 +89,7 @@ classification; it is provenance, not current state.
 - Specification :: [[file:../tickets/W106-byline-order/spec.org][Manuscript byline order]].
 - Evidence :: [[file:../tickets/W106-byline-order/audits.yaml][Definition review]].
 
-** ACTIVE W105 - Derive contents attribution from manuscript signatures :feature:
+** REVIEW W105 - Derive contents attribution from manuscript signatures :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-105
 :PRIORITY: UNASSIGNED
@@ -98,7 +98,7 @@ classification; it is provenance, not current state.
 :END:
 - Scope :: Credit signed parts and chapters in manuscript contents. Leave unsigned entries unchanged.
 - Specification :: [[file:../tickets/W105-toc-attribution/spec.org][Signature-derived contents attribution]].
-- Evidence :: [[file:../tickets/W105-toc-attribution/audits.yaml][Definition review]].
+- Evidence :: [[file:../tickets/W105-toc-attribution/audits.yaml][Definition, test and delivery self-reviews]] and [[file:../tickets/W105-toc-attribution/validation.org][validation and proofs]]. Operator print and reader review pending.
 
 ** REVIEW W104 - Proportional manuscript signature indents :feature:
 :PROPERTIES:

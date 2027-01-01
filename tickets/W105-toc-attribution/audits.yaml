@@ -125,3 +125,33 @@ reviews:
     provisional_conditions: []
     limitations:
     - Current author session. Visual acceptance remains with the operator.
+  - id: delivery-code-c1-r1
+    timestamp: '2027-01-01T19:49:12Z'
+    profile: SDLC
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: e36da05aec5ebc45402465ec58e0dc60a3c37f16
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator delivery-code evaluated true, ready true, no errors at 3d242a9. Four criteria and six tests.
+    - SDLC ticket. Rechecked actual CLI tests first, including source overrides, two presets, literal prefix, identical headings, preservation and negative controls. The sole later test delta resolves the expected inherited manuscript font and retains both full map comparisons. No new harness, doubles, dependencies or CI changes.
+    - Reviewed production diff against approved ownership and configuration. Per-conversion heading occurrence tracking suppresses ambiguous and excluded credits. Typed configuration inherits validated entry typography. Separate Typst state covers ordinary and aligned rows. No title mutation or Office writer changes.
+    - Checked XML escaping, bounded ZIP reads, destination uniqueness, NCX parent handling and propagation before atomic output. Verified real export proofs and EPUBCheck, related acceptance checks and full make test, lint and vulnerability results in validation.org.
+    - Reviewed British defaults, README, configuration, both markup guides, CLI help and architecture. Existing Go and local publishing tools only. No scope departure or installation.
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Current author session. Visual acceptance remains with the operator.
