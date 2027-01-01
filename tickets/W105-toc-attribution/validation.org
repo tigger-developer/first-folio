@@ -4,50 +4,56 @@
 
 * Execution
 
-** RED RT105.1 - Check configuration and regression boundaries :testdef:
+** GREEN RT105.1 - Check configuration and regression boundaries :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-105-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5
-:EVIDENCE: Invalid values overwrote sentinel targets. Global opt-in produced no contributor. Disabled and Office controls preserved existing behaviour.
+:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:EVIDENCE: PASS including both preset routes, invalid settings and target preservation, automatic count, disabled and Office controls. Ordinary layout preserves literal punctuation without a chapter column.
 :END:
 
 - Procedure :: [[file:spec.org::#rt-105-1][RT105.1 - Check configuration and regression boundaries]].
+- Initial RED :: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5. Invalid values overwrote sentinel targets. Global opt-in produced no contributor. Disabled and Office controls preserved existing behaviour.
 
-** RED RT105.2 - Exercise ownership :testdef:
+** GREEN RT105.2 - Exercise ownership :testdef:
 :PROPERTIES:
 :CUSTOM_ID: rt-105-2-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5
-:EVIDENCE: No ambiguity warning and no credit for the cross-file signature.
+:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:EVIDENCE: PASS both readers and publication paths. Orphans, child boundaries, repeated titles, file joins, exclusions and disabled warnings exercised.
 :END:
 
 - Procedure :: [[file:spec.org::#rt-105-2][RT105.2 - Exercise ownership]].
+- Initial RED :: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5. No ambiguity warning and no credit for the cross-file signature.
 
-** RED AT105.1 - Measure print entries :testdef:
+** GREEN AT105.1 - Measure print entries :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-105-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5
-:EVIDENCE: Direct PDF and compiled Typst lacked all four bylines.
+:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:EVIDENCE: PASS direct and compiled print, 9pt italic names, overrides, wrap, aligned numbers, folios and destination checks.
 :END:
 
 - Procedure :: [[file:spec.org::#at-105-1][AT105.1 - Measure print entries]].
+- Initial RED :: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5. Direct PDF and compiled Typst lacked all four bylines.
 
-** RED AT105.2 - Verify EPUB links :testdef:
+** GREEN AT105.2 - Verify EPUB links :testdef:
 :PROPERTIES:
 :CUSTOM_ID: at-105-2-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5
-:EVIDENCE: Visible bylines, navigation names and scoped styles absent. The inert navigation stub accepted missing and duplicate targets.
+:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:EVIDENCE: PASS visible and hidden contents, scoped styles, correct navigation and NCX links. Missing, duplicate and landmark-only matches rejected.
 :END:
 
 - Procedure :: [[file:spec.org::#at-105-2][AT105.2 - Verify EPUB links]].
+- Initial RED :: 0e3fc8b495083dfb1c3d664bffae610243e9e9e5. Visible bylines, navigation names and scoped styles absent. The inert navigation stub accepted missing and duplicate targets.
 
-** AMBER OT105.1 - Check publication proofs :testdef:
+** GREEN OT105.1 - Check publication proofs :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ot-105-1-result
-:REASON: Awaiting built feature candidate.
+:COMMAND: See proof procedure below.
+:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:EVIDENCE: PASS inspected the narrow paperback and verified the EPUB with EPUBCheck 5.3.0. See proof procedure.
 :END:
 
 - Procedure :: [[file:spec.org::#ot-105-1][OT105.1 - Check publication proofs]].
@@ -59,4 +65,16 @@
 :END:
 
 - Procedure :: [[file:spec.org::#ut-105-1][UT105.1 - Read a signed collection]].
-- Review history :: ce1ea2d first reproduced the four failures. Added target and count assertions at 269ddd4. Disabled and count controls passed as preservation checks. The expanded ordinary layout RT105.1 also fails on the published test-only revision with no bylines. Interim implementation exposed undefined state without chapter-number.
+
+* Test and review history
+- RED :: ce1ea2d first reproduced the four failures. Added target and count assertions at 269ddd4. Disabled and count controls passed as preservation checks. Replay at 0e3fc8b included ordinary layout, which lacked credits on baseline and failed with undefined state during implementation.
+- GREEN :: Eight W105 Go tests passed. Related acceptance runs for signature, numbering, contents exclusions and display passed with the folio_acceptance tag. make lint and make vulncheck passed.
+- Method :: Internal author checks. No independent review or reader approval inferred.
+
+* Proof procedure
+- Location :: /var/folders/wn/zk3zl2050rd7qkfgkfzn6rwr0000gp/T/tmp.K35Okh4ug7/proofs/
+- Build :: go build -o "$d/proofs/folio" ./cmd/folio from the feature checkout, with d the parent temporary directory.
+- Publish :: In proofs, run ./folio manuscript book.md signed.pdf and ./folio manuscript book.md signed.epub with adjacent script.yaml. Go 1.27.5, Typst 0.14.2, Pandoc 3.15.
+- Print :: Rendered page one with pdftoppm at 950 pixels high. Reviewed the contents at 594 by 950 pixels. Long italic name wraps under the title column. Page 5 and dots share its final line, no overlap or clipping. pdftohtml places the final credit at top 262 linked to physical page 6. The final raster matches the inspected page byte for byte.
+- Reader :: epubcheck signed.epub under EPUB 3.3 rules gave zero errors and warnings. Folio reported loaded YAML and the generated identifier because the example omits an ISBN and identifier.
+- Additional checks :: case/ordinary.pdf and case/ordinary.epub preserve a literal punctuation prefix with mixed-case bylines beside uppercase entries. The second EPUB also passed EPUBCheck. delimiters.md kept code punctuation in print and escaped the ampersand in reader navigation.

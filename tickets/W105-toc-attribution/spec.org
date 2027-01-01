@@ -252,3 +252,10 @@ Keep working state linear in headings and credit text. Reuse existing package tr
 - Start :: Require explicit design approval and active status. Read the [[file:../../docs/ARCHITECTURE.md][architecture]], existing signature tests, heading exclusions, print TOC layout and EPUB finalizer. Use local Go tests and the existing publication tools.
 - Documentation :: Update the British preset with commented examples and verify US inheritance. Update the configuration guide, Markdown and Org manuscript guides, manuscript help, architecture and README. Qualify the current claim that signatures never affect contents. Show the opt-in, empty prefix, unsigned section and ambiguity diagnostic. Explain the Office boundary and the independent title-page prefix.
 - Evidence :: Record automated and one-off execution during delivery. Provide the operator with the two proofs and a brief reader checklist. Leave visual acceptance to the operator.
+
+* Hands-off mode decision log
+** 2027-01-01T19:10:46Z :hands-off:review:
+*** Scope and proofs
+Use the existing test fixture for a synthetic 5 by 8 inch paperback. No private manuscript edits, installation or deployment. Local proof tools only, estimated additional external service spend zero.
+*** Checkpoint
+Verified print ownership before finishing EPUB navigation. The aligned fixture masked a dependency on chapter numbering. Added an ordinary layout control, replayed RED and reviewed the expanded tests before separating the two Typst states. No change to signed behaviour.
