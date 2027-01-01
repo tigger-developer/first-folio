@@ -100,6 +100,9 @@ author before the subtitle. The default is `false`. Both credits must be
 visible and grouped in print. EPUB follows the selected reading order
 regardless of print alignment.
 
+Use a YAML literal block (`subtitle: |`) to keep line breaks between
+credits in the subtitle. Long lines can still wrap.
+
 ## Publisher logo
 
 PDF, DOCX and ODT place the publisher logo horizontally centred with its lower edge at the bottom margin plus the configured upward offset. The word count retains its independent footer position. An overlap with visible word-count text stops conversion and preserves existing output. The first input determines the directory for relative paths. Omitting the path, disabling the logo or disabling the manuscript title page skips artwork loading.

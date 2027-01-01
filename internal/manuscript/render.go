@@ -1077,7 +1077,7 @@ func caseTransform(text string, mode string) string {
 func escapedMetadata(meta Metadata) Metadata {
 	return Metadata{
 		Title:             escapeTypst(meta.Title),
-		Subtitle:          escapeTypst(meta.Subtitle),
+		Subtitle:          strings.ReplaceAll(escapeTypst(strings.TrimRight(meta.Subtitle, "\r\n")), "\n", " \\\n"),
 		Author:            escapeTypst(meta.Author),
 		AuthorAttribution: escapeTypst(meta.AuthorAttribution),
 		Date:              escapeTypst(meta.Date),

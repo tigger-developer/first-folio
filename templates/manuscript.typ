@@ -434,11 +434,11 @@
   {{end}}
 ]{{end}}
 {{if .SubtitleAlignExpr}}#place({{.SubtitleAlignExpr}}{{if .SubtitleFloatable}}, float: true{{end}})[
-  {{if .Config.Folio.Manuscript.TitlePage.IncludeSubtitle}}#if "{{.Meta.Subtitle}}" != "" [
+  {{if and .Config.Folio.Manuscript.TitlePage.IncludeSubtitle .Meta.Subtitle}}
     #text(
       {{normalFontArgs .Config.Folio.Manuscript.TitlePage.Subtitle.Font}}
     )[#folio-font-stretch({{.Config.Folio.Manuscript.TitlePage.Subtitle.Font.Stretch}}{{caseArg .Config.Folio.Manuscript.TitlePage.Subtitle.Font.Case}})[{{.Meta.Subtitle}}]]
-  ]{{end}}
+  {{end}}
 ]{{end}}
 {{if .AuthorAlignExpr}}#place({{.AuthorAlignExpr}}{{if .AuthorFloatable}}, float: true{{end}})[
   {{if .Config.Folio.Manuscript.TitlePage.IncludeAuthor}}#if "{{.Meta.Author}}" != "" [
