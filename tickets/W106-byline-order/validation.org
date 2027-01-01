@@ -1,0 +1,63 @@
+#+TITLE: W106 - Manuscript byline order verification
+#+SCHEMA: 3
+#+STARTUP: content
+#+OPTIONS: toc:2 num:nil
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT106.1 - Observe both orders in published documents :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-106-1-result
+:COMMAND: go test ./internal/app -run '^TestRT106_1TitleOrder$' -timeout=20m -count=1 -v
+:REVISION: cd3ad7e10e20163f97e98fa5195b45b6c9335bc0
+:EVIDENCE: British Markdown and US Org passed for short and wrapping subtitles, both presets, absent, false and true. Direct and compiled PDF, editable documents, LibreOffice exports and EPUB spine order agreed.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-106-1][RT106.1 published order]]. Commands in the drawers select the cases for replay.
+- 2027-01-01 RED :: On 53dbcca with the new tests, the British EPUB retained subtitle first with the option enabled. Stopped the initial run after the failure.
+- 2027-01-01 GREEN :: Both British cases passed in the full byline run. US Org initially lacked the prefix in both orders. The existing parser ignores =#+ATTRIBUTION=. Both US cases passed on rerun with the supported =--attribution by= option and the selector =^TestRT106_1TitleOrder$/^us-=.
+- Observation :: Compared single-line gaps within 1 pt, wrapping endpoints, native paragraphs and styles, linked EPUB styles, title, creator, language and identifier. Reused native layout comparisons for identical Office exports.
+
+** GREEN RT106.2 - Exercise visibility and independent placement :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-106-2-result
+:COMMAND: go test ./internal/app -run '^TestRT106_2TitleBoundaries$' -timeout=20m -count=1 -v
+:REVISION: cd3ad7e10e20163f97e98fa5195b45b6c9335bc0
+:EVIDENCE: Twelve cases passed across the runs. Missing and hidden roles, anchored credits, an anchored or hidden title and a disabled page retained intended visibility and placement. EPUB ordered the credits independently of print anchors.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-106-2][RT106.2 visibility and placement]].
+- 2027-01-01 RED :: With the author anchored, the EPUB on 53dbcca kept the subtitle first despite the enabled switch.
+- 2027-01-01 GREEN :: Eleven cases passed at 55be9cf. The PDF body assertion missed the punctuation in =BodyProbe.=. After correcting that comparison and checking body text in both native documents and EPUB, the isolated =disabled= case passed at cd3ad7e.
+
+** GREEN RT106.3 - Resolve and validate the winning value :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-106-3-result
+:COMMAND: go test ./internal/app -run '^TestRT106_3TitleConfig$' -count=1 -v
+:REVISION: cd3ad7e10e20163f97e98fa5195b45b6c9335bc0
+:EVIDENCE: First-input overrides and later-input rejection passed. All 40 invalid combinations failed with the field and type diagnostic and preserved existing or absent destinations.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-106-3][RT106.3 effective configuration]].
+- 2027-01-01 RED :: After separating the later-input rejection control, 53dbcca placed the author at 463.53 pt below the subtitle at 413.05 pt. Quoted true was accepted and wrote output.
+- 2027-01-01 GREEN :: Passed in the byline run and again alongside the disabled-page check at 7f996b9. The subsequent test edit only adds disabled-page body checks in native packages.
+
+** AMBER UT106.1 - Assess the byline and credits after wrapping :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-106-1-result
+:REASON: Awaiting operator assessment in the editors and EPUB reader.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-106-1][UT106.1 visual hierarchy]]. Compare both orders with the publisher mark. Select the byline in DOCX and ODT, then enlarge EPUB text until the credits wrap.
+- Proofs :: Synthetic island guide, PDF, DOCX, ODT and EPUB, produced with the W106 byline renderer on 2027-01-01. The title uses XCharter. Local Libertinus Sans embedding was unavailable for chapter text.
+- Record :: Awaiting date, revision, applications, display settings and observations by format.
+
+* Delivery checks
+
+- Authority :: Operator approved W106 manuscript byline order on 2027-01-01 and requested emergency delivery directly on master.
+- Revisions :: Production changes at 194e756. Subsequent commits through cd3ad7e affected tests, their scheduling and contributor guidance. Evidence combines runs of unchanged cases with targeted reruns of corrected checks.
+- Application inventory :: The combined run excluding byline tests timed out after 20 minutes entering the Office heading parity case. A separate run from that case onwards passed. Compared named top-level passes with =go test ./internal/app -list '^Test'= at cd3ad7e. All 266 existing tests passed across the runs. The three byline regressions above bring the inventory to 269.
+- Other packages :: Manuscript and configuration tests passed. Reran the affected manuscript alignment and EPUB selections after refactoring. Remaining packages passed in a separate Go test invocation.
+- Scheduling :: Checked dependencies and inspected =make -n test=. Office, byline and remaining tests have separate mandatory package deadlines. These results come from grouped runs and targeted retries, without a single end-to-end Make run.
+- Static checks :: =make lint=, =golangci-lint run --new-from-rev=53dbcca ./...= and =make vulncheck= passed. No vulnerabilities reported. The final disabled-page test expansion followed the vulnerability scan and passed both lint checks.
