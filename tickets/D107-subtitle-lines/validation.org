@@ -1,0 +1,27 @@
+#+TITLE: D107 - Manuscript subtitle line break verification
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** GREEN RT107.1 - Measure subtitle lines in PDF and compiled Typst :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-107-1-result
+:COMMAND: go test ./internal/app -run '^TestManuscriptSubtitleLines$' -count=1 -v
+:REVISION: 789a019d7a5a282805026dad86cff05c19db75c2
+:EVIDENCE: All four cases passed in direct PDF and compiled Typst. Both credit orders and the anchored subtitle retained explicit breaks. The folded control remained on one line.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-107-1][RT107.1 published subtitle lines]].
+- 2027-01-01 RED :: At fb27931 with test blob 7451324a75c8f69caf6ce856322363bff68699f3, both outputs joined the lines in all three explicit cases. The folded control passed.
+- 2027-01-01 GREEN :: Passed after encoding breaks. Repeated at 789a019 with the RT106.2 anchored subtitle case. All 31 selected manuscript tests matching =Title|Subtitle|RT049|Metadata|Stretch|RT_9_= passed on the same renderer.
+- Checks :: Make lint and vulnerability checks passed. Go lint against fb27931 reported zero new issues. Focused runs only.
+
+** AMBER UT107.1 - Check the original title page :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-107-1-result
+:REASON: Awaiting operator comparison with the original manuscript and logo.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-107-1][UT107.1 original title page]].
+- Supporting evidence :: On 2027-01-01 a local sample at 789a019 with the reported subtitle produced two italic lines, with the afterword below the foreword. Checked extracted text and rendered page. The sample uses illustrative typography and omits the original artwork.

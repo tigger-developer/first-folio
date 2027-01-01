@@ -1,0 +1,31 @@
+#+TITLE: D107 - Manuscript PDF folds literal subtitle lines
+
+* Report
+
+On 2027-01-01 the operator provided a YAML literal subtitle and
+=screenshot-27-01-01-2118-47.png=. The foreword and afterword ran together,
+leaving the final surname alone on the next line. The operator requires a
+break before the afterword. The screenshot's binary version and the last
+working version are unknown.
+
+* Reproduction
+
+Render a Markdown manuscript with the following front matter, on a page
+wide enough to fit both short phrases together.
+
+#+begin_src yaml
+title: Islands
+subtitle: |
+  North Point
+  South Bay
+#+end_src
+
+- Observed :: At fb27931 both the direct PDF and compiled Typst show
+  =North Point South Bay=. EPUB already emitted a break in the operator example.
+- Expected :: =South Bay= begins on the next line, independently of width.
+  The operator supplied this interpretation of literal subtitle metadata.
+  The prior guide documented explicit breaks in copyright credits, without
+  spelling out subtitle behaviour.
+- Impact :: Readers lose the intended separation of contributor credits.
+  No verified source workaround. The failure also occurs in the default
+  order, separately from [[file:../W106-byline-order/spec.org][W106 byline order]].

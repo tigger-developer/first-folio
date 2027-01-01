@@ -1,0 +1,100 @@
+#+TITLE: D107 - Preserve manuscript subtitle line breaks
+#+SCHEMA: 15
+#+SUBTITLE: Emergency defect correction
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+- Outcome :: Each literal subtitle credit begins on its intended line.
+- Before :: Typst folded the newline into a space.
+- After :: Direct PDF and compiled Typst preserve the break.
+- Changes :: Encode internal newlines when rendering subtitle text.
+- Unchanged :: Automatic wrapping, spacing, byline order and other writers.
+- Edge cases :: Folded YAML stays folded. Terminal line endings add no gap.
+- Decision :: Keep the correction in the manuscript Typst renderer.
+- Next step :: Compare the [[#ut-107-1][title page]] with the original screenshot.
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+The operator requested emergency correction on master on 2027-01-01.
+This retrospective record covers the [[file:defect.org][reported loss of an explicit break]]
+in the manuscript subtitle. No new configuration or parser behaviour.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+- [[file:../../docs/work.org::AC2.3 - First Folio reads shared metadata keys][AC2.3 shared subtitle metadata]] and [[file:../../docs/work.org::RT-9.38 - US manuscript title page][RT-9.38 manuscript title matter]].
+- [[file:../W106-byline-order/spec.org::#ac-106-2][AC106.2 paged title flow]] and [[file:../W106-byline-order/spec.org::#ac-106-4][AC106.4 visibility and independent placement]].
+  The [[file:defect.org][operator's literal YAML example]] specifies the missing fidelity check.
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** RT107.1 - Measure subtitle lines in PDF and compiled Typst :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-107-1
+:END:
+
+- Covers :: [[#acceptance-criteria][Metadata, paged flow and independent placement]].
+- Action :: Use the CLI with short literal blocks in both credit orders,
+  a quoted newline with hash characters at top centre and a folded control.
+  Extract page one with Poppler in layout mode for direct PDF and separately
+  compiled Typst.
+- Expected :: Each explicit pair appears once on consecutive lines. Literal
+  hashes survive. The folded control appears once on one line.
+
+** UT107.1 - Check the original title page :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-107-1
+:END:
+
+- Covers :: [[#acceptance-criteria][Manuscript title flow]].
+- Validation method :: User validation.
+- Procedure :: Render the original manuscript with the updated executable
+  and compare the title page with the reported screenshot.
+- Expected :: The afterword starts below the foreword. The byline stays
+  above both credits and the logo remains clear. Record the revision,
+  date and observed layout.
+
+* Edge Cases
+
+Keep the existing placement and font wrappers. A long credit can still wrap.
+A final YAML line ending does not create an empty credit.
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+In [[file:../../internal/manuscript/render.go][escapedMetadata]], trim terminal line endings, escape the subtitle
+and translate internal newlines to Typst hard breaks. Both render paths
+consume that text. The [[file:../../templates/manuscript.typ][template]] tests presence in Go before inserting
+independently placed content, avoiding a second interpolation into a string.
+
+** Architecture and security
+
+The [[file:../../docs/ARCHITECTURE.md::Rendering][rendering boundary]] owns this conversion. Only the renderer adds fixed
+break syntax after escaping. No new access, dependency or persisted state.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+See the [[file:../../docs/config.md][configuration guide]], [[file:../../internal/app/manuscript_subtitle_test.go][CLI regression]] and [[file:validation.org][results]].
+The repeatable regression covers both publication paths. The original book
+layout requires user validation. No separate acceptance harness or external
+integration is involved.
