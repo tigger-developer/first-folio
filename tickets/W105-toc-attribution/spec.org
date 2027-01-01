@@ -26,6 +26,9 @@
 - Keep the existing Markdown and Org markup, book author, headings, running matter and Office outputs.
 
 ** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: summary-edge-cases
+:END:
 - *Multiple signatures* produce one warning and no attribution. A child cannot credit a parent.
 
 ** Decisions
