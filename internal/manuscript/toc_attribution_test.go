@@ -381,3 +381,23 @@ func TestRT105Count(t *testing.T) {
 		}
 	}
 }
+
+func TestRT105OrdinaryLayout(t *testing.T) {
+	dir := t.TempDir()
+	src, out := filepath.Join(dir, "book.md"), filepath.Join(dir, "book.pdf")
+	writeFile(t, src, bylineBook("md"))
+	writeFile(t, filepath.Join(dir, "script.yaml"), `folio:
+  manuscript:
+    title-page: {enabled: false}
+    toc:
+      attribution: {enabled: true, prefix: 'per #["&"]'}
+`)
+	msg, err := epubConvert(t, buildFontCLI(t), dir, src, out)
+	if err != nil {
+		t.Fatal(err, msg)
+	}
+	toc := strings.Join(strings.Fields(strings.Split(creditText(t, out), "\f")[0]), " ")
+	if strings.Count(toc, `per #["&"]`) != 4 || !strings.Contains(toc, `per #["&"] Heloisa Prieto`) {
+		t.Fatal(toc)
+	}
+}
