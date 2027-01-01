@@ -1074,10 +1074,15 @@ func caseTransform(text string, mode string) string {
 	return typstInline(text)
 }
 
+// Preserve internal lines on the title page without adding a trailing YAML break.
+func escapeTitleLines(text string) string {
+	return strings.ReplaceAll(escapeTypst(strings.TrimRight(text, "\r\n")), "\n", " \\\n")
+}
+
 func escapedMetadata(meta Metadata) Metadata {
 	return Metadata{
-		Title:             escapeTypst(meta.Title),
-		Subtitle:          strings.ReplaceAll(escapeTypst(strings.TrimRight(meta.Subtitle, "\r\n")), "\n", " \\\n"),
+		Title:             escapeTitleLines(meta.Title),
+		Subtitle:          escapeTitleLines(meta.Subtitle),
 		Author:            escapeTypst(meta.Author),
 		AuthorAttribution: escapeTypst(meta.AuthorAttribution),
 		Date:              escapeTypst(meta.Date),
