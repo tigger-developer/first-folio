@@ -190,6 +190,9 @@ func checkNativeCredits(t *testing.T, file, ext string, c titleCase, swap bool) 
 	t.Helper()
 	pkg := prosePackage(t, file, ext)
 	body := officeBody(t, pkg, ext)
+	if c.want(swap) == nil && !strings.Contains(body.text(), "BodyProbe") {
+		t.Errorf("%s missing body", file)
+	}
 	for _, marker := range []string{"TitleProbe", "WriterProbe", "CreditProbe"} {
 		if !slices.Contains(c.want(swap), marker) && strings.Contains(strings.ToLower(body.text()), strings.ToLower(marker)) {
 			t.Errorf("%s unexpected %s", file, marker)
@@ -258,9 +261,13 @@ func checkCreditEPUB(t *testing.T, file string, want []string) string {
 		href[item.attr("id")] = path.Join(path.Dir(op), item.attr("href"))
 	}
 	var content string
+	var hasBody bool
 	for _, ref := range pkg.all("itemref") {
 		name := href[ref.attr("idref")]
 		page := officeParseXML(t, files[name])
+		if want == nil && strings.Contains(page.text(), "BodyProbe") {
+			hasBody = true
+		}
 		for _, section := range page.all("section") {
 			if section.attr("id") != "folio-title" {
 				continue
@@ -286,8 +293,8 @@ func checkCreditEPUB(t *testing.T, file string, want []string) string {
 			t.Errorf("%s want %d %s in %q", file, n, key, content)
 		}
 	}
-	if want == nil && content != "" {
-		t.Errorf("unexpected title: %s", content)
+	if want == nil && (content != "" || !hasBody) {
+		t.Errorf("%s disabled title %q, body present %v", file, content, hasBody)
 	}
 	var fields []string
 	for _, tag := range []string{"title", "creator", "language", "identifier"} {
