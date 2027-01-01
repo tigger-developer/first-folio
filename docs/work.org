@@ -78,6 +78,16 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W105 - Derive contents attribution from manuscript signatures :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-105
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2027-01-01
+:END:
+- Scope :: Credit signed parts and chapters in manuscript contents. Leave unsigned entries unchanged.
+- Specification :: Definition pending at =tickets/W105-toc-attribution/spec.org=.
+
 ** REVIEW W104 - Proportional manuscript signature indents :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-104
