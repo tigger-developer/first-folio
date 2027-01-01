@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -261,6 +262,17 @@ func TestAT105Print(t *testing.T) {
 						t.Errorf("leak: %s", contents)
 					}
 					html := commandOutput(t, exec.Command("pdftohtml", "-xml", "-stdout", "-f", "1", "-l", "1", out))
+					if !special {
+						for name, page := range map[string]int{"Heloisa": 2, "Áine": 4, "Jones": 6, "Bell": 8} {
+							re := regexp.MustCompile(fmt.Sprintf(`href="[^"]*#%d">[^\n]*?%s`, page, name))
+							if !re.MatchString(html) || len(pages) < page || !strings.Contains(pages[page-1], name) {
+								t.Errorf("missing destination %s page %d", name, page)
+							}
+						}
+						if !regexp.MustCompile(`FOREWORD .*? 1 MAIN .*? 2 .*? 3 .*? 4 .*? 5 AFTERWORD .*? 7$`).MatchString(contents) {
+							t.Errorf("unexpected folios %q", contents)
+						}
+					}
 					if strings.Contains(html, "href=") == special {
 						t.Errorf("link policy %s", html)
 					}
@@ -286,6 +298,14 @@ func TestAT105EPUB(t *testing.T) {
 
 			out, _ := bylineExport(t, bin, format, "epub", settings, book)
 			op, body, nav, ncx := inspectEpub(t, out)
+			for _, doc := range []string{nav, ncx} {
+				if !strings.Contains(doc, "#folio-heading-4") || !strings.Contains(doc, "#folio-heading-7") {
+					t.Errorf("missing repeated heading targets: %s", doc)
+				}
+			}
+			if !regexp.MustCompile(`#folio-heading-4">1[.] Story by Áine`).MatchString(nav) || !regexp.MustCompile(`(?s)1[.] Story by Áine[^<]*</text>\s*</navLabel>\s*<content src="[^"]*#folio-heading-4"`).MatchString(ncx) {
+				t.Error("wrong signed chapter target")
+			}
 			if op.Creator != "Writer" {
 				t.Error(op.Creator)
 			}
@@ -335,6 +355,29 @@ func TestRT105Disabled(t *testing.T) {
 		_, body, nav, ncx := inspectEpub(t, out)
 		if strings.Contains(nav+ncx, "Heloisa") || strings.Contains(body, "folio-toc-attribution") {
 			t.Error("disabled attribution leaked")
+		}
+	}
+}
+
+func TestRT105Count(t *testing.T) {
+	bin := buildFontCLI(t)
+	dir := t.TempDir()
+	input := filepath.Join(dir, "book.md")
+	writeFile(t, input, strings.Replace(bylineBook("md"), "title: Collected", "title: Collected\nwordcount: auto", 1))
+	var baseline string
+	for _, enabled := range []bool{false, true} {
+		writeFile(t, filepath.Join(dir, "script.yaml"), strings.Replace(bylineSettings, "title-page: {enabled: false}", "title-page: {enabled: true, include-wordcount: true}", 1)+fmt.Sprintf("{enabled: %t}\n", enabled))
+		dst := filepath.Join(dir, fmt.Sprintf("book%t.pdf", enabled))
+		if msg, err := epubConvert(t, bin, dir, input, dst); err != nil {
+			t.Fatal(msg)
+		}
+		text := creditText(t, dst)
+		count := regexp.MustCompile(`[0-9,]+ words`).FindString(text)
+		if !enabled {
+			baseline = count
+		}
+		if count == "" || count != baseline {
+			t.Fatalf("count %q baseline %q", count, baseline)
 		}
 	}
 }
