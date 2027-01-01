@@ -324,7 +324,7 @@ func checkCreditPDF(t *testing.T, file string, c titleCase, swap bool) map[strin
 	tree := officeParseXML(t, []byte(raw))
 	y := map[string]float64{}
 	for _, word := range tree.all("word") {
-		key := strings.ToLower(word.text())
+		key := strings.TrimSuffix(strings.ToLower(word.text()), ".")
 		if !strings.HasSuffix(key, "probe") && key != "by" {
 			continue
 		}
