@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** REVIEW W106 - Place the manuscript byline before the subtitle :feature:
+** ACTIVE W106 - Place the manuscript byline before the subtitle :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-106
 :PRIORITY: UNASSIGNED
