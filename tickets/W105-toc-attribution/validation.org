@@ -1,0 +1,61 @@
+#+TITLE: W105 - Manuscript contents attribution validation
+#+SCHEMA: 3
+#+TODO: AMBER RED | GREEN
+
+* Execution
+
+** RED RT105.1 - Check configuration and regression boundaries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-105-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
+:REVISION: ce1ea2d382d65164bbe8811c210a7efaed6c9c8e
+:EVIDENCE: Invalid values overwrote sentinel targets. Global opt-in produced no contributor. Disabled and Office controls preserved existing behaviour.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-105-1][RT105.1 - Check configuration and regression boundaries]].
+
+** RED RT105.2 - Exercise ownership :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-105-2-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
+:REVISION: ce1ea2d382d65164bbe8811c210a7efaed6c9c8e
+:EVIDENCE: No ambiguity warning and no credit for the cross-file signature.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-105-2][RT105.2 - Exercise ownership]].
+
+** RED AT105.1 - Measure print entries :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-105-1-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
+:REVISION: ce1ea2d382d65164bbe8811c210a7efaed6c9c8e
+:EVIDENCE: Direct PDF and compiled Typst lacked all four bylines.
+:END:
+
+- Procedure :: [[file:spec.org::#at-105-1][AT105.1 - Measure print entries]].
+
+** RED AT105.2 - Verify EPUB links :testdef:
+:PROPERTIES:
+:CUSTOM_ID: at-105-2-result
+:COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
+:REVISION: ce1ea2d382d65164bbe8811c210a7efaed6c9c8e
+:EVIDENCE: Visible bylines, navigation names and scoped styles absent. The inert navigation stub accepted missing and duplicate targets.
+:END:
+
+- Procedure :: [[file:spec.org::#at-105-2][AT105.2 - Verify EPUB links]].
+
+** AMBER OT105.1 - Check publication proofs :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ot-105-1-result
+:REASON: Awaiting built feature candidate.
+:END:
+
+- Procedure :: [[file:spec.org::#ot-105-1][OT105.1 - Check publication proofs]].
+
+** AMBER UT105.1 - Read a signed collection :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-105-1-result
+:REASON: Operator print and reader assessment pending.
+:END:
+
+- Procedure :: [[file:spec.org::#ut-105-1][UT105.1 - Read a signed collection]].
