@@ -8,7 +8,7 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-105-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:REVISION: e36da05aec5ebc45402465ec58e0dc60a3c37f16
 :EVIDENCE: PASS including both preset routes, invalid settings and target preservation, automatic count, disabled and Office controls. Ordinary layout preserves literal punctuation without a chapter column.
 :END:
 
@@ -19,7 +19,7 @@
 :PROPERTIES:
 :CUSTOM_ID: rt-105-2-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:REVISION: e36da05aec5ebc45402465ec58e0dc60a3c37f16
 :EVIDENCE: PASS both readers and publication paths. Orphans, child boundaries, repeated titles, file joins, exclusions and disabled warnings exercised.
 :END:
 
@@ -30,7 +30,7 @@
 :PROPERTIES:
 :CUSTOM_ID: at-105-1-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:REVISION: e36da05aec5ebc45402465ec58e0dc60a3c37f16
 :EVIDENCE: PASS direct and compiled print, 9pt italic names, overrides, wrap, aligned numbers, folios and destination checks.
 :END:
 
@@ -41,7 +41,7 @@
 :PROPERTIES:
 :CUSTOM_ID: at-105-2-result
 :COMMAND: go test -tags folio_acceptance ./internal/manuscript -run 'Test(AT|RT)105' -count=1 -v
-:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:REVISION: e36da05aec5ebc45402465ec58e0dc60a3c37f16
 :EVIDENCE: PASS visible and hidden contents, scoped styles, correct navigation and NCX links. Missing, duplicate and landmark-only matches rejected.
 :END:
 
@@ -52,7 +52,7 @@
 :PROPERTIES:
 :CUSTOM_ID: ot-105-1-result
 :COMMAND: See proof procedure below.
-:REVISION: e42578f6a1f503e593f2f38c2353d9bd8cee4893
+:REVISION: e36da05aec5ebc45402465ec58e0dc60a3c37f16
 :EVIDENCE: PASS inspected the narrow paperback and verified the EPUB with EPUBCheck 5.3.0. See proof procedure.
 :END:
 
@@ -78,3 +78,8 @@
 - Print :: Rendered page one with pdftoppm at 950 pixels high. Reviewed the contents at 594 by 950 pixels. Long italic name wraps under the title column. Page 5 and dots share its final line, no overlap or clipping. pdftohtml places the final credit at top 262 linked to physical page 6. The final raster matches the inspected page byte for byte.
 - Reader :: epubcheck signed.epub under EPUB 3.3 rules gave zero errors and warnings. Folio reported loaded YAML and the generated identifier because the example omits an ISBN and identifier.
 - Additional checks :: case/ordinary.pdf and case/ordinary.epub preserve a literal punctuation prefix with mixed-case bylines beside uppercase entries. The second EPUB also passed EPUBCheck. delimiters.md kept code punctuation in print and escaped the ampersand in reader navigation.
+
+* Regression rerun
+- First pass :: The shared British preset assertion still expected partial attribution typography. All other packages passed. Commit e36da05 updates only the test expectation for the inherited manuscript role. It preserves the full comparison for both installed and copied presets.
+- Final pass :: make test passed all packages at e36da05, including app in 976.565s and manuscript in 212.504s. make lint, make vulncheck and the eight targeted tests passed again.
+- Provenance :: Proofs and related acceptance run at e42578f6a1f503e593f2f38c2353d9bd8cee4893 remain applicable. Only internal/config/font_test.go changed afterwards.
