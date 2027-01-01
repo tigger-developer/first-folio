@@ -32,3 +32,36 @@ reviews:
     provisional_conditions: []
     limitations:
     - Definition only. Reader appearance requires operator validation. Editable TOC attribution excluded. No implementation evidence claimed.
+  - id: test-code-c1-r1
+    timestamp: '2027-01-01T19:14:34Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: ce1ea2d382d65164bbe8811c210a7efaed6c9c8e
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: FAIL
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator test-code evaluated true, ready true, no errors at bc04d93. Four criteria and six tests.
+    - Reviewed CLI fixtures and measured failures across print, navigation, configuration and ownership. Inert navigation stub enables negative target checks. Existing Go test infrastructure only.
+    findings:
+      - id: F1
+        severity: blocking
+        location: internal/manuscript/toc_attribution_test.go TestAT105Print and TestAT105EPUB
+        requirement: Verify destination identity and control isolation
+        evidence: Link presence and label counts alone would miss a byline linked to the wrong heading. The print test lacks a count comparison.
+        required_correction: Check actual destinations and compare automatic word count with the disabled control.
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+    - Current author session. Visual acceptance remains with the operator.
