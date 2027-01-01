@@ -1,4 +1,4 @@
-#+TITLE: D107 - Preserve manuscript subtitle line breaks
+#+TITLE: D107 - Preserve manuscript title and subtitle line breaks
 #+SCHEMA: 15
 #+SUBTITLE: Emergency defect correction
 #+STARTUP: overview
@@ -9,10 +9,10 @@
 :CUSTOM_ID: summary
 :END:
 
-- Outcome :: Each literal subtitle credit begins on its intended line.
+- Outcome :: Each literal title line or subtitle credit starts on its intended line.
 - Before :: Typst folded the newline into a space.
 - After :: Direct PDF and compiled Typst preserve the break.
-- Changes :: Encode internal newlines when rendering subtitle text.
+- Changes :: Encode internal newlines in title and subtitle text.
 - Unchanged :: Automatic wrapping, spacing, byline order and other writers.
 - Edge cases :: Folded YAML stays folded. Terminal line endings add no gap.
 - Decision :: Keep the correction in the manuscript Typst renderer.
@@ -27,14 +27,16 @@
 
 The operator requested emergency correction on master on 2027-01-01.
 This retrospective record covers the [[file:defect.org][reported loss of an explicit break]]
-in the manuscript subtitle. No new configuration or parser behaviour.
+in the manuscript subtitle. On the same date the operator authorized the
+same correction for the title under this ticket. No new configuration or
+parser behaviour.
 
 * Acceptance Criteria
 :PROPERTIES:
 :CUSTOM_ID: acceptance-criteria
 :END:
 
-- [[file:../../docs/work.org::AC2.3 - First Folio reads shared metadata keys][AC2.3 shared subtitle metadata]] and [[file:../../docs/work.org::RT-9.38 - US manuscript title page][RT-9.38 manuscript title matter]].
+- [[file:../../docs/work.org::AC2.3 - First Folio reads shared metadata keys][AC2.3 shared title and subtitle metadata]] and [[file:../../docs/work.org::RT-9.38 - US manuscript title page][RT-9.38 manuscript title matter]].
 - [[file:../W106-byline-order/spec.org::#ac-106-2][AC106.2 paged title flow]] and [[file:../W106-byline-order/spec.org::#ac-106-4][AC106.4 visibility and independent placement]].
   The [[file:defect.org][operator's literal YAML example]] specifies the missing fidelity check.
 
@@ -56,6 +58,17 @@ in the manuscript subtitle. No new configuration or parser behaviour.
 - Expected :: Each explicit pair appears once on consecutive lines. Literal
   hashes survive. The folded control appears once on one line.
 
+** RT107.2 - Measure title lines in PDF and compiled Typst :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-107-2
+:END:
+
+- Covers :: [[#acceptance-criteria][Title metadata and placement]].
+- Action :: Repeat [[#rt-107-1][RT107.1 subtitle checks]] on the title with a separate subtitle.
+  Place the title at top centre for the quoted case.
+- Expected :: Both outputs preserve the two title lines and literal hashes.
+  Only the folded control joins the phrases.
+
 ** UT107.1 - Check the original title page :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ut-107-1
@@ -68,6 +81,9 @@ in the manuscript subtitle. No new configuration or parser behaviour.
 - Expected :: The afterword starts below the foreword. The byline stays
   above both credits and the logo remains clear. Record the revision,
   date and observed layout.
+- Part edition :: Repeat with the literal title and single subtitle. The
+  part label begins on a fresh line in title styling, even if the first
+  line wraps. The subtitle remains separate below it.
 
 * Edge Cases
 
@@ -79,8 +95,9 @@ A final YAML line ending does not create an empty credit.
 :CUSTOM_ID: solution-design
 :END:
 
-In [[file:../../internal/manuscript/render.go][escapedMetadata]], trim terminal line endings, escape the subtitle
-and translate internal newlines to Typst hard breaks. Both render paths
+In [[file:../../internal/manuscript/render.go][escapedMetadata]], use =escapeTitleLines= for both title and subtitle.
+Trim terminal line endings, escape the text and translate internal newlines
+to Typst hard breaks. Running matter still uses original metadata. Both render paths
 consume that text. The [[file:../../templates/manuscript.typ][template]] tests presence in Go before inserting
 independently placed content, avoiding a second interpolation into a string.
 

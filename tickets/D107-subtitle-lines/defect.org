@@ -1,4 +1,4 @@
-#+TITLE: D107 - Manuscript PDF folds literal subtitle lines
+#+TITLE: D107 - Manuscript PDF folds literal title and subtitle lines
 
 * Report
 
@@ -29,3 +29,14 @@ subtitle: |
 - Impact :: Readers lose the intended separation of contributor credits.
   No verified source workaround. The failure also occurs in the default
   order, separately from [[file:../W106-byline-order/spec.org][W106 byline order]].
+
+* Title report, 2027-01-01
+
+The operator extended this ticket to the title. In the supplied literal
+block, the part label starts on a new line. The operator screenshot
+=screenshot-27-01-01-2323-37.png= shows the final title word and part
+label together, obscuring that separation. The screenshot version is unknown.
+
+At c76a881 the same short phrases above in =title= instead of =subtitle=
+also appeared together in both PDF paths. The expected break must remain
+even when the preceding text wraps naturally.

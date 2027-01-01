@@ -1,4 +1,4 @@
-#+TITLE: D107 - Manuscript subtitle line break verification
+#+TITLE: D107 - Manuscript title and subtitle line break verification
 #+SCHEMA: 3
 #+TODO: AMBER RED | GREEN
 
@@ -17,6 +17,21 @@
 - 2027-01-01 GREEN :: Passed after encoding breaks. Repeated at 789a019 with the RT106.2 anchored subtitle case. All 31 selected manuscript tests matching =Title|Subtitle|RT049|Metadata|Stretch|RT_9_= passed on the same renderer.
 - Checks :: Make lint and vulnerability checks passed. Go lint against fb27931 reported zero new issues. Focused runs only.
 
+** GREEN RT107.2 - Measure title lines in PDF and compiled Typst :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-107-2-result
+:COMMAND: go test ./internal/app -run '^TestManuscript(Title|Subtitle)Lines$' -count=1 -v
+:REVISION: 1abe55c9bd22009e2bfb45de17384b8c234fe9a7
+:EVIDENCE: All four title cases and all four subtitle cases passed on direct PDF and compiled Typst.
+:END:
+
+- Procedure :: [[file:spec.org::#rt-107-2][RT107.2 title lines]].
+- 2027-01-01 RED :: At c76a881 with test blob f3388a53c49f048796141803e8ee841976f7658d,
+  all three explicit title cases folded on both routes. The folded control passed.
+- 2027-01-01 GREEN :: Both line tests and 94 manuscript tests matching
+  =Title|Subtitle|RT049|Metadata|Stretch|RT_9_|RT_15_= passed. Make lint,
+  Go lint on the change and vulnerability checks passed. Focused runs only.
+
 ** AMBER UT107.1 - Check the original title page :testdef:
 :PROPERTIES:
 :CUSTOM_ID: ut-107-1-result
@@ -25,3 +40,4 @@
 
 - Procedure :: [[file:spec.org::#ut-107-1][UT107.1 original title page]].
 - Supporting evidence :: On 2027-01-01 a local sample at 789a019 with the reported subtitle produced two italic lines, with the afterword below the foreword. Checked extracted text and rendered page. The sample uses illustrative typography and omits the original artwork.
+- Part edition :: On 2027-01-01 at 1abe55c the reported literal title produced a separate part line above the italic subtitle in a sample PDF. Checked extracted text and the rendered page with illustrative settings and no original logo.

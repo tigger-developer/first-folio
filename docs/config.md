@@ -1,6 +1,6 @@
 ---
 title: Configuration
-version: "0.63"
+version: "0.64"
 last-updated: 2027-01-01
 ---
 
@@ -1023,6 +1023,20 @@ Rendered outcomes for the source above with the config above:
 
 `folio.manuscript.part.skip-header`, `part.skip-footer`, `chapter.skip-header`, and `chapter.skip-footer` (all default `false`) suppress the corresponding running header or footer on any page that renders the corresponding heading. Combined with a heading that has `page-break-before: true`, this cleanly hides the header/footer on the dedicated part or chapter page; combined with a heading that shares a page with a chapter, this hides the header/footer for that shared page.
 
+### Manuscript title line breaks
+
+Use a literal block to start a part label on a new title line in PDF
+and Typst. Each line can still wrap to fit the available width.
+
+```yaml
+title: |
+  The Islands
+  Part One
+subtitle: The Crossing
+```
+
+The part label keeps the title font. The subtitle retains its own style.
+
 ### Manuscript subtitle line breaks
 
 Use a YAML literal block to start each credit on its own line in the
@@ -1320,6 +1334,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.64 (2027-01-01) Explain literal line breaks in manuscript titles.
 - 0.63 (2027-01-01) Explain literal line breaks in manuscript subtitles.
 - 0.62 (2027-01-01) Document manuscript byline order in print and EPUB.
 - 0.61 (2027-01-01) Document optional contents bylines from signatures.

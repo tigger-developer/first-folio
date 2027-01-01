@@ -100,8 +100,8 @@ author before the subtitle. The default is `false`. Both credits must be
 visible and grouped in print. EPUB follows the selected reading order
 regardless of print alignment.
 
-Use a YAML literal block (`subtitle: |`) to keep line breaks between
-credits in the subtitle. Long lines can still wrap.
+Use a YAML literal block (`title: |` or `subtitle: |`) to keep line breaks
+before a part label or between credits. Long lines can still wrap.
 
 ## Publisher logo
 
