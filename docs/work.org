@@ -78,6 +78,16 @@ classification; it is provenance, not current state.
 
 * Work items
 
+** TODO W106 - Place the manuscript byline before the subtitle :feature:
+:PROPERTIES:
+:CUSTOM_ID: w-106
+:PRIORITY: UNASSIGNED
+:SOURCE: operator
+:CREATED: 2027-01-01
+:END:
+- Scope :: Optional byline first within manuscript title matter. Definition pending.
+- Specification :: =tickets/W106-byline-order/spec.org=.
+
 ** ACTIVE W105 - Derive contents attribution from manuscript signatures :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-105
