@@ -55,11 +55,12 @@ func (c titleCase) config(value string) string {
 	s := creditConfig + "      author:\n        font: {family: XCharter, size: 12pt, case: upper}\n      subtitle:\n        font: {family: XCharter, size: 12pt, style: italic}\n"
 	for _, line := range strings.Fields(c.settings) {
 		key, val, _ := strings.Cut(line, "=")
-		if key == "author" || key == "subtitle" {
+		switch key {
+		case "author", "subtitle":
 			s = strings.Replace(s, key+":\n", key+":\n        align: "+val+"\n", 1)
-		} else if key == "title" {
+		case "title":
 			s += "      title: {align: " + val + "}\n"
-		} else {
+		default:
 			s += "      " + key + ": " + val + "\n"
 		}
 	}
