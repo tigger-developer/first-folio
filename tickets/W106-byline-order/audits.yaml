@@ -35,3 +35,62 @@ reviews:
     provisional_conditions: []
     limitations:
       - "Definition only. No executable tests, implementation, editor checks or reader validation performed."
+  - id: delivery-code-c1-r1
+    timestamp: "2027-01-01T21:18:20Z"
+    profile: emergency
+    gate: delivery-code
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "543ba0249e4c066d13e6aa89a3780bb64968a789"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Emergency code audit covering the implemented tests first, production code and affected documentation"
+      - "Project profile, REVIEW, SELF-AUDIT, AUDITS, EMERGENCY, TESTING, SECURITY, ARCHITECTURE, CODING and DOCUMENTATION"
+    evidence:
+      - "Delivery readiness passed with three GREEN regressions and one AMBER user test. Reviewed the change since 53dbcca against the approved byline order and direct master request."
+      - "Reviewed manuscript_byline_test.go with existing CLI, isolated writer and native package helpers. Assertions cover actual page geometry, wrapping, editable styles, EPUB spine order, visibility, configuration precedence and preserved destinations. No new harness or external simulation."
+      - "Traced the merged Boolean check before typed decoding. The shared credit pair retains spacing by slot, safe Typst text and separate native roles. EPUB changes only a local configuration copy. No new path, trust boundary, mutable shared state or dependency."
+      - "Compared British defaults, inherited US options, command help and configuration examples. Make selectors partition the suite without relaxing deadlines. Validation records the timeout, subsequent passes and static checks."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Grouped execution and targeted retries. Editor and reader judgement remains with the operator."
+  - id: definition-c1-r2
+    timestamp: "2027-01-01T21:18:30Z"
+    profile: emergency
+    gate: definition
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "543ba0249e4c066d13e6aa89a3780bb64968a789"
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Retrospective emergency definition review including ISSUES, ORGMODE and ORG-SCHEMA"
+      - "Project profile, REVIEW, SELF-AUDIT, AUDITS, EMERGENCY, TESTING, SECURITY, ARCHITECTURE, CODING and DOCUMENTATION"
+    evidence:
+      - "Reconciled the approved order with the current specification, validation, configuration guide and implementation. Vision goals 3 and 6 and the established configuration, native rendering and EPUB boundaries remain intact."
+      - "All five criteria retain reciprocal coverage through the three CLI regressions and the visual user test. The synopsis and design agree on eligibility, spacing, attribution, independent print placement, EPUB order and fail-before-write behaviour."
+      - "The revised fixtures reflect later-input rejection, the Org attribution option and native layout comparisons. No new parser feature, positioning model, harness or product scope. No unresolved annotations or earlier findings."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "The retrospective assessment does not establish operator acceptance of the proofs."

@@ -78,7 +78,7 @@ classification; it is provenance, not current state.
 
 * Work items
 
-** ACTIVE W106 - Place the manuscript byline before the subtitle :feature:
+** REVIEW W106 - Place the manuscript byline before the subtitle :feature:
 :PROPERTIES:
 :CUSTOM_ID: w-106
 :PRIORITY: UNASSIGNED
@@ -87,7 +87,7 @@ classification; it is provenance, not current state.
 :END:
 - Scope :: Optionally place the byline before the subtitle in grouped print layouts and EPUB reading order.
 - Specification :: [[file:../tickets/W106-byline-order/spec.org][Manuscript byline order]].
-- Evidence :: [[file:../tickets/W106-byline-order/audits.yaml][Definition review]].
+- Evidence :: [[file:../tickets/W106-byline-order/audits.yaml][Definition and delivery self-reviews]] and [[file:../tickets/W106-byline-order/validation.org][validation and proofs]]. Operator print, editor and reader review pending.
 
 ** REVIEW W105 - Derive contents attribution from manuscript signatures :feature:
 :PROPERTIES:
