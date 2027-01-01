@@ -34,7 +34,7 @@ func verifyArtworkMember(r *zip.Reader, member, ref string, asset *publisherAsse
 	return err == nil && bytes.Equal(data, asset.Data)
 }
 
-func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwork epubArtwork, neutralNavigation bool) ([]byte, error) {
+func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwork epubArtwork, neutralNavigation bool, credits map[int]string) ([]byte, error) {
 	r, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
 	if err != nil {
 		return nil, err
@@ -55,9 +55,16 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwo
 	if err := verifyEPUBIdentity(r, identifier); err != nil {
 		return nil, err
 	}
-	back, landmarks, err := epubNavigation(r)
+	byID, targets := map[string]string{}, map[string]string{}
+	for i, name := range credits {
+		byID[fmt.Sprintf("folio-heading-%d", i)] = name
+	}
+	back, landmarks, err := epubNavigation(r, byID, targets)
 	if err != nil {
 		return nil, err
+	}
+	if len(byID) != len(targets) {
+		return nil, fmt.Errorf("missing EPUB attribution destination")
 	}
 	coverFound, logoFound := artwork.cover == nil, artwork.logo == nil
 	var dst bytes.Buffer
@@ -88,6 +95,12 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwo
 			data = epubAssumedMetadata.ReplaceAll(data, nil)
 			if !hasDate {
 				data = epubGeneratedDate.ReplaceAll(data, nil)
+			}
+		}
+		if len(targets) > 0 && (path.Base(f.Name) == "nav.xhtml" || path.Ext(f.Name) == ".ncx") {
+			data, err = attributeNavigation(data, f.Name, targets)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", f.Name, err)
 			}
 		}
 		if neutralNavigation && (path.Base(f.Name) == "nav.xhtml" || path.Ext(f.Name) == ".ncx") {
@@ -242,7 +255,7 @@ func finalizeEPUB(raw []byte, alt string, hasDate bool, identifier string, artwo
 }
 
 // Add navigation that Pandoc's EPUB writer omits, using its emitted IDs and paths.
-func epubNavigation(r *zip.Reader) (map[string]string, map[string]string, error) {
+func epubNavigation(r *zip.Reader, byID, targets map[string]string) (map[string]string, map[string]string, error) {
 	back := map[string]string{}
 	landmarks := map[string]string{}
 	for _, f := range r.File {
@@ -280,6 +293,14 @@ func epubNavigation(r *zip.Reader) (map[string]string, map[string]string, error)
 				case "type":
 					kind = a.Value
 				}
+			}
+			if credit, ok := byID[id]; ok {
+				if credit == "" {
+					member.Close()
+					return nil, nil, fmt.Errorf("duplicate EPUB attribution destination %s", id)
+				}
+				targets[f.Name+"#"+id] = credit
+				byID[id] = ""
 			}
 			if kind == "noteref" && id != "" {
 				base, frag, ok := strings.Cut(href, "#")

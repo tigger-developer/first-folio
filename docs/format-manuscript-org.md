@@ -1,7 +1,7 @@
 ---
 title: Org-mode Manuscript Format
-version: "0.12"
-last-updated: 2026-12-24
+version: "0.13"
+last-updated: 2027-01-01
 ---
 
 # Org-mode Manuscript Format
@@ -96,8 +96,10 @@ Use inline formatting and absolute HTTP or HTTPS links. Keep headings,
 lists, images, footnotes and nested blocks outside the signature.
 Use an Org source block to print the delimiters literally.
 
-**Signatures contribute no automatic words** and leave book authorship and
-contents unchanged. PDF and exported Typst keep the closing paragraph with
+**Signatures contribute no automatic words** and leave book authorship unchanged.
+With [contents bylines](config.md#contents-bylines) enabled, the first non-empty
+line credits the immediately preceding part or chapter. A deeper heading ends
+that association. Unsigned entries keep their usual text. PDF and exported Typst keep the closing paragraph with
 the credit when both fit on a fresh page. A longer paragraph can flow, and
 a credit taller than a page can split. DOCX and ODT use an editable paragraph.
 Office and EPUB readers decide where to break pages.
@@ -134,6 +136,7 @@ This planning note is excluded.
 
 ## Revision History
 
+- 0.13 (2027-01-01) Document optional contents bylines from signatures.
 - 0.12 (2026-12-24) Show Org signatures and their layout.
 
 - 0.10, 2026-12-02: Exclude level-one embedded letter subtrees independently in every Org manuscript input.

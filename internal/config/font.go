@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Font is the complete effective value shared by every configurable text role.
@@ -169,6 +170,9 @@ func validateFonts(data map[string]any, mode Mode) error {
 		}
 	}
 	if mode == ModeManuscript {
+		if err := cfg.validateAttribution(); err != nil {
+			return err
+		}
 		const path = "folio.manuscript.code-block.font"
 		if raw, present := cfg.Get(path); present {
 			partial, ok := raw.(map[string]any)
@@ -414,4 +418,42 @@ func (f Font) Display(value string) string {
 	default:
 		return value
 	}
+}
+
+func (c Config) validateAttribution() error {
+	const path = "folio.manuscript.toc.attribution"
+	value, _ := c.Get(path)
+	block, ok := value.(map[string]any)
+	if !ok {
+		return fmt.Errorf("%s must be a mapping", path)
+	}
+	for key, v := range block {
+		field := path + "." + key
+		switch key {
+		case "enabled", "parts", "chapters":
+			if _, ok := v.(bool); !ok {
+				return fmt.Errorf("%s must be a boolean", field)
+			}
+		case "prefix":
+			s, ok := v.(string)
+			if !ok || strings.IndexFunc(s, unicode.IsControl) >= 0 {
+				return fmt.Errorf("%s must be a single-line string", field)
+			}
+		case "font":
+			partial, ok := v.(map[string]any)
+			if !ok {
+				return fmt.Errorf("%s must be a mapping", field)
+			}
+			parent, _ := c.Get("folio.manuscript.toc.font")
+			child := maps.Clone(parent.(map[string]any))
+			maps.Copy(child, partial)
+			if err := validateFontBlock(field, child); err != nil {
+				return err
+			}
+			block[key] = child
+		default:
+			return fmt.Errorf("%s is unknown", field)
+		}
+	}
+	return nil
 }

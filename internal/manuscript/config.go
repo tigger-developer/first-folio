@@ -283,7 +283,16 @@ type TOCChapterNumber struct {
 	Gap    string `yaml:"gap"`
 }
 
+type AttributionConfig struct {
+	Enabled  bool       `yaml:"enabled"`
+	Parts    bool       `yaml:"parts"`
+	Chapters bool       `yaml:"chapters"`
+	Prefix   string     `yaml:"prefix"`
+	Font     FontConfig `yaml:"font"`
+}
+
 type TOCConfig struct {
+	Attribution     AttributionConfig `yaml:"attribution"`
 	Leader          *TOCLeader        `yaml:"leader"`
 	ChapterNumber   *TOCChapterNumber `yaml:"chapter-number"`
 	SectionMargins  `yaml:",inline"`

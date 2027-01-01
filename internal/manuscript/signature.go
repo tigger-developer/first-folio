@@ -213,7 +213,14 @@ func (s signatures) restore(blocks []Block, format string, style SignatureConfig
 			if err != nil {
 				return nil, err
 			}
-			result = append(result, Block{Kind: "signature", Text: text, AttachSignature: attach})
+			name := c.nodes
+			for i, node := range name {
+				if node.Type == "LineBreak" {
+					name = name[:i]
+					break
+				}
+			}
+			result = append(result, Block{Kind: "signature", SignatureName: officeInlineText(name), Text: text, AttachSignature: attach})
 			b.ChapterOpening = false
 			start = i + 1
 		}

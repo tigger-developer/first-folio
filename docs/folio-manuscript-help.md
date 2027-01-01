@@ -143,3 +143,12 @@ in Org. The heading and its descendants stay in reading order, with their
 usual numbering, links, PDF bookmarks and Office heading navigation. Generated
 contents omit the branch, including the EPUB reader menu. Use `noexport` to
 remove the branch from the book altogether.
+
+### Credit contributors in the contents
+
+Set `folio.manuscript.toc.attribution.enabled: true` in the nested YAML
+configuration for PDF, Typst and EPUB. A single signature directly under
+a listed part or chapter supplies its first non-empty line. Unsigned entries
+stay unchanged. Multiple signatures produce a warning and no byline.
+Use `prefix: ""` inside `attribution` to omit "by". The title-page prefix
+and Office contents are independent.

@@ -1,7 +1,7 @@
 ---
 title: First Folio
-version: "1.22"
-last-updated: 2026-12-26
+version: "1.23"
+last-updated: 2027-01-01
 ---
 
 # First Folio
@@ -63,7 +63,8 @@ applies the same exclusion to each physical input before joining chapter files.
 Sign a foreword with a [Markdown signature div](docs/format-manuscript-markdown.md#sign-a-foreword)
 or an [Org signature block](docs/format-manuscript-org.md#sign-a-foreword).
 The credit defaults to right alignment, retains deliberate line breaks and
-adds no words to the automatic count. See [signature typography](docs/config.md#manuscript-signatures).
+adds no words to the automatic count. Enable [contents bylines](docs/config.md#contents-bylines)
+to show **FOREWORD** *by Heloisa Prieto* while keeping the heading **FOREWORD**. See [signature typography](docs/config.md#manuscript-signatures).
 
 Set manuscript metadata to `wordcount: auto` or `#+WORDCOUNT: auto` to count
 ordinary prose and block quotations for PDF, DOCX and ODT title matter. Configure
@@ -307,6 +308,7 @@ make vulncheck # Go dependency and reachable-code vulnerability gate
 
 ## Documentation History
 
+- 1.23 (2027-01-01) Document optional contents bylines from signatures.
 - 1.22 (2026-12-26) Document bundled XCharter and face selection.
 - 1.21 (2026-12-24) Link manuscript signature syntax and layout.
 

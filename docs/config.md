@@ -1,7 +1,7 @@
 ---
 title: Configuration
-version: "0.60"
-last-updated: 2026-12-28
+version: "0.61"
+last-updated: 2027-01-01
 ---
 
 # Configuration
@@ -1116,6 +1116,45 @@ Org uses file configuration. EPUB keeps the reader's family unless you set
 a signature family explicitly and Folio can embed it. Readers may override
 styling and pagination.
 
+### Contents bylines
+
+Set **`folio.manuscript.toc.attribution.enabled`** to `true` for PDF,
+exported Typst and EPUB. Both presets default to off. This example enables
+the feature and shows the remaining defaults.
+
+```yaml
+folio:
+  manuscript:
+    toc:
+      attribution:
+        enabled: true
+        parts: true
+        chapters: true
+        prefix: "by"
+        font:
+          weight: regular
+          style: italic
+          size: 0.9em
+          case: as-written
+```
+
+A foreword signed by Heloisa Prieto can appear as **FOREWORD** *by Heloisa Prieto*.
+An unsigned chapter stays unchanged. Set `prefix: ""` for the name alone.
+The title-page author prefix is independent. The usual cascade applies by
+field. Font overrides inherit the contents entry font, so 0.9em on a 10pt
+entry gives 9pt even when the part title is bold.
+
+Folio takes the first non-empty line of one [signature](#manuscript-signatures)
+under the latest heading. A chapter never credits its part. Any heading,
+including a deeper or hidden one, starts a new association. A file boundary
+alone changes nothing. A part with chapter layout still uses `parts`.
+Two or more signatures under one eligible heading produce one warning and
+no byline. Both signatures remain in the text.
+
+**EPUB reader navigation** keeps the plain credit even when the visible
+contents page is off. Hidden entries stay hidden. DOCX and ODT fields,
+book authorship, running text and automatic word counts stay unchanged.
+
 ### Automatic manuscript word counts
 
 Set the final resolved metadata value to `wordcount: auto` or
@@ -1243,6 +1282,7 @@ At non-100% stretch, First Folio supplies English discretionary break points fro
 
 ## Changelog
 
+- 0.61 (2027-01-01) Document optional contents bylines from signatures.
 - 0.60 (2026-12-28) Document signature indents relative to paragraph width.
 - 0.59 (2026-12-26) Explain how to include or omit ISBN label punctuation.
 - 0.58 (2026-12-26) Document bundled XCharter and face selection.
