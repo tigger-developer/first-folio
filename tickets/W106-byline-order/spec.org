@@ -1,0 +1,352 @@
+#+TITLE: W106 - Place the manuscript byline before the subtitle
+#+SCHEMA: 15
+#+SUBTITLE: Unified change specification
+#+STARTUP: overview
+#+OPTIONS: toc:2 num:nil
+#+OPERATOR_SIGNOFF: PENDING
+
+* Synopsis
+:PROPERTIES:
+:CUSTOM_ID: summary
+:END:
+
+** Outcome
+
+- A book can put the *author directly below the title*, followed by
+  foreword and afterword credits in the subtitle.
+
+** Before
+
+- The grouped title block puts the *subtitle before the byline*.
+
+** After
+
+- Typst, PDF, DOCX and ODT can *reverse the grouped credits*.
+- EPUB puts the *byline first in reading order*, even after reflow.
+
+** Changes
+
+- Set =folio.manuscript.title-page.author-before-subtitle= to =true=.
+  The default is *false* in both manuscript styles.
+
+** Unchanged
+
+- Keep role fonts, attribution, automatic wrapping and spacing by position.
+- Preserve book metadata, logos, covers, other title matter and script layouts.
+
+** Edge cases
+:PROPERTIES:
+:CUSTOM_ID: synopsis-edge-cases
+:END:
+
+- Absent or hidden credits leave *no extra space*. Disabled pages stay off.
+- Independent credit placement preserves *existing print layout*.
+- Invalid effective values *stop conversion and dry run* before output.
+
+** Decisions
+
+- Use one shared ordering rule. EPUB *ignores print anchors*.
+
+** Next step
+
+- Review and sign off the definition before [[#delivery-handoff][delivery]].
+
+-----
+
+* Context
+:PROPERTIES:
+:CUSTOM_ID: context
+:END:
+
+** Problem
+
+A subtitle can credit a foreword and an afterword. In the current title
+block those credits *separate the work from its author*. Moving text to a
+page anchor cannot specify reading order in a reflowable book.
+
+** Outcome
+
+One manuscript setting puts the *byline immediately after the title*
+when all three items flow together.
+
+** Scope
+
+- Included :: Manuscript Typst and PDF, editable DOCX and ODT, and EPUB 3
+  interior title matter from Markdown and Org.
+- Excluded :: Script and letter layouts, image placement, absolute positions,
+  new metadata fields, contributor parsing and contents attribution.
+- Unchanged :: Title visibility, contact and footer placement, running
+  matter, logo rules, cover handling and publication metadata.
+
+** Authority and starting point
+
+- Project :: [[file:../../.sdlc/project.yaml][Project profile]], [[file:../../docs/vision.md][Vision, goals 3 and 6]] and [[file:../../README.md][Configuration and EPUB publication]]
+  establish configurable rendering from the same source. The older Vision
+  table omits EPUB. The current [[file:../../docs/ARCHITECTURE.md][Architecture, Runtime and EPUB publication]]
+  and [[file:../W088-manuscript-epub/spec.org][W088 reflowable publication]] establish that route.
+- Layout :: [[file:../../docs/work.org::#w-049][W049 alignment history]] and
+  [[file:../049-explicit-alignment/spec.org::#ac-049-2][AC049.2 grouped spacing]] remain the default.
+  This change adds *one opt-in order* to the [[file:../../docs/config.md][title-page item alignment]] contract.
+- Evidence :: [[file:../../internal/manuscript/alignment_config_test.go][Grouped PDF regressions]] protect subtitle before author.
+  [[file:../../internal/manuscript/issue26_test.go][Footer checks]], [[file:../../internal/manuscript/w087_logo_test.go][logo checks]] and
+  [[file:../../internal/manuscript/w088_epub_test.go][EPUB package checks]] remain applicable, alongside
+  [[file:../D091-epub-display-fonts/spec.org][D091 display font requirements]].
+
+** Constraints and dependencies
+:PROPERTIES:
+:CUSTOM_ID: constraints-and-dependencies
+:END:
+
+- Use the existing local tools in [[file:../../README.md][Contributor prerequisites]].
+  No new writer or service is required.
+
+** Decisions
+
+- A Boolean covers the *two orders* while the renderer retains control of wrapping.
+- Print anchors have no counterpart in *EPUB reading order*. Both visible
+  credits participate there even if print places one independently.
+
+** Unresolved blockers
+
+- None.
+
+* Acceptance Criteria
+:PROPERTIES:
+:CUSTOM_ID: acceptance-criteria
+:END:
+
+** AC106.1 - Select the order through manuscript configuration :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-106-1
+:END:
+- Criterion :: The [[#setting][Boolean setting]] follows manuscript precedence.
+  Omission throughout or effective =false= preserves *subtitle before byline*
+  in British and US output. A higher layer can *turn the option off*.
+- Proven by :: [[#rt-106-1][RT106.1 output order]] and [[#rt-106-3][RT106.3 configuration layers]].
+
+** AC106.2 - Keep the paged title block in flow :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-106-2
+:END:
+- Criterion :: With =true= and both credits visible and grouped, the
+  *byline precedes the subtitle* in Typst, PDF, DOCX and ODT. A grouped
+  title stays first. The *smaller spacing remains first* under the
+  [[#sequence][spacing contract]]. Each credit retains its font, case and full text,
+  including the author's optional prefix. Office text stays editable.
+- Proven by :: [[#rt-106-1][RT106.1 output order]] and [[#ut-106-1][UT106.1 visual hierarchy]].
+
+** AC106.3 - Encode the order in EPUB content :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-106-3
+:END:
+- Criterion :: With =true= the interior title text reads *byline before
+  subtitle* in document order, regardless of print alignment. A visible
+  title remains first. Reflow retains this sequence, each role's styling
+  and the byline prefix. The switch leaves *book identity and metadata unchanged*.
+- Proven by :: [[#rt-106-1][RT106.1 output order]], [[#rt-106-2][RT106.2 visibility and anchors]]
+  and [[#ut-106-1][UT106.1 visual hierarchy]].
+
+** AC106.4 - Respect visibility and independent placement :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-106-4
+:END:
+- Criterion :: Each included, non-empty credit appears *once* on the enabled
+  title page. Missing or excluded credits leave *no new gap or prefix*.
+  The switch never enables title matter or moves independently placed print
+  items. If either credit is independent, *paged layout stays unchanged*.
+- Proven by :: [[#rt-106-2][RT106.2 visibility and anchors]].
+
+** AC106.5 - Reject invalid effective values :ac:
+:PROPERTIES:
+:CUSTOM_ID: ac-106-5
+:END:
+- Criterion :: A non-Boolean winning value causes *non-zero exit* in
+  manuscript dry run and conversion, even with title matter disabled.
+  Standard error names the *full key and expected Boolean type*.
+  No target is created or replaced.
+- Proven by :: [[#rt-106-3][RT106.3 configuration layers]].
+
+* Test Definitions
+:PROPERTIES:
+:CUSTOM_ID: test-definitions
+:END:
+
+** Shared fixtures
+
+Use the built =folio manuscript= command in isolated temporary directories
+with synthetic Markdown and equivalent Org. Supply a title, an author with
+=by= attribution, a long italic credit as subtitle, distinct author case,
+a body marker and a stable language. Use the existing Go regression suite
+under =make test=. All automated cases guard *repeatable output contracts*.
+No separate acceptance harness or one-off integration is needed.
+
+** RT106.1 - Observe both orders in published documents :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-106-1
+:END:
+- Covers :: [[#ac-106-1][AC106.1 defaults]], [[#ac-106-2][AC106.2 paged flow]], [[#ac-106-3][AC106.3 EPUB order]].
+- Action :: Render British Markdown and US Org with the key absent, false
+  and true. Use both a short single-line subtitle and a wrapping one.
+- Common result :: Require successful output, each title role once in
+  interior title matter, title first, then subtitle and byline for absent
+  and false, reversed for true. Check the prefix and role styling.
+
+| Output | Observation |
+|--------+-------------|
+| PDF and separately compiled Typst | Use Poppler word boxes to check non-overlapping vertical order. With matched font metrics, compare both gaps to the default by slot within 1 pt. |
+| DOCX and ODT | Parse package XML for editable text, resolved role styles and unchanged spacing by slot. Export through isolated LibreOffice and check vertical order and wrapping with Poppler. |
+| EPUB | Follow container, package and spine to the interior title. Parse XHTML text in document order and check role classes and linked styles. Compare book title, creator, language and generated identifier across runs, excluding volatile modification time. |
+
+** RT106.2 - Exercise visibility and independent placement :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-106-2
+:END:
+- Covers :: [[#ac-106-3][AC106.3 EPUB order]] and [[#ac-106-4][AC106.4 visibility and anchors]].
+- Action :: Repeat the output inspections above for British Markdown,
+  comparing false and true with the following variations.
+
+| Variation | Expected result |
+|-----------+-----------------|
+| Omit or exclude author, subtitle or both separately | Only surviving text appears once, with unchanged spacing and no orphan prefix. |
+| Anchor author at top-left or subtitle at bottom-right, then both | Print boxes stay at baseline positions within 1 pt. EPUB changes from subtitle first to byline first. |
+| Place only the title independently or disable its display | Print title stays anchored or absent. The two grouped credits still reverse. EPUB retains the visible title first where present. |
+| Disable title page | No interior title block in any format. Body remains present. |
+
+** RT106.3 - Resolve and validate the winning value :testdef:
+:PROPERTIES:
+:CUSTOM_ID: rt-106-3
+:END:
+- Covers :: [[#ac-106-1][AC106.1 defaults]] and [[#ac-106-5][AC106.5 rejection]].
+- Action :: Set local YAML true, override with false in the first Markdown
+  input and put true in a later input. Expect *subtitle first* in PDF.
+  Reverse all three values and expect *byline first*. Override a lower
+  string with true and expect the same successful result.
+- Failure cases :: Supply a final quoted ="true"=, number, null, list and
+  mapping. Exercise dry run and publication with enabled and disabled
+  title pages. Rotate PDF, DOCX, ODT and EPUB targets, testing absent and
+  pre-existing files. Require *non-zero exit*, the full path and Boolean
+  diagnostic on standard error, and absent or byte-identical destinations.
+
+** UT106.1 - Assess the byline and credits after wrapping :testdef:
+:PROPERTIES:
+:CUSTOM_ID: ut-106-1
+:END:
+- Covers :: [[#ac-106-2][AC106.2 paged flow]] and [[#ac-106-3][AC106.3 EPUB order]].
+- Validation method :: User validation.
+- Procedure :: Compare default and enabled proofs with a two-line title,
+  a short byline, italic foreword and afterword credits and a publisher
+  logo. Inspect the PDF and both editable documents. Select the byline
+  in each editor. Open the EPUB and enlarge text until the credits rewrap.
+- Expected :: In the enabled proofs the *author reads with the title*.
+  The italic credits follow clearly, without collision with the logo.
+  The byline remains editable in both editors and *precedes the credits
+  after reflow* in the reader.
+- Record :: Record revision, date, applications, display settings and
+  observations per format in =validation.org=.
+
+* Edge Cases
+:PROPERTIES:
+:CUSTOM_ID: edge-cases
+:END:
+
+** Hidden title versus missing metadata
+
+- Disabling title display *does not waive EPUB's required title metadata*.
+  Use a populated title and =include-title: false= for
+  [[#rt-106-2][RT106.2 visibility and anchors]] under [[#ac-106-4][AC106.4 visibility]].
+
+* Solution Design
+:PROPERTIES:
+:CUSTOM_ID: solution-design
+:END:
+
+** Configuration
+:PROPERTIES:
+:CUSTOM_ID: setting
+:END:
+
+#+begin_src yaml
+folio:
+  manuscript:
+    title-page:
+      author-before-subtitle: true
+#+end_src
+
+- Default :: Add =false= in =presets/british.yaml=. US inherits it.
+  Follow [[file:../../docs/ARCHITECTURE.md][Architecture, Configuration]] including the first
+  Markdown input. Org uses external settings. No new command option.
+- Validation :: In [[file:../../internal/config/config.go][the shared loader]], check the merged raw value
+  in manuscript mode before typed decoding. Accept only a YAML Boolean.
+  Return a field error naming =folio.manuscript.title-page.author-before-subtitle=
+  and the required type through normal command diagnostics before writing.
+- Projection :: Decode into [[file:../../internal/manuscript/config.go][TitlePageConfig]] as =AuthorBeforeSubtitle=.
+  Keep the decision local to each render.
+
+** Sequence and spacing
+:PROPERTIES:
+:CUSTOM_ID: sequence
+:END:
+
+1. In =internal/manuscript= resolve an ordered pair of role identifiers
+   with their spacing multipliers once per output. Start with *subtitle
+   then author*. Swap the roles only when enabled and both included texts
+   are non-empty, before adding any attribution. For paged output require
+   both alignments to resolve to =group=. EPUB ignores these print anchors.
+2. Keep the existing *one then two* spacing multipliers in their slots.
+   With no swap, retain the original slot of a lone credit and skip the
+   absent item with its space. Preserve title and group alignment separately.
+3. Pass the pair into [[file:../../internal/manuscript/render.go][Typst render data]] and iterate the grouped
+   items in [[file:../../templates/manuscript.typ][the manuscript template]]. Use the slot multiplier in
+   =em= for the existing vertical space. Retain each role's escaped text,
+   prefix, inclusion guard and font wrapper. Leave independent placements
+   outside the loop.
+4. In [[file:../../internal/manuscript/office_matter.go][officeGeneratedMatter]] emit the corresponding descriptors
+   between title and date. Apply the multiplier to the body size for
+   grouped paragraph spacing. Preserve role names and editable frames.
+5. For [[file:../../internal/manuscript/epub.go][epubProjection]], pass a local configuration copy to =officePlan=
+   with the two credit alignments set to =group= when the option is on.
+   The existing title traversal appends styled credit nodes in plan order.
+   Keep the title heading or existing fallback, and pass original metadata
+   to packaging. *No visual reordering* through style rules is needed.
+
+** Design verification
+
+- Review :: Check that both paths share one order decision and keep
+  metadata immutable. [[#rt-106-1][RT106.1 output order]] checks the published result,
+  including the spacing slots. [[#rt-106-2][RT106.2 visibility and anchors]] distinguishes
+  the EPUB and print rules. [[#rt-106-3][RT106.3 configuration layers]] covers rejection.
+- Evidence limits :: Existing local writers and package readers exercise
+  actual output. They cannot establish reading comfort in an editor or
+  reader. [[#ut-106-1][UT106.1 visual hierarchy]] supplies that judgement.
+
+** Architecture impact
+
+*** Security impact
+
+- Trust boundary :: Only a validated Boolean selects between *two fixed
+  sequences*. Keep existing escaping, archive checks and publication paths.
+- Access :: No new file access, dependencies, services, stored state or
+  logging of manuscript content.
+
+* Delivery Handoff
+:PROPERTIES:
+:CUSTOM_ID: delivery-handoff
+:END:
+
+- Entry :: Require explicit sign-off and delivery authority, the current
+  [[file:audits.yaml][definition record]] and [[#constraints-and-dependencies][local prerequisites]].
+- Reading :: Use the [[#context][baseline authorities]], the linked rendering paths
+  and [[file:../../docs/folio-manuscript-help.md][manuscript command reference]].
+- First step :: Write the [[#test-definitions][regressions]] before production changes.
+  Demonstrate failures for the new sequence and validation. Preserve
+  already passing defaults. Record each test under its own tagged heading
+  in =validation.org= at delivery.
+- Documentation :: Update =docs/config.md=, =docs/folio-manuscript-help.md=
+  and the annotated British preset with the default, example, print
+  grouping condition and EPUB behaviour. Retain the existing architecture.
+
+* Hands-off mode decision log
+:PROPERTIES:
+:CUSTOM_ID: hands-off-mode-decision-log
+:VISIBILITY: folded
+:END:

@@ -1,0 +1,37 @@
+schema: sdlc-audit-record/v1
+ticket: W106
+history: []
+resets: []
+reviews:
+  - id: definition-c1-r1
+    timestamp: "2027-01-01T19:38:19Z"
+    profile: SDLC
+    gate: definition
+    cycle: 1
+    round: 1
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, no independent review
+    candidate:
+      commit: "9d7c61a7eb95c3551dca24c00aa3a701c98657f0"
+      delta: "tickets/W106-byline-order/spec.org SHA256 5c2bc1dc81cda3587a8e81dafa8d87ab52798fa480800e4f3886489fb949887b"
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+      - "Definition audit, REVIEW v14, SELF-AUDIT v4 and AUDITS v24"
+      - "ISSUES v9, TESTING v8, ARCHITECTURE, CODING v2, SECURITY, DOCUMENTATION v3, ORGMODE and ORG-SCHEMA v4"
+      - "Profile v3, Go, API, Rust and Shell standards"
+    evidence:
+      - "Reviewed the full specification against Vision goals 3 and 6, README configuration, Architecture configuration, rendering and EPUB sections and the relevant work register entries. W049 alignment remains the default. W088 EPUB reading order applies despite the older Vision table omission."
+      - "Traced defaults and invalid values through the merged raw map before decode. RT106.3 layer and rejection cases cover both command paths and destination preservation."
+      - "Compared manuscript.typ, office_matter.go and epub.go with alignment, logo and EPUB regressions. RT106.1 published order and RT106.2 anchor and visibility cases distinguish slot spacing from role styling and check native content. UT106.1 visual hierarchy covers editorial judgement and reader reflow."
+      - "Five criteria link reciprocally to three regressions and one user test. All 21 anchors unique with no missing internal targets. Eight synopsis sections reflect the detailed contract. No annotations or prior findings."
+      - "Existing Go CLI, typed templates, native package inspection and local writer tools suffice. No new test stack, Rust, service, shell interpolation, speculative double, access expansion or architectural exception."
+    findings: []
+    prior_finding_dispositions: []
+    provisional_conditions: []
+    limitations:
+      - "Definition only. No executable tests, implementation, editor checks or reader validation performed."
