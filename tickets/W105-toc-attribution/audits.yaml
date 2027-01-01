@@ -65,3 +65,35 @@ reviews:
     provisional_conditions: []
     limitations:
     - Current author session. Visual acceptance remains with the operator.
+  - id: test-code-c1-r2
+    timestamp: '2027-01-01T19:16:07Z'
+    profile: SDLC
+    gate: test-code
+    cycle: 1
+    round: 2
+    method: self
+    reviewer: current author session
+    recorder: current author session
+    separation: same context, not independent
+    candidate:
+      commit: 269ddd44d5b877c8824fea7a88e8e25661443107
+      delta: null
+    live_operator_supervision:
+      requester_confirmed: false
+      reviewer_confirmed: false
+    verdict: PASS
+    criteria:
+    - SELF-AUDIT.md, REVIEW.md, TESTING.md, CODING.md, ARCHITECTURE.md, DOCUMENTATION.md and Go profile
+    evidence:
+    - Validator test-code evaluated true, ready true, no errors at 5fb4cc7. Four criteria and six tests.
+    - Rechecked all four RED definitions against test output and inspected the CLI, sentinel checks, markup and packaging assertions. The disabled, Office and automatic count controls retain existing behaviour. Existing local Go tools only. The inert attributeNavigation stub returns its input and does not implement the feature.
+    - Reviewed link checks against a real PDF fixture and the paired EPUB heading IDs. The new tests discriminate the first of two identically titled chapters.
+    findings: []
+    prior_finding_dispositions:
+      - id: F1
+        disposition: resolved
+        reason: Destination checks and enabled versus disabled word counts added.
+        evidence: 269ddd4 and validation.org at 5fb4cc7.
+    provisional_conditions: []
+    limitations:
+    - Current author session. Visual acceptance remains with the operator.
